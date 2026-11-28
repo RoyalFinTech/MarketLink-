@@ -196,6 +196,43 @@ describe('order financial settlement safeguards', () => {
     expect(clientQuery.mock.calls.some(([sql]) => /UPDATE wallets/i.test(sql))).toBe(false);
   });
 
+  test('rolls back a vendor wallet credit when its vendor ledger profile is missing', async () => {
+    const order={...baseOrder,rider_payout:0};
+    const commission={...baseCommission,rider_payout:0};
+    clientQuery.mockImplementation(async(sql)=>{
+      if(sql.includes('SELECT o.*, d.id AS delivery_id'))return{rows:[order]};
+      if(sql.includes('SELECT * FROM commission_records'))return{rows:[commission]};
+      if(sql.includes('SELECT id FROM wallets'))return{rows:[{id:'vendor-wallet'}]};
+      if(sql.includes('UPDATE wallets'))return{rows:[{balance:'95.00'}]};
+      if(sql.includes('UPDATE vendors'))return{rows:[]};
+      return{rows:[]};
+    });
+    await expect(require('./service').settleOrderFinancials('order-1'))
+      .rejects.toMatchObject({code:'SETTLEMENT_VENDOR_PROFILE_MISSING'});
+    expect(clientQuery.mock.calls.some(([sql])=>/INSERT INTO transactions/i.test(sql))).toBe(true);
+    expect(clientQuery.mock.calls.some(([sql])=>/UPDATE vendors.*RETURNING user_id/i.test(sql))).toBe(true);
+    expect(clientQuery.mock.calls.some(([sql])=>/UPDATE commission_records SET status='paid'/i.test(sql))).toBe(false);
+  });
+
+  test('rolls back a rider wallet credit when its rider ledger profile is missing', async () => {
+    const order={...baseOrder,vendor_payout:0};
+    const commission={...baseCommission,vendor_payout:0};
+    clientQuery.mockImplementation(async(sql)=>{
+      if(sql.includes('SELECT o.*, d.id AS delivery_id'))return{rows:[order]};
+      if(sql.includes('SELECT * FROM commission_records'))return{rows:[commission]};
+      if(sql.includes('SELECT id FROM wallets'))return{rows:[{id:'rider-wallet'}]};
+      if(sql.includes('UPDATE wallets'))return{rows:[{balance:'25.00'}]};
+      if(sql.includes('UPDATE riders'))return{rows:[]};
+      return{rows:[]};
+    });
+    await expect(require('./service').settleOrderFinancials('order-1'))
+      .rejects.toMatchObject({code:'SETTLEMENT_RIDER_PROFILE_MISSING'});
+    expect(clientQuery.mock.calls.some(([sql])=>/INSERT INTO transactions/i.test(sql))).toBe(true);
+    expect(clientQuery.mock.calls.some(([sql])=>/INSERT INTO rider_earnings/i.test(sql))).toBe(true);
+    expect(clientQuery.mock.calls.some(([sql])=>/UPDATE riders.*RETURNING user_id/i.test(sql))).toBe(true);
+    expect(clientQuery.mock.calls.some(([sql])=>/UPDATE commission_records SET status='paid'/i.test(sql))).toBe(false);
+  });
+
   test('rolls back an affiliate wallet credit when its affiliate ledger profile is missing', async () => {
     const order = {
       ...baseOrder,
