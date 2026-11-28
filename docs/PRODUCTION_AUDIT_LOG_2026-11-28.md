@@ -117,3 +117,15 @@ Therefore, the settlement code and reconciliation controls are deployed, but the
 - Vercel production: `READY`, commit `a732a45`; Vercel status check passed.
 - Supabase migration history includes `049_vendor_rider_social_profiles`; both `vendors.social_links` and `riders.social_links` exist as non-null JSONB columns.
 - No real applications or sample applicant data were created during verification.
+
+
+## Follow-up settlement hardening — 2026-11-28 18:41 UTC
+
+- Merged PR #80 as `879205683310adc02abbe88c49e1e66f8b8ed586`.
+- Added required `UPDATE ... RETURNING user_id` checks for vendor, rider, and affiliate ledger profiles during delivered-order settlement. A missing participant profile throws a specific 409 error inside the settlement transaction, rolling back all wallet and ledger mutations.
+- Added regression coverage for missing vendor, rider, and affiliate profiles.
+- CI passed: 44 test suites, 371 tests; backend syntax checks passed.
+- Vercel preview check passed.
+- Render backend deployment for commit `8792056` was still `update_in_progress` at the time of this log entry; production activation is not claimed until a subsequent live status check.
+- Rechecked production financial rows: orders 0, payments 0, wallets 1, transactions 0, commission records 0, platform earnings 0, withdrawals 0, rider earnings 0, COD remittances 0. No production balances or financial rows were changed.
+- COD remittance review audit: Admin review verifies the configured PIN or enrolled TOTP, exact payment/remittance amount, delivered order and delivery, assigned rider, and one-time review state. Verified remittances whose payment or commission settlement remains incomplete are included in the Admin reconciliation queue. Unconfigured collection destinations reject submissions rather than accepting cash deposits to unverified accounts.
