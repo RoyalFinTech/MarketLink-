@@ -670,9 +670,16 @@ async function settleOrderFinancials(orderId) {
       await client.query(
         "INSERT INTO transactions (wallet_id,type,category,amount,balance_after,reference_type,reference_id,description) VALUES($1,'credit','vendor_sale',$2,$3,'order_vendor_payout',$4,'MarketLink vendor payout credited to DAHA Wallet')",
         [vendorWallet.id, vendorAmount, credited.balance, orderId]);
-      await client.query(
-        'UPDATE vendors SET total_sales=COALESCE(total_sales,0)+1,total_revenue=COALESCE(total_revenue,0)+$1,updated_at=now() WHERE user_id=$2',
+      const { rows: [updatedVendor] } = await client.query(
+        'UPDATE vendors SET total_sales=COALESCE(total_sales,0)+1,total_revenue=COALESCE(total_revenue,0)+$1,updated_at=now() WHERE user_id=$2 RETURNING user_id',
         [vendorAmount,order.vendor_id]);
+      if (!updatedVendor) {
+        throw new AppError(
+          'The vendor settlement profile is missing. No wallet balances were changed; Admin reconciliation is required.',
+          409,
+          'SETTLEMENT_VENDOR_PROFILE_MISSING'
+        );
+      }
     }
 
     if (order.rider_id && riderAmount > 0) {
@@ -692,9 +699,16 @@ async function settleOrderFinancials(orderId) {
       await client.query(
         "INSERT INTO rider_earnings (rider_id,delivery_id,order_id,amount,type,description,paid_at) VALUES($1,(SELECT id FROM deliveries WHERE order_id=$2),$2,$3,'delivery','Delivery earning credited to DAHA Wallet',now())",
         [order.rider_id, orderId, riderAmount]);
-      await client.query(
-        'UPDATE riders SET total_earnings=COALESCE(total_earnings,0)+$1,total_deliveries=total_deliveries+1 WHERE user_id=$2',
+      const { rows: [updatedRider] } = await client.query(
+        'UPDATE riders SET total_earnings=COALESCE(total_earnings,0)+$1,total_deliveries=total_deliveries+1 WHERE user_id=$2 RETURNING user_id',
         [riderAmount, order.rider_id]);
+      if (!updatedRider) {
+        throw new AppError(
+          'The rider settlement profile is missing. No wallet balances were changed; Admin reconciliation is required.',
+          409,
+          'SETTLEMENT_RIDER_PROFILE_MISSING'
+        );
+      }
       await client.query(
         "INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id) VALUES($1,'wallet_funded','DAHA Wallet delivery earning',$2,'order',$3)",
         [order.rider_id, 'Your delivery earning of D ' + riderAmount.toFixed(2) + ' was credited to DAHA Wallet.', orderId]);
@@ -714,9 +728,16 @@ async function settleOrderFinancials(orderId) {
       await client.query(
         `INSERT INTO transactions (wallet_id,type,category,amount,balance_after,reference_type,reference_id,description) VALUES($1,'credit','affiliate_commission',$2,$3,'order_affiliate_payout',$4,'MarketLink affiliate commission (${affiliateCommissionPct}%) credited to DAHA Wallet')`,
         [affiliateWallet.id, affiliateAmount, credited.balance, orderId]);
-      await client.query(
-        'UPDATE affiliates SET total_earnings=COALESCE(total_earnings,0)+$1,total_orders=total_orders+1 WHERE user_id=$2',
+      const { rows: [updatedAffiliate] } = await client.query(
+        'UPDATE affiliates SET total_earnings=COALESCE(total_earnings,0)+$1,total_orders=total_orders+1 WHERE user_id=$2 RETURNING user_id',
         [affiliateAmount, order.affiliate_user_id]);
+      if (!updatedAffiliate) {
+        throw new AppError(
+          'The affiliate settlement profile is missing. No wallet balances were changed; Admin reconciliation is required.',
+          409,
+          'SETTLEMENT_AFFILIATE_PROFILE_MISSING'
+        );
+      }
       await client.query(
         `INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id) VALUES($1,'affiliate_reward','You earned a ${affiliateCommissionPct}% affiliate commission',$2,'order',$3)`,
         [order.affiliate_user_id, 'D ' + affiliateAmount.toFixed(2) + ' (' + affiliateCommissionPct + '% commission) was credited to your DAHA Wallet after successful delivery and payment.', orderId]);
