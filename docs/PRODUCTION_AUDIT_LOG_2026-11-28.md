@@ -129,3 +129,15 @@ Therefore, the settlement code and reconciliation controls are deployed, but the
 - Render backend deployment for commit `8792056` was still `update_in_progress` at the time of this log entry; production activation is not claimed until a subsequent live status check.
 - Rechecked production financial rows: orders 0, payments 0, wallets 1, transactions 0, commission records 0, platform earnings 0, withdrawals 0, rider earnings 0, COD remittances 0. No production balances or financial rows were changed.
 - COD remittance review audit: Admin review verifies the configured PIN or enrolled TOTP, exact payment/remittance amount, delivered order and delivery, assigned rider, and one-time review state. Verified remittances whose payment or commission settlement remains incomplete are included in the Admin reconciliation queue. Unconfigured collection destinations reject submissions rather than accepting cash deposits to unverified accounts.
+
+
+## Database performance and access-control follow-up — 2026-11-28 19:03 UTC
+
+- Applied Supabase migration `050_financial_onboarding_fk_indexes`.
+- Added 12 targeted foreign-key indexes for withdrawal ownership/processing, COD remittance order/reviewer lookups, delivery quote references, affiliate KYC file/reviewer references, and vendor/rider KYC/pricing reviewer references.
+- Verified all 12 indexes exist in production after migration.
+- Supabase performance advisor's unindexed-FK findings decreased from 61 to 49. The remaining findings include other marketplace tables and are queued for targeted review rather than creating dozens of indexes without checking query patterns.
+- Security advisor reports 72 tables with RLS enabled but no policies. Checked the affected tables: anon and authenticated roles have no direct SELECT or INSERT grants on those tables. Do not add broad policies; API access remains through the backend authorization layer.
+- Supabase health advisor returned no findings.
+- Latest deployment listing confirms backend commit `8792056`, customer frontend and Admin frontend are all Live. No new code release was needed for migration 050.
+- Production financial row counts remain: orders 0, payments 0, wallets 1, transactions 0, commission records 0, platform earnings 0, withdrawals 0, rider earnings 0, COD remittances 0, COD provider deposit events 0, affiliate marketer applications 0. No financial records or balances were inserted or altered.
