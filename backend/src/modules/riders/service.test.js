@@ -194,6 +194,7 @@ describe('rider application registration and approval',()=>{
   const result=await register(userId,{
    vehicleType:'motorbike',plateNumber:'KM-1234',licenseNumber:'DL-12345',
    mobileNumber:'+220871234567',whatsappNumber:'+220831234567',
+   socialLinks:{instagram:'https://instagram.com/gambia.rider',whatsapp:'https://wa.me/220831234567'},
    address:'Bakoteh, Kanifing Municipality',profilePhotoUrl:'https://api.marketlink.test/photo.jpg',
    idDocumentUrl:'https://api.marketlink.test/id.pdf',licenseDocumentUrl:'https://api.marketlink.test/license.pdf'
   });
@@ -203,6 +204,7 @@ describe('rider application registration and approval',()=>{
   expect(clientQuery.mock.calls[0][0]).toContain("VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,'pending',FALSE)");
   expect(clientQuery.mock.calls[0][1]).toContain('+220871234567');
   expect(clientQuery.mock.calls[0][1]).toContain('+220831234567');
+  expect(JSON.parse(clientQuery.mock.calls[0][1][16])).toEqual({instagram:'https://instagram.com/gambia.rider',whatsapp:'https://wa.me/220831234567'});
   expect(clientQuery.mock.calls[1][0]).toContain("name = 'rider'");
   expect(clientQuery.mock.calls[2][0]).toContain('INSERT INTO wallets');
   expect(clientQuery.mock.calls[3][0]).toContain('rider_application_submitted');
