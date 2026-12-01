@@ -789,7 +789,7 @@ async function replySupportTicket(ticketId,body,actor){
 async function getCrmProfile(userId){
  const {rows:[user]}=await query("SELECT u.id,u.full_name,u.phone,u.email,u.status,u.created_at,u.last_login_at,COALESCE(c.profile_photo_url,rp.profile_photo_url,v.logo_url) AS profile_photo_url,array_agg(DISTINCT role.name) FILTER(WHERE role.name IS NOT NULL) AS roles,(SELECT count(*)::int FROM support_tickets st WHERE st.raised_by=u.id) AS support_tickets,(SELECT count(*)::int FROM orders o WHERE o.customer_id=u.id) AS orders_count FROM users u LEFT JOIN customers c ON c.user_id=u.id LEFT JOIN vendors v ON v.user_id=u.id LEFT JOIN riders rp ON rp.user_id=u.id LEFT JOIN user_roles ur ON ur.user_id=u.id LEFT JOIN roles role ON role.id=ur.role_id WHERE u.id=$1 GROUP BY u.id,c.profile_photo_url,rp.profile_photo_url,v.logo_url",[userId]);
  if(!user){const e=new Error('CRM user not found.');e.status=404;e.code='USER_NOT_FOUND';throw e;}
- const [customer,vendor,rider,notes]=await Promise.all([
+ const [customer,vendor,rider,affiliateMarketer,notes]=await Promise.all([
   // Return only CRM-safe profile fields. Identity numbers and raw KYC document URLs
   // remain in the protected verification workflow, not the general CRM profile.
   query(`SELECT display_name,bio,date_of_birth,gender,profile_photo_url,reward_points,created_at,updated_at
@@ -803,9 +803,14 @@ async function getCrmProfile(userId){
                 emergency_contact,delivery_zone,kyc_status,is_online,location_sharing_enabled,
                 rating_avg,rating_count,total_deliveries,total_earnings,acceptance_rate,created_at,updated_at
          FROM riders WHERE user_id=$1`,[userId]),
+  query(`SELECT app.status,app.legal_name,app.residential_address,app.marketing_channels,app.social_links,
+                app.marketing_plan,app.submitted_at,app.reviewed_at,app.rejection_reason,
+                a.affiliate_code,a.marketer_status
+         FROM affiliate_marketer_applications app LEFT JOIN affiliates a ON a.user_id=app.user_id
+         WHERE app.user_id=$1 LIMIT 1`,[userId]),
   query("SELECT n.id,n.note,n.created_at,a.full_name AS author_name FROM admin_crm_notes n JOIN users a ON a.id=n.author_id WHERE n.user_id=$1 ORDER BY n.created_at DESC LIMIT 50",[userId])
  ]);
- return {user,customer:customer.rows[0]||null,vendor:vendor.rows[0]||null,rider:rider.rows[0]||null,notes:notes.rows};
+ return {user,customer:customer.rows[0]||null,vendor:vendor.rows[0]||null,rider:rider.rows[0]||null,affiliateMarketer:affiliateMarketer.rows[0]||null,notes:notes.rows};
 }
 async function addCrmNote(userId,note,actor){
  const {rows:[exists]}=await query('SELECT id FROM users WHERE id=$1',[userId]);
