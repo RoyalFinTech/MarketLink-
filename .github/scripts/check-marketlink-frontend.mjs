@@ -407,4 +407,4 @@ assert.match(affiliateAuthHtml, /openRoleAccess\('affiliate_marketer'\)/, 'Affil
 assert.match(affiliatePromotionJs, /Affiliate Marketer Dashboard/, 'Approved Affiliate Marketers must see a dashboard action in their profile');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /ml-affiliate-promo-grid/, 'Affiliate product catalogue must use the responsive branded grid');
 assert.match(fs.readFileSync(path.join(root, '..', 'frontend/admin-entry.js'), 'utf8'), /Affiliate Marketer/, 'Admin CRM must identify Affiliate Marketer accounts');
-assert.match(fs.readFileSync(path.join(root, '..', 'frontend/admin-entry.js'), 'utf8'), /__ML_ADMIN_ACCOUNT_ACTION/, 'Admin CRM must expose its protected account-management actions');
+assert.match(fs.readFileSync(path.join(root, '..', 'frontend/admin-entry.js'), 'utf8'), /__ML_ADMIN_CRM_ACCOUNT_ACTION/, 'Admin CRM must expose its protected account-management actions');
