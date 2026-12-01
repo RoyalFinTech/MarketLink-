@@ -208,6 +208,9 @@ assert.ok(fs.readFileSync(path.join(root, '..', 'backend/src/modules/riders/serv
 
 assert.match(html, /whatsappNumber:f\.whatsappNumber\|\|null/, 'Vendor application must persist the supplied WhatsApp contact');
 assert.match(html, /mobileNumber:f\.whatsappNumber\|\|null/, 'Rider application must persist the supplied nine-digit mobile contact');
+assert.equal(html.split("['whatsapp','WhatsApp','https://wa.me/220XXXXXXXXX','whatsapp.svg']").length - 1, 2, 'Vendor and rider application forms must each show the official WhatsApp logo and social-profile URL field');
+assert.ok(html.includes("['facebook','instagram','tiktok','youtube','whatsapp','website']"), 'Vendor and rider social-profile payloads must include WhatsApp alongside the other platforms');
+
 assert.match(premiumJs, /ml-daha-deposit-number[\s\S]*?maxlength="7"/, 'DAHA mobile-money deposit must collect seven subscriber digits after a selected network prefix');
 assert.match(premiumJs, /id="ml-daha-deposit-prefix"[\s\S]*?Africell \(87\)[\s\S]*?QCell \(83\)[\s\S]*?Comium \(86\)/, 'DAHA deposits must provide the supported Gambian mobile network prefixes');
 assert.match(premiumJs, /depositPrefix\+depositDigits/, 'DAHA deposits must compose the full national number before calling the backend');
