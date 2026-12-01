@@ -199,10 +199,12 @@ const riderPhoneRoutes = fs.readFileSync(path.join(root, '..', 'backend/src/modu
 const vendorPhoneRoutes = fs.readFileSync(path.join(root, '..', 'backend/src/modules/vendors/routes.js'), 'utf8');
 assert.match(riderPhoneRoutes, /\\\+220\\d\{9\}/, 'Rider contact routes must accept nine-digit Gambian national numbers');
 assert.match(vendorPhoneRoutes, /\\\+220\\d\{9\}/, 'Vendor contact routes must accept nine-digit Gambian national numbers');
-assert.equal((vendorPhoneRoutes.match(/\\['facebook','instagram','tiktok','youtube','whatsapp','website'\\]/g)||[]).length, 2, 'Vendor registration and profile updates must allow WhatsApp social profile URLs');
-assert.equal((riderPhoneRoutes.match(/\\['facebook','instagram','tiktok','youtube','whatsapp','website'\\]/g)||[]).length, 2, 'Rider registration and profile updates must allow WhatsApp social profile URLs');
-assert.match(fs.readFileSync(path.join(root, '..', 'backend/src/modules/vendors/service.js'), 'utf8'), /key === 'whatsapp'[\\s\\S]*?wa\\.me/,'Vendor service must restrict WhatsApp profile links to official hosts');
-assert.match(fs.readFileSync(path.join(root, '..', 'backend/src/modules/riders/service.js'), 'utf8'), /key === 'whatsapp'[\\s\\S]*?wa\\.me/,'Rider service must restrict WhatsApp profile links to official hosts');
+assert.equal(vendorPhoneRoutes.split("['facebook','instagram','tiktok','youtube','whatsapp','website']").length - 1, 2, 'Vendor registration and profile updates must allow WhatsApp social profile URLs');
+assert.equal(riderPhoneRoutes.split("['facebook','instagram','tiktok','youtube','whatsapp','website']").length - 1, 2, 'Rider registration and profile updates must allow WhatsApp social profile URLs');
+const vendorService = fs.readFileSync(path.join(root, '..', 'backend/src/modules/vendors/service.js'), 'utf8');
+const riderService = fs.readFileSync(path.join(root, '..', 'backend/src/modules/riders/service.js'), 'utf8');
+assert.ok(vendorService.includes("key === 'whatsapp'") && vendorService.includes('wa.me'), 'Vendor service must restrict WhatsApp profile links to official hosts');
+assert.ok(riderService.includes("key === 'whatsapp'") && riderService.includes('wa.me'), 'Rider service must restrict WhatsApp profile links to official hosts');
 
 
 
