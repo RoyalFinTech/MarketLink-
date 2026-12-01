@@ -2686,12 +2686,21 @@
     var avatar=defaultAvatarMarkup()+(photo?'<img class="ml-avatar-photo" src="'+esc(photoSrc)+'" alt="Profile photo" loading="eager" decoding="async" onerror="this.onerror=null;var preview=null;try{preview=localStorage.getItem(\'ml_profile_photo_preview\');}catch(e){}if(preview){this.src=preview;this.style.display=\'block\';}else{this.style.display=\'none\';var fallback=this.parentNode&&this.parentNode.querySelector(\'.ml-default-avatar\');if(fallback)fallback.style.display=\'block\';}">':'');
     var roles=(S.roles||[]).map(function(r){return '<span class="ml-role-pill">'+esc(r)+'</span>';}).join('');
     var upgradeHtml='',userRoles=(S.roles||[]).map(function(r){return String(r).toLowerCase();});
-    if(userRoles.indexOf('vendor')>-1)upgradeHtml+='<button type="button" onclick="window.ML_Premium.openRoleDashboard(\'vendor\')"><span class="ml-upgrade-icon">🏪</span><span><b>Open Vendor Dashboard</b><span>Manage products, orders and store activity</span></span><span class="arrow">›</span></button>';
-    else if(vendorApplication)upgradeHtml+='<button type="button" class="ml-role-application-state" onclick="window.ML_Premium.openProfilePage(\'help\')"><span class="ml-upgrade-icon">🏪</span><span><b>Vendor application: '+esc(String(vendorApplication.kyc_status))+'</b><span>Check status or contact support. You do not need to submit another application.</span></span><span class="arrow">›</span></button>';
-    else upgradeHtml+='<button type="button" onclick="openVendorApp()"><span class="ml-upgrade-icon">🏪</span><span><b>Become a vendor</b><span>List products and grow your shop</span></span><span class="arrow">›</span></button>';
-    if(userRoles.indexOf('rider')>-1)upgradeHtml+='<button type="button" onclick="window.ML_Premium.openRoleDashboard(\'rider\')"><span class="ml-upgrade-icon">🛵</span><span><b>Open Rider Dashboard</b><span>View assigned deliveries and earnings</span></span><span class="arrow">›</span></button>';
-    else if(riderApplication)upgradeHtml+='<button type="button" class="ml-role-application-state" onclick="window.ML_Premium.openProfilePage(\'help\')"><span class="ml-upgrade-icon">🛵</span><span><b>Rider application: '+esc(String(riderApplication.kyc_status))+'</b><span>Check status or contact support. You do not need to submit another application.</span></span><span class="arrow">›</span></button>';
-    else upgradeHtml+='<button type="button" onclick="openRiderApp()"><span class="ml-upgrade-icon">🛵</span><span><b>Become a rider</b><span>Apply to deliver local orders</span></span><span class="arrow">›</span></button>';
+    function roleAccessCard(role,application,icon,title,description,applyTitle,applyDescription,applyAction){
+      var hasRole=userRoles.indexOf(role)>-1;
+      var status=String(application&&application.kyc_status||'').toLowerCase();
+      if(hasRole&&status==='approved')return '<button type="button" onclick="window.ML_Premium.openRoleDashboard(\\''+role+'\\')"><span class="ml-upgrade-icon">'+icon+'</span><span><b>'+title+'</b><span>'+description+'</span></span><span class="arrow">›</span></button>';
+      if(hasRole&&status){
+        var statusLabel=status==='pending'?'Pending Admin review':status==='rejected'?'Rejected':status==='suspended'?'Suspended':'Status: '+status;
+        var statusDescription=status==='pending'?'Your application is with Admin for review. Workspace access opens after approval.':'Please contact MarketLink support if you need help with this application.';
+        return '<button type="button" class="ml-role-application-state" onclick="window.ML_Premium.openProfilePage(\\'help\\')"><span class="ml-upgrade-icon">'+icon+'</span><span><b>'+esc(title.replace('Dashboard','application')+': '+statusLabel)+'</b><span>'+statusDescription+'</span></span><span class="arrow">›</span></button>';
+      }
+      if(hasRole)return '<button type="button" onclick="window.ML_Premium.openRoleDashboard(\\''+role+'\\')"><span class="ml-upgrade-icon">'+icon+'</span><span><b>Verify '+esc(role)+' approval</b><span>MarketLink checks your approval before opening this workspace.</span></span><span class="arrow">›</span></button>';
+      if(application)return '<button type="button" class="ml-role-application-state" onclick="window.ML_Premium.openProfilePage(\\'help\\')"><span class="ml-upgrade-icon">'+icon+'</span><span><b>'+esc(title.replace('Dashboard','application')+': '+String(application.kyc_status||'pending'))+'</b><span>Check your application status or contact support.</span></span><span class="arrow">›</span></button>';
+      return '<button type="button" onclick="'+applyAction+'"><span class="ml-upgrade-icon">'+icon+'</span><span><b>'+applyTitle+'</b><span>'+applyDescription+'</span></span><span class="arrow">›</span></button>';
+    }
+    upgradeHtml+=roleAccessCard('vendor',vendorApplication,'🏪','Open Vendor Dashboard','Manage products, orders and store activity','Become a vendor','List products and grow your shop','openVendorApp()');
+    upgradeHtml+=roleAccessCard('rider',riderApplication,'🛵','Open Rider Dashboard','View assigned deliveries and earnings','Become a rider','Apply to deliver local orders','openRiderApp()');
     var profileItems=[
       {icon:'💬',title:'Messages',desc:'Chat privately with MarketLink vendors and customers',page:'messages'},
       {icon:'❤️',title:'Wishlist',desc:'Products you have saved',page:'wishlist'},
