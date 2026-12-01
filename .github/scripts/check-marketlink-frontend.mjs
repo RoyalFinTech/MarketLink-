@@ -339,7 +339,6 @@ assert.match(paymentTests, /rejects Cash on Delivery initiation when the saved o
 const adminRoutes = fs.readFileSync(path.join(root, '..', 'backend/src/modules/admin/routes.js'), 'utf8');
 const adminService = fs.readFileSync(path.join(root, '..', 'backend/src/modules/admin/service.js'), 'utf8');
 const adminController = fs.readFileSync(path.join(root, '..', 'backend/src/modules/admin/controller.js'), 'utf8');
-const adminEntry = fs.readFileSync(path.join(root, '..', 'frontend/admin-entry.js'), 'utf8');
 assert.match(adminRoutes, /router\.post\('\/users\/:id\/roles', authenticate, authorize\(\.\.\.SA\)/, 'Only super administrators may grant admin roles');
 assert.match(adminRoutes, /body\('role'\)\.equals\('admin'\)/, 'Role assignment endpoint must only grant the admin role, never super_admin');
 assert.match(adminService, /ADMIN_ROLE_GRANT_FORBIDDEN/, 'Role assignment service must enforce super-admin authorization');
