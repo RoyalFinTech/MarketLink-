@@ -2601,3 +2601,24 @@ body.ml-photo-viewer-open{overflow:hidden}
 @media(max-width:680px){.ml-app-footer{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding-top:18px!important}.ml-footer-nav{justify-content:flex-start!important;gap:7px 13px!important}.ml-footer-brand>b{font-size:12px}}
 
 .ml-affiliate-login-entry{grid-column:1/-1}
+
+/* Affiliate Marketer product promotion workspace. */
+.ml-affiliate-promo-section{display:grid;gap:14px;margin-top:20px;padding:16px;border:1px solid rgba(197,155,70,.24);border-radius:18px;background:linear-gradient(145deg,rgba(17,49,66,.72),rgba(8,25,38,.86))}
+.ml-affiliate-promo-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ml-affiliate-promo-section-head h4{margin:5px 0;color:#f5f8fa;font-size:17px;font-weight:850}
+.ml-affiliate-promo-section-head p{margin:0;color:#b6c7d0;font-size:11px;line-height:1.6;max-width:560px}
+.ml-affiliate-promo-count{padding:7px 10px;border-radius:999px;background:rgba(245,184,61,.12);color:#f5c66e;font-size:10px;font-weight:850;white-space:nowrap}
+.ml-affiliate-promo-filters{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,.7fr);gap:9px}
+.ml-affiliate-promo-filters input,.ml-affiliate-promo-filters select{width:100%;min-width:0;min-height:43px;box-sizing:border-box;padding:10px 12px;border:1px solid #425a67;border-radius:11px;background:#0b1e2b;color:#f4f8fa;font:600 12px/1.4 inherit}
+.ml-affiliate-promo-filters input::placeholder{color:#9fb1bc;opacity:1}
+.ml-affiliate-promo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px}
+.ml-affiliate-promo-item{display:grid;align-content:start;gap:8px;min-width:0}
+.ml-affiliate-promo-item .ml-product{height:100%;min-width:0}
+.ml-affiliate-copy-product{width:100%;min-height:40px;padding:9px 12px!important;border-radius:10px!important;font-size:11px!important;font-weight:850!important}
+#app.lm .ml-affiliate-promo-section{background:linear-gradient(145deg,#fff,#f5f8f8);border-color:#e2d6b9}
+#app.lm .ml-affiliate-promo-section-head h4{color:#173444}
+#app.lm .ml-affiliate-promo-section-head p{color:#5d727d}
+#app.lm .ml-affiliate-promo-filters input,#app.lm .ml-affiliate-promo-filters select{background:#fff;color:#172f3c;border-color:#cad8de}
+#app.lm .ml-affiliate-promo-filters input::placeholder{color:#71818c}
+@media(max-width:620px){.ml-affiliate-promo-section{padding:12px}.ml-affiliate-promo-filters{grid-template-columns:minmax(0,1fr)}.ml-affiliate-promo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
+@media(max-width:380px){.ml-affiliate-promo-grid{grid-template-columns:minmax(0,1fr)}}
