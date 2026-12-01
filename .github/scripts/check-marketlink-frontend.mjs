@@ -288,6 +288,13 @@ assert.match(adminEntry, /security:\s*adminTwoFactorView/, 'The Two-Factor Authe
 assert.match(adminEntry, /drawerLinks\.innerHTML\s*=\s*nav\.innerHTML/, 'The mobile hamburger drawer must receive the same protected Admin navigation entries');
 assert.match(adminEntry, /event\.target\.closest\('\[data-ml-admin-route\]'\)/, 'Admin navigation buttons must use the delegated route handler');
 assert.match(adminEntry, /adminTotpStatus\(\)/, 'The authenticator view must load the current Admin TOTP status');
+const adminNavRoutes = [...adminEntry.matchAll(/data-ml-admin-route="([^"]+)"/g)].map(match => match[1]);
+const adminRoutesStart = adminEntry.indexOf('var routes = {', adminEntry.indexOf('function adminNavigate'));
+const adminRoutesEnd = adminEntry.indexOf('\\n    };', adminRoutesStart);
+assert.ok(adminRoutesStart >= 0 && adminRoutesEnd > adminRoutesStart, 'Admin route registry must be present');
+const adminRouteKeys = [...adminEntry.slice(adminRoutesStart, adminRoutesEnd).matchAll(/^\\s*([A-Za-z]\\w*)\\s*:/gm)].map(match => match[1]);
+for (const route of new Set(adminNavRoutes)) assert.ok(adminRouteKeys.includes(route), 'Admin navigation route has no handler: ' + route);
+
 
 const productService = fs.readFileSync(path.join(root, '..', 'backend/src/modules/products/service.js'), 'utf8');
 assert.match(productService, /conds = includeAllStatuses \? \[\] : \["p\.status='active'", "v\.kyc_status='approved'"\]/, 'Public product catalog must exclude products from vendors awaiting approval');
