@@ -886,6 +886,7 @@
     if(!apiOk()){
       liveProducts=[];liveCategories=[];liveProfile=null;liveWallet=null;
       renderPremiumHome();
+      maybeOpenAffiliateProductDeepLink();
       return;
     }
     renderPremiumHome();
@@ -926,6 +927,7 @@
         S.rewardPoints=Number(liveProfile.reward_points||0);
       }
       renderPremiumHome();
+      maybeOpenAffiliateProductDeepLink();
     }).catch(function(error){
       console.error('[MarketLink] Premium homepage data refresh failed:',error);
     });
@@ -1946,6 +1948,47 @@
       '<div class="ml-profile-card ml-affiliate-link-card"><div class="ml-affiliate-link-head"><div><b>Want to earn as an official marketer?</b><span>Apply separately to become a MarketLink Affiliate Marketer. Approved marketers receive access to a dedicated workspace and eligible commission tools.</span></div><span>↗</span></div><button type="button" class="ml-btn ml-btn-primary" onclick="window.ML_Premium.openProfilePage(&quot;affiliate-marketer&quot;)">Become an Affiliate Marketer</button></div></div>';
   }
 
+  function buildAffiliateProductShareLink(productId){
+    var code=String(S.affiliateCode||'').trim().toUpperCase(),id=String(productId||'').trim();
+    if(!/^ML[A-Z0-9_-]{2,18}$/.test(code)||!id||!/^[A-Za-z0-9_-]{1,80}$/.test(id))return '';
+    try{
+      var url=new URL(window.location.href);
+      url.searchParams.set('ref',code);
+      url.searchParams.set('product',id);
+      url.hash='';
+      return url.toString();
+    }catch(error){return '';}
+  }
+  async function copyAffiliateProductLink(productId){
+    var link=buildAffiliateProductShareLink(productId);
+    if(!link){toast('Your approved marketer code is not ready. Refresh the dashboard and try again.','warning');return false;}
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(link);}
+      else{
+        var field=document.createElement('textarea');field.value=link;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();
+        var copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Clipboard access is unavailable.');
+      }
+      toast('Product link copied. Visits and eligible paid, delivered orders are attributed to your marketer code.','success');
+      return true;
+    }catch(error){toast('Could not copy the product link. Please select and copy it manually.','error');return false;}
+  }
+  function filterAffiliatePromotionProducts(){
+    var root=G('profile-body');if(!root)return;
+    var search=String((G('ml-affiliate-product-search')||{}).value||'').trim().toLowerCase();
+    var category=String((G('ml-affiliate-product-category')||{}).value||'');
+    root.querySelectorAll('[data-ml-affiliate-promo-product]').forEach(function(card){
+      var matchesSearch=!search||String(card.getAttribute('data-ml-affiliate-search')||'').indexOf(search)>=0;
+      var matchesCategory=!category||String(card.getAttribute('data-ml-affiliate-category')||'')===category;
+      card.style.display=matchesSearch&&matchesCategory?'':'none';
+    });
+  }
+  function maybeOpenAffiliateProductDeepLink(){
+    var id=String(S.pendingAffiliateProductId||'');
+    if(!id||S._affiliateProductDeepLinkHandled)return;
+    S._affiliateProductDeepLinkHandled=true;
+    setTimeout(function(){openProduct(id);},180);
+  }
+
   async function renderPremiumAffiliateMarketerPage(root){
     if(!apiOk()){root.innerHTML='<div class="ml-profile-shell"><p>Please sign in to access the Affiliate Marketer programme.</p></div>';return;}
     root.innerHTML='<div class="ml-profile-shell"><div class="ml-section-head"><div><div class="ml-eyebrow">MARKETLINK PARTNER PROGRAMME</div><h3 style="color:#fff;margin:7px 0 0;font-size:22px">Affiliate Marketer workspace</h3></div><button class="ml-btn ml-btn-secondary" onclick="window.ML_Premium.showProfileOverview()">← Profile</button></div><div class="ml-loading">Checking your application status…</div></div>';
@@ -1956,10 +1999,21 @@
       if(state==='approved'){
         var dashResponse=await ML_API.affiliates.marketerDashboard();
         var d=dashResponse&&dashResponse.data||dashResponse||{};
+        var marketerCode=statusData.referrer&&statusData.referrer.affiliateCode||'';
+        if(marketerCode)S.affiliateCode=String(marketerCode).toUpperCase();
         var link=(typeof buildAffiliateShareLink==='function'&&buildAffiliateShareLink())||'';
+        var promoProducts=[];
+        try{var promoResponse=await ML_API.products.list({page:1,limit:60,sort:'newest'});promoProducts=normalizeProducts(promoResponse&&promoResponse.data||promoResponse);}catch(promoError){console.warn('[MarketLink] Affiliate product catalogue could not be loaded:',promoError);}
+        var promoCategories=[];
+        promoProducts.forEach(function(product){var raw=product.category_name||product.categoryName||(product.category&&product.category.name)||product.category||'Other';var category=String(raw||'Other');if(promoCategories.indexOf(category)<0)promoCategories.push(category);});
+        promoCategories.sort(function(a,b){return a.localeCompare(b);});
+        var promoCategoryOptions='<option value="">All categories</option>'+promoCategories.map(function(category){return '<option value="'+esc(category)+'">'+esc(category)+'</option>';}).join('');
+        var promoProductHtml=promoProducts.map(function(product){var id=liveProductId(product.id),category=String(product.category_name||product.categoryName||(product.category&&product.category.name)||product.category||'Other'),searchText=[product.name,product.vendor_name||product.vendorName,category].join(' ').toLowerCase();return '<div class="ml-affiliate-promo-item" data-ml-affiliate-promo-product="1" data-ml-affiliate-search="'+esc(searchText)+'" data-ml-affiliate-category="'+esc(category)+'">'+productCard(product)+'<button type="button" class="ml-btn ml-btn-primary ml-affiliate-copy-product" onclick="window.ML_Premium.copyAffiliateProductLink(\\''+esc(id)+'\\')">Copy product link</button></div>';}).join('');
+        var promoProductSection='<section class="ml-affiliate-promo-section"><div class="ml-affiliate-promo-section-head"><div><span class="ml-eyebrow">PRODUCT PROMOTION DESK</span><h4>Choose products to promote</h4><p>Browse live products from MarketLink vendors. Copy a product-specific link with your marketer code included.</p></div><span class="ml-affiliate-promo-count">'+promoProducts.length+' products</span></div><div class="ml-affiliate-promo-filters"><input id="ml-affiliate-product-search" type="search" placeholder="Search product or vendor…" oninput="window.ML_Premium.filterAffiliateProducts()" aria-label="Search products or vendors"><select id="ml-affiliate-product-category" onchange="window.ML_Premium.filterAffiliateProducts()" aria-label="Filter products by category">'+promoCategoryOptions+'</select></div>'+(promoProductHtml?'<div class="ml-affiliate-promo-grid">'+promoProductHtml+'</div>':'<div class="ml-empty"><b>No active products are available to promote yet.</b><span>Published products from approved vendors will appear here automatically.</span></div>')+'</section>';
         root.innerHTML='<div class="ml-profile-shell"><div class="ml-section-head"><div><div class="ml-eyebrow">APPROVED AFFILIATE MARKETER</div><h3 style="color:#fff;margin:7px 0 0;font-size:22px">Your partner dashboard</h3></div><button class="ml-btn ml-btn-secondary" onclick="window.ML_Premium.showProfileOverview()">← Profile</button></div>'+
           '<div class="ml-stat-grid"><div class="ml-stat"><div class="ml-stat-label">Marketer link visits</div><div class="ml-stat-value">'+Number(d.referralClicks||0)+'</div></div><div class="ml-stat"><div class="ml-stat-label">Qualifying orders</div><div class="ml-stat-value">'+Number(d.qualifyingOrders||0)+'</div></div><div class="ml-stat"><div class="ml-stat-label">Lifetime earned</div><div class="ml-stat-value">'+money(d.lifetimeEarned||0)+'</div></div><div class="ml-stat"><div class="ml-stat-label">DAHA Wallet</div><div class="ml-stat-value">'+money(d.walletBalance||0)+'</div></div></div>'+
           '<div class="ml-profile-card ml-affiliate-link-card"><div class="ml-affiliate-link-head"><div><b>Your official marketer link</b><span>Share this tracked link on WhatsApp, social media and your community channels.</span></div><span>↗</span></div><div class="ml-affiliate-link-field"><input readonly aria-label="Official affiliate marketer link" value="'+esc(link)+'"><button class="ml-btn ml-btn-primary" onclick="copyAffiliateLink()">Copy link</button></div><p class="ml-affiliate-footnote">Only eligible delivered orders with confirmed payment count. Commissions are funded from MarketLink’s platform commission and credited to DAHA Wallet after settlement. Delivery fees are excluded.</p><button class="ml-btn ml-btn-primary ml-daha-branded-button" type="button" onclick="window.ML_Premium.openProfilePage(\'wallet\')"><img src="./assets/daha-wallet-eagle.webp" alt="" loading="lazy"> Open DAHA Wallet</button></div>'+
+          promoProductSection+
           '<div class="ml-wallet-note">Keep your promotional content accurate and respectful. Fake accounts, self-referrals, spam, misleading claims and manipulated orders are prohibited.</div></div>';
         return;
       }
@@ -3916,7 +3970,7 @@
   var existingAdminGoTo=window.adminGoTo;
   window.__ML_ORIGINAL_ADMIN_GOTO=existingAdminGoTo;
   window.adminGoTo=adminGoToLive;
-    window.ML_Premium={openMessages:openMessages,openVendorChat:openVendorChat,toggleAppearance:togglePremiumAppearance,handleProfilePhoto:handleProfilePhotoInput,removeProfilePhoto:removeProfilePhoto,renderCategories:function(){S.activeCategoryId=null;S.activeCategoryName=null;switchTab('catpage');},openOrders:function(){switchTab('orders');},viewOrder:openOrderDetail,showProfileOverview:function(){S.profilePage=null;renderPremiumProfile();},openProfilePage:openProfilePage,searchAddressSuggestions:searchGambiaAddressSuggestions,selectAddressSuggestion:selectGambiaAddressSuggestion,useCurrentAddressLocation:useCurrentAddressLocation,cancelEditAddress:cancelEditAddress,choosePaymentFromSettings:choosePaymentFromSettings,openMarketLinkAI:openMarketLinkAI,askMarketLinkAI:openMarketLinkAIWithQuestion,askMarketLinkAIFromButton:openMarketLinkAIFromButton,applyLanguagePreference:function(){var v=G('ml-language-profile');if(v&&window.MarketLinkI18n)window.MarketLinkI18n.setLanguage(v.value);toast('Language preference saved.','success');},openRoleDashboard:openRoleDashboard,refreshWallet:function(){return renderPremiumWalletPage(G('profile-body'));},toggleWithdrawalNetwork:toggleDahaPayoutNetwork,selectWithdrawalNetwork:selectDahaPayoutNetwork,submitDahaDeposit:submitDahaDeposit,selectDahaDepositMethod:selectDahaDepositMethod,continueDahaDeposit:continueDahaDeposit,saveDahaPayoutProfile:saveDahaPayoutProfile,reviewDahaWithdrawal:reviewDahaWithdrawal,submitDahaWithdrawal:reviewDahaWithdrawal,confirmDahaWithdrawal:confirmDahaWithdrawal,cancelDahaWithdrawalReview:cancelDahaWithdrawalReview,beginDahaWithdrawal:beginDahaWithdrawal,markNotificationRead:markPremiumNotificationRead,markAllNotificationsRead:markAllPremiumNotificationsRead,removeWishlist:removePremiumWishlistItem,removeCompareItem:removePremiumCompareItem,goOnboardTo:goOnboardTo,promoAction:promoAction,goPromoTo:function(i){paintPromoCarousel(i);},promoNext:function(){paintPromoCarousel(mlPromoIndex+1);},promoPrev:function(){paintPromoCarousel(mlPromoIndex-1);},refresh:refresh,refreshCart:function(){S.deliveryQuoteCache=null;return renderLiveCart();},refreshAdmin:refreshAdmin,refreshAdminAnalytics:function(period){return renderLiveAdminAnalytics(period||'30d');},refreshAdminRevenue:renderLiveAdminRevenue,refreshAdminPayouts:renderLiveAdminPayouts,refreshFinancialReconciliation:renderFinancialReconciliation,retryFinancialSettlement:retryAdminSettlement,retryFinancialRefund:retryAdminRefund,refreshAdminTransactions:renderLiveAdminTransactions,refreshAdminFailedPayments:renderLiveAdminFailedPayments,approveDahaWithdrawal:approveDahaWithdrawal,rejectDahaWithdrawal:rejectDahaWithdrawal,reconcileDahaWithdrawal:reconcileDahaWithdrawal,selectAddress:selectAddress,selectDeliveryQuote:selectDeliveryQuote,selectPayment:selectPayment,setCoupon:setCoupon,manageAddresses:manageAddresses,editAddress:editAddress,addAddress:addAddress,setDefaultAddress:setDefaultAddress,deleteAddress:deleteAddress,renderAddresses:renderAddresses,approveApplicant:approveApplicant,rejectApplicant:rejectApplicant,openCategory:openCategory,openProduct:openProduct,add:add,placeOrder:placeLiveOrder,checkPaymentStatus:function(){return checkLivePaymentStatus(false);},continueModemPay:continueLiveModemPayment,restoreCartAndRetry:restoreLiveCartAfterPaymentFailure,finishPaidOrder:finishLivePaidOrder,editProfile:editProfileModal,saveProfile:saveProfile,saveProfilePhoto:saveProfilePhoto,pickPhoto:pickProfilePhoto,takePhoto:takeProfilePhoto,openPhotoViewer:openProfilePhotoViewer,closePhotoViewer:closeProfilePhotoViewer,renderProfile:renderPremiumProfile,submitVendor:submitVendor,submitRider:submitRider,toggleRiderOnline:toggleRiderOnline,load:loadLiveHome,adminRefresh:loadAdminDashboard,confirmCodPayment:confirmCodPayment,submitCodRemittance:submitCodRemittance,reviewCodRemittance:reviewCodRemittance,adminApprovals:adminApprovals,approve:approveAdmin,adminUsers:adminUsers,viewApplicationDocument:viewApplicationDocument,rejectApplication:rejectApplication,refreshAffiliateKyc:renderAdminAffiliateMarketers,viewAffiliateKycFile:viewAffiliateKycFile,reviewAffiliateMarketer:reviewAffiliateMarketerApplication};
+    window.ML_Premium={openMessages:openMessages,openVendorChat:openVendorChat,toggleAppearance:togglePremiumAppearance,handleProfilePhoto:handleProfilePhotoInput,removeProfilePhoto:removeProfilePhoto,renderCategories:function(){S.activeCategoryId=null;S.activeCategoryName=null;switchTab('catpage');},openOrders:function(){switchTab('orders');},viewOrder:openOrderDetail,showProfileOverview:function(){S.profilePage=null;renderPremiumProfile();},openProfilePage:openProfilePage,searchAddressSuggestions:searchGambiaAddressSuggestions,selectAddressSuggestion:selectGambiaAddressSuggestion,useCurrentAddressLocation:useCurrentAddressLocation,cancelEditAddress:cancelEditAddress,choosePaymentFromSettings:choosePaymentFromSettings,openMarketLinkAI:openMarketLinkAI,askMarketLinkAI:openMarketLinkAIWithQuestion,askMarketLinkAIFromButton:openMarketLinkAIFromButton,applyLanguagePreference:function(){var v=G('ml-language-profile');if(v&&window.MarketLinkI18n)window.MarketLinkI18n.setLanguage(v.value);toast('Language preference saved.','success');},openRoleDashboard:openRoleDashboard,copyAffiliateProductLink:copyAffiliateProductLink,filterAffiliateProducts:filterAffiliatePromotionProducts,refreshWallet:function(){return renderPremiumWalletPage(G('profile-body'));},toggleWithdrawalNetwork:toggleDahaPayoutNetwork,selectWithdrawalNetwork:selectDahaPayoutNetwork,submitDahaDeposit:submitDahaDeposit,selectDahaDepositMethod:selectDahaDepositMethod,continueDahaDeposit:continueDahaDeposit,saveDahaPayoutProfile:saveDahaPayoutProfile,reviewDahaWithdrawal:reviewDahaWithdrawal,submitDahaWithdrawal:reviewDahaWithdrawal,confirmDahaWithdrawal:confirmDahaWithdrawal,cancelDahaWithdrawalReview:cancelDahaWithdrawalReview,beginDahaWithdrawal:beginDahaWithdrawal,markNotificationRead:markPremiumNotificationRead,markAllNotificationsRead:markAllPremiumNotificationsRead,removeWishlist:removePremiumWishlistItem,removeCompareItem:removePremiumCompareItem,goOnboardTo:goOnboardTo,promoAction:promoAction,goPromoTo:function(i){paintPromoCarousel(i);},promoNext:function(){paintPromoCarousel(mlPromoIndex+1);},promoPrev:function(){paintPromoCarousel(mlPromoIndex-1);},refresh:refresh,refreshCart:function(){S.deliveryQuoteCache=null;return renderLiveCart();},refreshAdmin:refreshAdmin,refreshAdminAnalytics:function(period){return renderLiveAdminAnalytics(period||'30d');},refreshAdminRevenue:renderLiveAdminRevenue,refreshAdminPayouts:renderLiveAdminPayouts,refreshFinancialReconciliation:renderFinancialReconciliation,retryFinancialSettlement:retryAdminSettlement,retryFinancialRefund:retryAdminRefund,refreshAdminTransactions:renderLiveAdminTransactions,refreshAdminFailedPayments:renderLiveAdminFailedPayments,approveDahaWithdrawal:approveDahaWithdrawal,rejectDahaWithdrawal:rejectDahaWithdrawal,reconcileDahaWithdrawal:reconcileDahaWithdrawal,selectAddress:selectAddress,selectDeliveryQuote:selectDeliveryQuote,selectPayment:selectPayment,setCoupon:setCoupon,manageAddresses:manageAddresses,editAddress:editAddress,addAddress:addAddress,setDefaultAddress:setDefaultAddress,deleteAddress:deleteAddress,renderAddresses:renderAddresses,approveApplicant:approveApplicant,rejectApplicant:rejectApplicant,openCategory:openCategory,openProduct:openProduct,add:add,placeOrder:placeLiveOrder,checkPaymentStatus:function(){return checkLivePaymentStatus(false);},continueModemPay:continueLiveModemPayment,restoreCartAndRetry:restoreLiveCartAfterPaymentFailure,finishPaidOrder:finishLivePaidOrder,editProfile:editProfileModal,saveProfile:saveProfile,saveProfilePhoto:saveProfilePhoto,pickPhoto:pickProfilePhoto,takePhoto:takeProfilePhoto,openPhotoViewer:openProfilePhotoViewer,closePhotoViewer:closeProfilePhotoViewer,renderProfile:renderPremiumProfile,submitVendor:submitVendor,submitRider:submitRider,toggleRiderOnline:toggleRiderOnline,load:loadLiveHome,adminRefresh:loadAdminDashboard,confirmCodPayment:confirmCodPayment,submitCodRemittance:submitCodRemittance,reviewCodRemittance:reviewCodRemittance,adminApprovals:adminApprovals,approve:approveAdmin,adminUsers:adminUsers,viewApplicationDocument:viewApplicationDocument,rejectApplication:rejectApplication,refreshAffiliateKyc:renderAdminAffiliateMarketers,viewAffiliateKycFile:viewAffiliateKycFile,reviewAffiliateMarketer:reviewAffiliateMarketerApplication};
   function switchTab(tab){
     if(tab!=='orders')stopCustomerOrderDetailPolling();
     S.curTab=tab;
