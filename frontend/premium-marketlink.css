@@ -2472,3 +2472,26 @@ body.ml-photo-viewer-open{overflow:hidden}
  #profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field) input,
  #profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field) textarea{font-size:13px;min-height:44px;padding:10px 12px;}
 }
+
+
+/* Shared vendor and rider social-profile fields — match the Affiliate Marketer form. */
+#vapp-body .ml-role-social-panel,#rapp-body .ml-role-social-panel{display:grid;gap:12px;margin:14px 0;padding:14px;border:1px solid #d9e2e7;border-radius:15px;background:#f7fafb;}
+#vapp-body .ml-role-social-heading,#rapp-body .ml-role-social-heading{display:grid;gap:4px;}
+#vapp-body .ml-role-social-heading b,#rapp-body .ml-role-social-heading b{color:#183341;font-size:13px;font-weight:850;}
+#vapp-body .ml-role-social-heading small,#rapp-body .ml-role-social-heading small{color:#536a77;font-size:11px;font-weight:600;line-height:1.5;}
+#vapp-body .ml-role-social-grid,#rapp-body .ml-role-social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+#vapp-body .ml-role-social-field,#rapp-body .ml-role-social-field{display:grid;gap:6px;min-width:0;padding:10px;border:1px solid #d9e2e7;border-radius:11px;background:#fff;}
+#vapp-body .ml-role-social-field>span,#rapp-body .ml-role-social-field>span{display:flex;align-items:center;gap:7px;color:#203845;font-size:12px;font-weight:800;}
+#vapp-body .ml-role-social-field>span img,#rapp-body .ml-role-social-field>span img{width:17px;height:17px;object-fit:contain;flex:0 0 auto;}
+#vapp-body .ml-role-social-field>span>span,#rapp-body .ml-role-social-field>span>span{font-size:14px;line-height:1;}
+#vapp-body .ml-role-social-field input,#rapp-body .ml-role-social-field input{width:100%;min-width:0;box-sizing:border-box;min-height:40px;padding:9px 10px;border:1px solid #cbd8df;border-radius:9px;background:#fff;color:#172d39;font-family:inherit;font-size:12px;font-weight:600;line-height:1.4;}
+#vapp-body .ml-role-social-field input::placeholder,#rapp-body .ml-role-social-field input::placeholder{color:#71818c;opacity:1;font-weight:500;}
+#vapp-body .ml-role-social-field input:focus,#rapp-body .ml-role-social-field input:focus{outline:none;border-color:#b98b35;box-shadow:0 0 0 3px rgba(185,139,53,.14);}
+#app:not(.lm) #vapp-body .ml-role-social-panel,#app:not(.lm) #rapp-body .ml-role-social-panel{background:#0d202d;border-color:#304653;}
+#app:not(.lm) #vapp-body .ml-role-social-heading b,#app:not(.lm) #rapp-body .ml-role-social-heading b{color:#f1f6f8;}
+#app:not(.lm) #vapp-body .ml-role-social-heading small,#app:not(.lm) #rapp-body .ml-role-social-heading small{color:#bdcbd2;}
+#app:not(.lm) #vapp-body .ml-role-social-field,#app:not(.lm) #rapp-body .ml-role-social-field{background:#102532;border-color:#38505f;}
+#app:not(.lm) #vapp-body .ml-role-social-field>span,#app:not(.lm) #rapp-body .ml-role-social-field>span{color:#f0f5f7;}
+#app:not(.lm) #vapp-body .ml-role-social-field input,#app:not(.lm) #rapp-body .ml-role-social-field input{background:#091a27;color:#f4f8fa;border-color:#38505f;}
+#app:not(.lm) #vapp-body .ml-role-social-field input::placeholder,#app:not(.lm) #rapp-body .ml-role-social-field input::placeholder{color:#a0b1bb;}
+@media(max-width:440px){#vapp-body .ml-role-social-panel,#rapp-body .ml-role-social-panel{padding:11px;gap:10px;}#vapp-body .ml-role-social-grid,#rapp-body .ml-role-social-grid{grid-template-columns:1fr;}}
