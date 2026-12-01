@@ -233,6 +233,19 @@ assert.match(fs.readFileSync(path.join(root, '..', 'backend/src/modules/auth/ser
 
 assert.match(premiumJs, /function flattenMarketLinkCategoryTree/, 'Customer category rendering must flatten the live parent/child category tree');
 assert.ok(premiumJs.includes("if(/mobility|vehicle|car|motorbike|motorcycle|transport|delivery|automotive/.test(n))"), 'The Mobility category must map to the mobility artwork tile');
+assert.match(premiumJs, /var atlas='\.\/assets\/marketlink-category-photo-atlas\.webp';/, 'Customer category cards must use the uploaded photographic category atlas');
+for (const [label, rule] of [
+  ['Clothing', "if(/clothing|fashion|shoe|fabric|tailor|apparel|garment|textile/.test(n))"],
+  ['Beauty', "if(/beauty|hair|salon|cosmetic|skin care|skincare|jewel|accessor|personal care/.test(n))"],
+  ['Electronics', "if(/electronics|digital|phone|computer|laptop|mobile|telecommunication|electrical/.test(n))"],
+  ['Groceries', "if(/grocery|grocer|produce|vegetable|fruit|farm|agricultur|livestock|poultry|fish market/.test(n))"],
+  ['Food', "if(/food|meal|restaurant|catering|fufu|benachin|benetin|domoda|gambian food|nigerian food|cooked|seafood|bakery|snack|drink/.test(n))"],
+  ['Home', "if(/home|household|kitchen|furniture|appliance|homeware/.test(n))"],
+  ['Hardware', "if(/construction|building|hardware|tools|plumbing|paint|industrial supplies/.test(n))"],
+  ['Mobility', "if(/mobility|vehicle|car|motorbike|motorcycle|transport|delivery|automotive/.test(n))"],
+  ['Health', "if(/pharmacy|medicine|health|medical|wellness|first aid/.test(n))"]
+]) assert.ok(premiumJs.includes(rule), label + ' must retain its dedicated photo-atlas mapping');
+
 assert.match(premiumJs, /flattenMarketLinkCategoryTree\(liveCategories\)/, 'Home and category browsing must expose nested live categories');
 assert.match(fs.readFileSync(path.join(root, '..', 'backend/src/modules/products/service.js'), 'utf8'), /WITH RECURSIVE category_branch/, 'Selecting a parent category must include products in its active child categories');
 assert.match(html, /marketlinkLoadVendorCategories/, 'Vendor onboarding must load categories from the live MarketLink category service');

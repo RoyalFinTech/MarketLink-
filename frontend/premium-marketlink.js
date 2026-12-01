@@ -976,7 +976,7 @@
   }
   function mlCategoryStyle(name){
     var n=String(name||'').toLowerCase();
-    var atlas='./assets/marketlink-category-atlas.svg';
+    var atlas='./assets/marketlink-category-photo-atlas.webp';
     var foodAtlas='./assets/marketlink-category-atlas.webp';
     // Preserve the dedicated produce photography for the six original fresh-food tiles.
     if(/tomato/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:0% 0%;';
@@ -985,7 +985,7 @@
     if(/oil|spice|pantry|seasoning|cooking essential/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:0% 100%;';
     if(/carrot|root vegetable/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:50% 100%;';
     if(/leaf|green vegetable|greens/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:100% 100%;';
-    // Purpose-built 3×3 category artwork prevents unrelated generic banners
+    // User-approved 3×3 photographic category artwork prevents unrelated generic banners
     // (for example, salon imagery) appearing under clothing or fashion.
     if(/clothing|fashion|shoe|fabric|tailor|apparel|garment|textile/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 0%;';
     if(/beauty|hair|salon|cosmetic|skin care|skincare|jewel|accessor|personal care/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:50% 0%;';
