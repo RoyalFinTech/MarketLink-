@@ -246,9 +246,9 @@ assert.match(fs.readFileSync(path.join(root, '..', 'backend/src/modules/auth/ser
 
 assert.match(premiumJs, /function flattenMarketLinkCategoryTree/, 'Customer category rendering must flatten the live parent/child category tree');
 
-const categoryPhotoBlock = premiumJs.match(/var categoryPhotoTiles=\\{([\\s\\S]*?)\\n    \\};/);
+const categoryPhotoBlock = premiumJs.match(/var categoryPhotoTiles=\{([\s\S]*?)\n    \};/);
 assert.ok(categoryPhotoBlock, 'All production categories must use an explicit photo-atlas tile map');
-const categoryPhotoEntries = [...categoryPhotoBlock[1].matchAll(/'([^']+)':\\['([^']+)','([^']+)'\\]/g)];
+const categoryPhotoEntries = [...categoryPhotoBlock[1].matchAll(/'([^']+)':\['([^']+)','([^']+)'\]/g)];
 assert.equal(categoryPhotoEntries.length, 22, 'The category artwork map must cover all 22 production top-level categories');
 assert.equal(new Set(categoryPhotoEntries.map(entry => entry[2])).size, 22, 'Every production category must use a unique photo-atlas position');
 for (const name of [
