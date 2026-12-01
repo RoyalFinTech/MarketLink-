@@ -106,7 +106,7 @@ router.post('/register',
       .optional({ nullable: true }).custom(value => (String(value).startsWith('+220') ? /^\+220\d{9}$/.test(String(value)) : /^\+?[1-9]\d{7,14}$/.test(String(value)))).withMessage('Enter a valid Gambian 9-digit contact number or an international number.'),
 
     body('socialLinks').optional().isObject(),
-    ...['facebook','instagram','tiktok','youtube','website'].map(key => body('socialLinks.' + key).optional({ checkFalsy: true }).isURL({ require_protocol: true })),
+    ...['facebook','instagram','tiktok','youtube','whatsapp','website'].map(key => body('socialLinks.' + key).optional({ checkFalsy: true }).isURL({ require_protocol: true })),
     body('businessAddress')
       .optional().trim().isLength({ max: 500 }),
     body('phone')
@@ -153,7 +153,7 @@ router.put('/profile',
     body('email').optional().isEmail().normalizeEmail(),
     body('description').optional().trim().isLength({ max: 2000 }),
     body('socialLinks').optional().isObject(),
-    ...['facebook','instagram','tiktok','youtube','website'].map(key => body('socialLinks.' + key).optional({ checkFalsy: true }).isURL({ require_protocol: true })),
+    ...['facebook','instagram','tiktok','youtube','whatsapp','website'].map(key => body('socialLinks.' + key).optional({ checkFalsy: true }).isURL({ require_protocol: true })),
 
     body('servicesOffered').optional({ nullable: true }).trim().isLength({ max: 120 }),
     body('workingDays').optional().isArray({ max: 7 }),
