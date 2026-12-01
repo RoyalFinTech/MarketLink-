@@ -126,13 +126,17 @@ async function getDashboard(userId) {
                     WHERE o.status='delivered' AND o.payment_status='confirmed' AND cr.status='paid'
                   )::int AS qualifying_orders,
                   COALESCE((
-                    SELECT sum(t.amount)
+                    SELECT COALESCE(SUM(CASE
+                      WHEN t.type='credit'
+                        AND t.category='affiliate_commission'
+                        AND t.reference_type='order_affiliate_payout' THEN t.amount
+                      WHEN t.type='debit'
+                        AND t.reference_type='order_affiliate_reversal' THEN -t.amount
+                      ELSE 0
+                    END),0)
                     FROM transactions t
                     JOIN wallets credited_wallet ON credited_wallet.id=t.wallet_id
                     WHERE credited_wallet.user_id=$1
-                      AND t.type='credit'
-                      AND t.category='affiliate_commission'
-                      AND t.reference_type='order_affiliate_payout'
                   ),0) AS earned
            FROM orders o
            LEFT JOIN commission_records cr
