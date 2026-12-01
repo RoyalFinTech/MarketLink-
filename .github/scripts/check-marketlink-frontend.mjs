@@ -258,7 +258,7 @@ for (const name of [
   'office & professional services','education & community','manufacturing & production',
   'travel & hospitality','health & wellness','arts & events'
 ]) assert.ok(categoryPhotoEntries.some(entry => entry[1] === name), 'Missing category artwork mapping: ' + name);
-assert.match(premiumJs, /marketlink-category-atlas-22\\.webp/, 'The unique 22-cell photographic atlas must be the primary category image layer');
+assert.match(premiumJs, /marketlink-category-atlas-22\.webp/, 'The unique 22-cell photographic atlas must be the primary category image layer');
 assert.match(premiumJs, /--ml-category-size:400% 600%,300% 300%/, 'The 22-cell atlas must use its 4×6 crop grid and preserve the legacy photo fallback');
 
 assert.ok(premiumJs.includes("if(/mobility|vehicle|car|motorbike|motorcycle|transport|delivery|automotive/.test(n))"), 'The Mobility category must map to the mobility artwork tile');
