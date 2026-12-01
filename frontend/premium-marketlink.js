@@ -994,7 +994,7 @@
     if(/food|meal|restaurant|catering|fufu|benachin|benetin|domoda|gambian food|nigerian food|cooked|seafood|bakery|snack|drink/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:50% 50%;';
     if(/home|household|kitchen|furniture|appliance|homeware/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:100% 50%;';
     if(/construction|building|hardware|tools|plumbing|paint|industrial supplies/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 100%;';
-    if(/vehicle|car|motorbike|motorcycle|transport|delivery|automotive/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:50% 100%;';
+    if(/mobility|vehicle|car|motorbike|motorcycle|transport|delivery|automotive/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:50% 100%;';
     if(/pharmacy|medicine|health|medical|wellness|first aid/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:100% 100%;';
     if(/service|repair|business|vendor|professional/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 100%;';
     return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 50%;';
@@ -1012,7 +1012,7 @@
     if(/beauty|cosmetic|jewel|accessor|pharmacy|medicine|health/.test(n))return '✨';
     if(/electronics|digital|phone|computer/.test(n))return '📱';
     if(/construction|building/.test(n))return '🧱';
-    if(/vehicle|car|motorbike|delivery/.test(n))return '🛵';
+    if(/mobility|vehicle|car|motorbike|motorcycle|transport|delivery|automotive/.test(n))return '🛵';
     if(/service/.test(n))return '🧰';
     if(/oil|household|home/.test(n))return '🛒';
     return '🛍️';
