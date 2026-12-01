@@ -2599,3 +2599,5 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-app-footer .ml-footer-nav button:hover{color:#f5b83d!important}
 .ml-app-footer .ml-footer-nav .ml-daha-inline-eagle{width:15px;height:15px;object-fit:contain;vertical-align:middle;margin-right:3px}
 @media(max-width:680px){.ml-app-footer{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding-top:18px!important}.ml-footer-nav{justify-content:flex-start!important;gap:7px 13px!important}.ml-footer-brand>b{font-size:12px}}
+
+.ml-affiliate-login-entry{grid-column:1/-1}
