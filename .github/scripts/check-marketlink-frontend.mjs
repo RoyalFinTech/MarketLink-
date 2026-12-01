@@ -245,6 +245,22 @@ assert.match(html, /Enter the full 9-digit Gambian mobile number/, 'Customer reg
 assert.match(fs.readFileSync(path.join(root, '..', 'backend/src/modules/auth/service.js'), 'utf8'), /canonicalRegistrationPhone/, 'Backend must enforce nine-digit Gambian numbers for new registrations');
 
 assert.match(premiumJs, /function flattenMarketLinkCategoryTree/, 'Customer category rendering must flatten the live parent/child category tree');
+
+const categoryPhotoBlock = premiumJs.match(/var categoryPhotoTiles=\\{([\\s\\S]*?)\\n    \\};/);
+assert.ok(categoryPhotoBlock, 'All production categories must use an explicit photo-atlas tile map');
+const categoryPhotoEntries = [...categoryPhotoBlock[1].matchAll(/'([^']+)':\\['([^']+)','([^']+)'\\]/g)];
+assert.equal(categoryPhotoEntries.length, 22, 'The category artwork map must cover all 22 production top-level categories');
+assert.equal(new Set(categoryPhotoEntries.map(entry => entry[2])).size, 22, 'Every production category must use a unique photo-atlas position');
+for (const name of [
+  'gambian food','nigerian food','international','restaurants','groceries','pharmacies',
+  'electronics','fashion','beauty','household','construction','vehicles','services',
+  'digital goods','agriculture & farming','retail & general trading',
+  'office & professional services','education & community','manufacturing & production',
+  'travel & hospitality','health & wellness','arts & events'
+]) assert.ok(categoryPhotoEntries.some(entry => entry[1] === name), 'Missing category artwork mapping: ' + name);
+assert.match(premiumJs, /marketlink-category-atlas-22\\.webp/, 'The unique 22-cell photographic atlas must be the primary category image layer');
+assert.match(premiumJs, /--ml-category-size:400% 600%,300% 300%/, 'The 22-cell atlas must use its 4×6 crop grid and preserve the legacy photo fallback');
+
 assert.ok(premiumJs.includes("if(/mobility|vehicle|car|motorbike|motorcycle|transport|delivery|automotive/.test(n))"), 'The Mobility category must map to the mobility artwork tile');
 assert.match(premiumJs, /var atlas='\.\/assets\/marketlink-category-photo-atlas\.webp';/, 'Customer category cards must use the uploaded photographic category atlas');
 for (const [label, rule] of [
