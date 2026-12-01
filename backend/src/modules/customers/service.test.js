@@ -2,7 +2,20 @@ jest.mock('../../config/db',()=>({query:jest.fn(),withTransaction:jest.fn()}));
 jest.mock('../../utils/logger',()=>({info:jest.fn(),warn:jest.fn(),error:jest.fn()}));
 
 const {query,withTransaction}=require('../../config/db');
-const {addAddress,updateAddress,getWishlist}=require('./service');
+const {getProfile,addAddress,updateAddress,getWishlist}=require('./service');
+
+describe('customer profile photo persistence',()=>{
+ const customerId='77777777-7777-4777-8777-777777777777';
+ beforeEach(()=>jest.clearAllMocks());
+ test('returns the persisted profile photo URL from the authenticated customer profile query',async()=>{
+  const photoUrl='https://api.marketlink.test/api/v1/uploads/66666666-6666-4666-8666-666666666666/profile-content';
+  query.mockResolvedValueOnce({rows:[{user_id:customerId,profile_photo_url:photoUrl}]});
+  const result=await getProfile(customerId);
+  expect(result.profile_photo_url).toBe(photoUrl);
+  expect(query.mock.calls[0][0]).toContain('SELECT c.*');
+  expect(query.mock.calls[0][1]).toEqual([customerId]);
+ });
+});
 
 describe('customer wishlist price privacy',()=>{
  const customerId='77777777-7777-4777-8777-777777777777';
