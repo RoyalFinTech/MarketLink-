@@ -834,7 +834,7 @@
       }
       function socialSummary(value){
         var links=value&&typeof value==='object'?value:{};
-        return ['facebook','instagram','tiktok','youtube','website'].filter(function(key){return links[key];}).map(function(key){return key.charAt(0).toUpperCase()+key.slice(1)+': '+links[key];}).join(' · ');
+        return ['facebook','instagram','tiktok','youtube','whatsapp','website'].filter(function(key){return links[key];}).map(function(key){return key.charAt(0).toUpperCase()+key.slice(1)+': '+links[key];}).join(' · ');
       }
       root.innerHTML='<div class="ml-premium-home"><div class="ml-section-head"><div><h3>Pending '+label+' applications</h3><span style="display:block;color:#91a4b4;font-size:11px;margin-top:4px">'+rows.length+' pending · refreshed '+esc(new Date().toLocaleTimeString())+'</span></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="ml-btn ml-btn-secondary" onclick="window.ML_Premium.adminApprovals(\''+kind+'\')">↻ Refresh applications</button><button class="ml-btn ml-btn-secondary" onclick="window.ML_Premium.adminRefresh()">← Dashboard</button></div></div>'+
       (rows.length?'<div style="display:grid;gap:12px;">'+rows.map(function(a){
