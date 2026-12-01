@@ -158,6 +158,18 @@ describe('order financial settlement safeguards', () => {
     withTransaction.mockImplementation((callback) => callback({ query: clientQuery }));
   });
 
+  test('a repeated settlement call after the commission is paid creates no second wallet credit', async () => {
+    clientQuery
+      .mockResolvedValueOnce({ rows: [baseOrder] })
+      .mockResolvedValueOnce({ rows: [{ ...baseCommission, status: 'paid' }] });
+
+    await expect(require('./service').settleOrderFinancials('order-1'))
+      .resolves.toEqual({ settled: true, alreadySettled: true });
+
+    expect(clientQuery).toHaveBeenCalledTimes(2);
+    expect(clientQuery.mock.calls.some(([sql]) => /UPDATE wallets|INSERT INTO transactions|INSERT INTO rider_earnings|INSERT INTO platform_earnings/i.test(sql))).toBe(false);
+  });
+
   test('refuses to mark settlement paid when the rider recipient is missing', async () => {
     clientQuery
       .mockResolvedValueOnce({ rows: [{ ...baseOrder, rider_id: null, delivery_id: null }] })
