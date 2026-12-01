@@ -152,14 +152,15 @@ describe('payment webhook lock ordering',()=>{
   const clientQuery=jest.fn()
    .mockResolvedValueOnce({rows:[{id:'webhook-event-1'}]})
    .mockResolvedValueOnce({rows:[{id:payment.order_id,status:'pending',payment_status:'pending'}]})
-   .mockResolvedValueOnce({rows:[{id:payment.id,order_id:payment.order_id,status:'pending',method:'wave'}]})
+   .mockResolvedValueOnce({rows:[{...payment,id:payment.id,order_id:payment.order_id,status:'pending',method:'wave',amount:'145.00',currency:'GMD',provider_ref:'marketlink-payment-'+payment.id}]})
    .mockResolvedValueOnce({rows:[]})
    .mockResolvedValueOnce({rows:[{product_id:'product-1',quantity:2}]})
+   .mockResolvedValueOnce({rows:[{product_id:'product-1'}]})
    .mockResolvedValue({rows:[]});
   withTransaction.mockImplementation(async work=>work({query:clientQuery}));
   await processWebhook({
    event:{event:'charge.failed',payload:{
-    id:'provider-charge-1',status:'failed',
+    id:'provider-charge-1',status:'failed',amount:145,currency:'GMD',
     metadata:{orderId:payment.order_id,paymentId:payment.id}
    }},
    rawBody:'{}'
@@ -167,7 +168,15 @@ describe('payment webhook lock ordering',()=>{
   expect(clientQuery.mock.calls[1][0]).toContain('FROM orders WHERE id=$1 FOR UPDATE');
   expect(clientQuery.mock.calls[2][0]).toContain('FROM payments p');
   expect(clientQuery.mock.calls[2][0]).toContain('FOR UPDATE');
-  expect(clientQuery.mock.calls[3][0]).toContain("UPDATE payments SET status='failed'");
+  expect(clientQuery.mock.calls[3][0]).toContain("SET provider_ref=$2,status='failed'");
+ });
+ test('rejects a signed payment failure with the wrong amount without failing payment or restoring stock',async()=>{
+  const clientQuery=jest.fn().mockResolvedValueOnce({rows:[{id:'webhook-event-bad-amount'}]}).mockResolvedValueOnce({rows:[{id:payment.order_id,status:'pending',payment_status:'pending'}]}).mockResolvedValueOnce({rows:[{...payment,method:'wave',status:'pending',amount:'145',currency:'GMD',provider_ref:'marketlink-payment-'+payment.id}]});
+  withTransaction.mockImplementation(async work=>work({query:clientQuery}));
+  const result=await processWebhook({event:{event:'charge.failed',payload:{id:'provider-charge-bad',status:'failed',amount:1,currency:'GMD',metadata:{orderId:payment.order_id,paymentId:payment.id}}},rawBody:'failure-bad-amount'});
+  expect(result).toMatchObject({processed:true,ignored:true,reason:'amount_mismatch'});
+  expect(clientQuery.mock.calls.some(([sql])=>/UPDATE payments SET/.test(sql))).toBe(false);
+  expect(clientQuery.mock.calls.some(([sql])=>/UPDATE inventory/.test(sql))).toBe(false);
  });
 });
 
