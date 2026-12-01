@@ -4804,7 +4804,7 @@ function renderRDash(){
     '<div class="fb" style="position:absolute;top:0;left:0;right:0;"><div class="g"></div><div class="r"></div><div class="b"></div></div>'+
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">'+
     '<div style="display:flex;align-items:center;gap:9px;">'+logoSVG(26)+
-    '<div><div style="color:#fff;font-size:15px;font-weight:700;">Rider Dashboard</div><div style="color:rgba(255,255,255,0.5);font-size:10px;">🛵 ⭐ 4.9</div></div></div>'+
+    '<div><div style="color:#fff;font-size:15px;font-weight:700;">Rider Dashboard</div><div style="color:rgba(255,255,255,0.65);font-size:10px;">🛵 '+(Number(S.rRating||0)>0?Number(S.rRating).toFixed(1)+' ⭐':'New rider')+'</div></div></div>'+
     '<div style="display:flex;align-items:center;gap:9px;">'+
     '<div onclick="openRiderNotifs()" style="position:relative;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;">🔔'+
     '<div id="rdash-notif-badge" style="position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:#EF4444;display:'+(NotificationCenter.unreadCount('rider')>0?'flex':'none')+';align-items:center;justify-content:center;font-size:8px;color:#fff;font-weight:700;">'+NotificationCenter.unreadCount('rider')+'</div></div>'+marketlinkDashboardAvatarButton(true)+
