@@ -2412,3 +2412,63 @@ body.ml-photo-viewer-open{overflow:hidden}
 #app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-footnote{color:#b3c3cc!important}
 #app.lm #profile-body .ml-affiliate-application-form{background:#fff!important;border-color:#d4dfe4!important}
 #app:not(.lm) #profile-body .ml-affiliate-application-form{background:#102432!important;border-color:rgba(255,255,255,.13)!important}
+
+
+/* Affiliate application form — consistent premium fields in daylight and dark themes. */
+#profile-body #ml-affiliate-marketer-form{gap:18px!important;padding:clamp(14px,2.5vw,24px)!important;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field{display:grid!important;grid-template-columns:1fr!important;gap:7px!important;min-width:0;color:var(--ml-text,#203744)!important;font-size:13px!important;font-weight:750!important;line-height:1.4!important;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field>span{display:flex;align-items:center;gap:4px;color:inherit!important;font-size:13px!important;font-weight:800!important;line-height:1.35!important;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field>span i{color:#c28b27!important;font-style:normal;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field input,
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field textarea,
+#profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field) input,
+#profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field) textarea{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:46px;padding:12px 14px;border:1px solid #cbd8df;border-radius:11px;background:#fff;color:#172d39;font:600 14px/1.45 inherit;box-shadow:0 1px 2px rgba(12,32,45,.04);outline:none;transition:border-color .16s ease,box-shadow .16s ease;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field textarea,
+#profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field) textarea{min-height:104px;resize:vertical;}
+#profile-body #ml-affiliate-marketer-form input::placeholder,
+#profile-body #ml-affiliate-marketer-form textarea::placeholder{color:#71818c;opacity:1;font-weight:500;}
+#profile-body #ml-affiliate-marketer-form input:focus,
+#profile-body #ml-affiliate-marketer-form textarea:focus{border-color:#b98b35;box-shadow:0 0 0 3px rgba(185,139,53,.15);}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-channel-section,
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-social-section{background:#f7fafb;border-color:#d8e2e7;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-form-heading b{color:#183341!important;font-size:13px!important;font-weight:850!important;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-form-heading small{color:#536a77!important;font-size:11px!important;font-weight:600!important;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-channel{background:#fff;border-color:#d9e2e7;color:#203845;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-social-card{background:#fff;border-color:#d9e2e7;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-social-card-head{color:#203845;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-social-card-head small{color:#607783;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-social-card input{background:#fff;color:#172d39;border-color:#cbd8df;font-size:13px;font-weight:600;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-social-card input::placeholder{color:#71818c;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-social-card input:focus{border-color:#b98b35;box-shadow:0 0 0 3px rgba(185,139,53,.15);}
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field{color:#f0f5f7!important;}
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field>span{color:#f0f5f7!important;}
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field input,
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field textarea,
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field) input,
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field) textarea{background:#091a27;color:#f4f8fa;border-color:#38505f;}
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form input::placeholder,
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form textarea::placeholder{color:#a0b1bb;}
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-channel-section,
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-social-section{background:#0d202d;border-color:#304653;}
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-form-heading b{color:#f1f6f8!important;}
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-form-heading small{color:#bdcbd2!important;}
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-channel{background:#132b3a;border-color:#38505f;color:#f0f5f7;}
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-social-card{background:#102532;border-color:#38505f;}
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-social-card-head{color:#f0f5f7;}
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-social-card-head small{color:#afc0c9;}
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form .ml-affiliate-social-card input{background:#091a27;color:#f4f8fa;border-color:#38505f;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-channel-icon{width:25px;height:25px;border-radius:8px;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-channel-icon .ml-affiliate-social-icon{width:17px;height:17px;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-social-card-head .ml-affiliate-social-icon{width:18px;height:18px;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-social-emoji{font-size:14px;line-height:1;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-social-card{padding:11px;gap:8px;}
+#profile-body #ml-affiliate-marketer-form .ml-affiliate-social-card input{min-height:42px;padding:10px 11px;}
+#profile-body #ml-affiliate-marketer-form input[type=file]{min-height:42px;padding:8px 10px;font-size:12px;}
+@media(max-width:600px){
+ #profile-body #ml-affiliate-marketer-form{gap:14px!important;padding:13px!important;}
+ #profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field>span{font-size:12px!important;}
+ #profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field input,
+ #profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field textarea,
+ #profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field) input,
+ #profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field) textarea{font-size:13px;min-height:44px;padding:10px 12px;}
+}
