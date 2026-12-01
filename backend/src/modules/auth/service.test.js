@@ -4,7 +4,33 @@ jest.mock('../notifications/service',()=>({sendSms:jest.fn()}));
 const {query,withTransaction}=require('../../config/db'),notifications=require('../notifications/service');
 const bcrypt=require('bcryptjs');
 const jwt=require('jsonwebtoken');
-const {registerInitiate,registerComplete,requestPinReset,refreshAccessToken}=require('./service');
+const {registerInitiate,registerComplete,requestPinReset,refreshAccessToken,login}=require('./service');
+describe('Affiliate Marketer phone and PIN login',()=>{
+ const oldEnv={...process.env};
+ beforeEach(()=>{
+  jest.clearAllMocks();
+  process.env.JWT_ACCESS_SECRET='marketlink-test-access-secret';
+  process.env.JWT_REFRESH_SECRET='marketlink-test-refresh-secret';
+  process.env.JWT_ACCESS_EXPIRES_IN='15m';
+ });
+ afterAll(()=>{process.env=oldEnv;});
+ test('returns the approved Affiliate Marketer role and affiliate code after a nine-digit phone and four-digit PIN login',async()=>{
+  const pinHash=await bcrypt.hash('4826',8);
+  query.mockImplementation(async(sql)=>{
+   if(sql.startsWith('SELECT u.id,u.full_name,u.phone,u.pin_hash'))return{rows:[{
+    id:'affiliate-user',full_name:'Approved Marketer',phone:'+220871234567',pin_hash:pinHash,status:'active',
+    admin_totp_enabled:false,roles:['affiliate_marketer'],affiliate_code:'MLABC1234'
+   }]};
+   return{rows:[]};
+  });
+  const result=await login({phone:'871234567',pin:'4826'});
+  expect(result.user).toMatchObject({id:'affiliate-user',roles:['affiliate_marketer'],affiliateCode:'MLABC1234'});
+  expect(jwt.verify(result.accessToken,process.env.JWT_ACCESS_SECRET).roles).toContain('affiliate_marketer');
+  expect(query).toHaveBeenCalledWith(expect.stringContaining('WHERE u.phone=$1 GROUP BY u.id'),['+220871234567']);
+  expect(query).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO refresh_tokens'),expect.any(Array));
+ });
+});
+
 describe('OTP delivery mode',()=>{
  const oldEnv={...process.env};
  beforeEach(()=>{jest.clearAllMocks();process.env.OTP_EXPIRY_MINUTES='5';process.env.NODE_ENV='test';process.env.RENDER='false';query.mockImplementation(async sql=>{if(sql.startsWith('SELECT id FROM users WHERE phone=$1'))return{rows:[]};if(sql.startsWith('INSERT INTO otp_verifications'))return{rows:[{id:'otp-id'}]};return{rows:[]};});});
