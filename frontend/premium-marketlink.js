@@ -975,9 +975,39 @@
     return '<div class="ml-dashboard-brand">'+icon+word+'<span>The Gambia’s local marketplace</span></div>';
   }
   function mlCategoryStyle(name){
-    var n=String(name||'').toLowerCase();
+    var n=String(name||'').toLowerCase().trim();
     var atlas='./assets/marketlink-category-photo-atlas.webp';
+    var atlas22='./assets/marketlink-category-atlas-22.webp';
     var foodAtlas='./assets/marketlink-category-atlas.webp';
+    // Each production top-level category owns a unique cell in the 4×6 photo atlas.
+    // The existing 3×3 photo atlas remains a second background layer until the 22-cell
+    // binary atlas is committed; this prevents broken-image placeholders during rollout.
+    var categoryPhotoTiles={
+      'gambian food':['0% 0%','50% 50%'],
+      'nigerian food':['33.3333% 0%','50% 50%'],
+      'international':['66.6667% 0%','50% 50%'],
+      'restaurants':['100% 0%','50% 50%'],
+      'groceries':['0% 20%','0% 50%'],
+      'pharmacies':['33.3333% 20%','100% 100%'],
+      'electronics':['66.6667% 20%','100% 0%'],
+      'fashion':['100% 20%','0% 0%'],
+      'beauty':['0% 40%','50% 0%'],
+      'household':['33.3333% 40%','100% 50%'],
+      'construction':['66.6667% 40%','0% 100%'],
+      'vehicles':['100% 40%','50% 100%'],
+      'services':['0% 60%','0% 100%'],
+      'digital goods':['33.3333% 60%','100% 0%'],
+      'agriculture & farming':['66.6667% 60%','0% 50%'],
+      'retail & general trading':['100% 60%','0% 50%'],
+      'office & professional services':['0% 80%','0% 100%'],
+      'education & community':['33.3333% 80%','50% 50%'],
+      'manufacturing & production':['66.6667% 80%','0% 100%'],
+      'travel & hospitality':['100% 80%','100% 50%'],
+      'health & wellness':['0% 100%','100% 100%'],
+      'arts & events':['33.3333% 100%','100% 0%']
+    };
+    var photoTile=categoryPhotoTiles[n];
+    if(photoTile)return '--ml-category-image:url('+atlas22+'),url('+atlas+');--ml-category-size:400% 600%,300% 300%;--ml-category-position:'+photoTile[0]+','+photoTile[1]+';';
     // Preserve the dedicated produce photography for the six original fresh-food tiles.
     if(/tomato/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:0% 0%;';
     if(/onion/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:50% 0%;';
@@ -985,8 +1015,7 @@
     if(/oil|spice|pantry|seasoning|cooking essential/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:0% 100%;';
     if(/carrot|root vegetable/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:50% 100%;';
     if(/leaf|green vegetable|greens/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:100% 100%;';
-    // User-approved 3×3 photographic category artwork prevents unrelated generic banners
-    // (for example, salon imagery) appearing under clothing or fashion.
+    // Name-based aliases keep older category trees and subcategories compatible.
     if(/clothing|fashion|shoe|fabric|tailor|apparel|garment|textile/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 0%;';
     if(/beauty|hair|salon|cosmetic|skin care|skincare|jewel|accessor|personal care/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:50% 0%;';
     if(/electronics|digital|phone|computer|laptop|mobile|telecommunication|electrical/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:100% 0%;';
@@ -999,7 +1028,7 @@
     if(/service|repair|business|vendor|professional/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 100%;';
     return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 50%;';
   }
-  function mlCategoryEmoji(name){
+    function mlCategoryEmoji(name){
     var n=String(name||'').toLowerCase();
     if(/tomato/.test(n))return '🍅';
     if(/onion/.test(n))return '🧅';
