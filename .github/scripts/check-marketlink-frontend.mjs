@@ -116,12 +116,13 @@ assert.ok(html.includes("host==='royalfintech.github.io'") && html.includes("pat
 assert.ok(html.includes("location.replace('https://marketlink-gambia-frontend.onrender.com/"), 'Legacy Pages must redirect to canonical premium app');
 assert.doesNotMatch(html, /Modem Pay|Royal Wallet/i, 'Customer-facing HTML must use private payment branding and DAHA Wallet');
 assert.match(html, /premium-canonical-r14/, 'Production shell version marker must be current');
-assert.match(html, /marketlink-premium-canonical-r55/, 'Premium JS URL must be revised');
+assert.match(html, /marketlink-premium-canonical-r56/, 'Premium JS URL must be revised');
 assert.match(html, /marketlink-premium-canonical-r36/, 'Premium CSS URL must be revised');
-assert.match(serviceWorker, /marketlink-shell-v63/, 'PWA cache must be bumped');
+assert.match(serviceWorker, /marketlink-shell-v64/, 'PWA cache must be bumped');
 
 const premiumJs = fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8');
 assert.ok(premiumJs.includes("if(label==='DAHA Wallet')return 'wallet';"), 'DAHA Wallet must route through the backend wallet payment method');
+assert.match(premiumJs, /return \['facebook','instagram','tiktok','youtube','whatsapp','website'\]\.filter/, 'Admin application review must display submitted WhatsApp social profile URLs alongside other platforms');
 assert.match(premiumJs, /var options=\[\['Cash on Delivery','cod'\],\['DAHA Wallet','wallet'\]\]/, 'Cash on Delivery and DAHA Wallet must always remain available independently of external payment credentials');
 assert.match(premiumJs, /capabilities&&capabilities\.directMobileMoney\)options\.push\(\['Wave','wave'\],\['AfriMoney','afrimoney'\],\['QMoney','qmoney'\]\)/, 'Direct mobile-money methods must only appear when the backend explicitly enables them');
 assert.ok(premiumJs.includes('startRiderAvailabilityLocationSharing'), 'Rider online mode must support opt-in nearby availability location');
