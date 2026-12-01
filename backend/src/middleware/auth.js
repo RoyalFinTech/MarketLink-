@@ -32,16 +32,20 @@ function authorize(...roles) {
       const has = roles.some(r => (req.user.roles || []).includes(r));
       if (!has) return next(new AppError('Permission denied.', 403, 'FORBIDDEN'));
 
-      // A vendor/rider role alone is never sufficient for operational access.
-      // KYC approval must also exist in the database, so a pending application
-      // cannot create products, accept orders, request payouts, go online, etc.
-      if (roles.includes('vendor') && (req.user.roles || []).includes('vendor')) {
+      // Explicitly authorized staff roles may manage these resources without
+      // holding an approved vendor/rider profile. A vendor/rider-only grant,
+      // however, must pass the live KYC check on every operational request.
+      const staffAccess = roles.some(role =>
+        ['admin', 'super_admin', 'moderator'].includes(role) &&
+        (req.user.roles || []).includes(role)
+      );
+      if (!staffAccess && roles.includes('vendor') && (req.user.roles || []).includes('vendor')) {
         const { rows } = await query(`SELECT kyc_status FROM vendors WHERE user_id = $1`, [req.user.id]);
         if (!rows.length || rows[0].kyc_status !== 'approved') {
           return next(new AppError('Vendor account is pending approval.', 403, 'VENDOR_NOT_APPROVED'));
         }
       }
-      if (roles.includes('rider') && (req.user.roles || []).includes('rider')) {
+      if (!staffAccess && roles.includes('rider') && (req.user.roles || []).includes('rider')) {
         const { rows } = await query(`SELECT kyc_status FROM riders WHERE user_id = $1`, [req.user.id]);
         if (!rows.length || rows[0].kyc_status !== 'approved') {
           return next(new AppError('Rider account is pending approval.', 403, 'RIDER_NOT_APPROVED'));
