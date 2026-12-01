@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 const root = path.resolve('frontend');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const serviceWorker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+const adminEntry = fs.readFileSync(path.join(root, 'admin-entry.js'), 'utf8');
 const parseJs = (source, label) => {
   try { new vm.Script(source, { filename: label }); }
   catch (error) { throw new Error(label + ': ' + error.message); }
@@ -279,6 +280,13 @@ assert.match(premiumJs, /function animateCustomerRiderMarker\(/, 'The rider mark
 assert.match(premiumJs, /function checkCustomerArrivalNotification\(/, 'Customers viewing an active order must receive an in-app alert for a new rider-arrival notification');
 assert.match(premiumJs, /ml-customer-tracking-map-host/, 'The customer order page must include the persistent live map container');
 assert.match(html, /style-src 'self' 'unsafe-inline' https:\/\/cdnjs\.cloudflare\.com/, 'Content security policy must permit the Leaflet map stylesheet');
+
+// Admin two-factor security must be reachable from the hamburger drawer and resolve to its live view.
+assert.match(adminEntry, /data-ml-admin-route="security"[\s\S]*?Two-Factor Authenticator/, 'Admin navigation must expose Two-Factor Authenticator');
+assert.match(adminEntry, /security:\s*adminTwoFactorView/, 'The Two-Factor Authenticator menu entry must open its own settings view');
+assert.match(adminEntry, /drawerLinks\.innerHTML\s*=\s*nav\.innerHTML/, 'The mobile hamburger drawer must receive the same protected Admin navigation entries');
+assert.match(adminEntry, /event\.target\.closest\('\[data-ml-admin-route\]'\)/, 'Admin navigation buttons must use the delegated route handler');
+assert.match(adminEntry, /adminTotpStatus\(\)/, 'The authenticator view must load the current Admin TOTP status');
 
 const productService = fs.readFileSync(path.join(root, '..', 'backend/src/modules/products/service.js'), 'utf8');
 assert.match(productService, /conds = includeAllStatuses \? \[\] : \["p\.status='active'", "v\.kyc_status='approved'"\]/, 'Public product catalog must exclude products from vendors awaiting approval');
