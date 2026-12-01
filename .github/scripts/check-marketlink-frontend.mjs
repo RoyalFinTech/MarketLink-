@@ -390,3 +390,21 @@ assert.match(serviceWorker, /\.\/data\/gambia-address-index\.json/, 'PWA cache m
 assert.match(premiumJs, /settlementCreditMismatches/, 'Admin financial reconciliation must display exact settlement recipient and amount mismatches');
 assert.match(premiumJs, /Vendor credit is in the wrong wallet/, 'Admin financial reconciliation must identify vendor credits sent to the wrong wallet');
 assert.match(premiumJs, /Affiliate credit is in the wrong wallet/, 'Admin financial reconciliation must identify affiliate credits sent to the wrong wallet');
+
+const affiliatePromotionJs = fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8');
+const affiliateAuthHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+assert.match(affiliatePromotionJs, /function buildAffiliateProductShareLink\(productId\)/, 'Affiliate dashboard must generate product-specific share links');
+assert.match(affiliatePromotionJs, /url\.searchParams\.set\('ref',code\)/, 'Affiliate product links must carry the approved marketer code');
+assert.match(affiliatePromotionJs, /url\.searchParams\.set\('product',id\)/, 'Affiliate product links must carry the selected product ID');
+assert.match(affiliatePromotionJs, /ML_API\.products\.list\(\{page:1,limit:60,sort:'newest'\}\)/, 'Affiliate dashboard must load the public approved-vendor product catalogue');
+assert.match(affiliatePromotionJs, /copyAffiliateProductLink:copyAffiliateProductLink/, 'Affiliate product cards must expose the copy-link action');
+assert.match(affiliatePromotionJs, /function maybeOpenAffiliateProductDeepLink\(\)/, 'Product share links must open the selected product after homepage loading');
+assert.match(affiliateAuthHtml, /productUrl\.searchParams\.get\('product'\)/, 'Product deep links must preserve their product ID during referral capture');
+assert.match(affiliatePromotionJs, /termsOfUse:\{title:'Terms of Use'/, 'Terms of Use must have its own policy page');
+assert.match(affiliatePromotionJs, /if\(page==='termsOfUse'\)/, 'Footer Terms of Use must route to its dedicated page');
+assert.match(affiliateAuthHtml, /ml-affiliate-login-entry/, 'Returning Affiliate Marketers must have a dedicated phone-and-PIN sign-in entry');
+assert.match(affiliateAuthHtml, /openRoleAccess\('affiliate_marketer'\)/, 'Affiliate sign-in must reuse the authenticated role access flow');
+assert.match(affiliatePromotionJs, /Affiliate Marketer Dashboard/, 'Approved Affiliate Marketers must see a dashboard action in their profile');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /ml-affiliate-promo-grid/, 'Affiliate product catalogue must use the responsive branded grid');
+assert.match(fs.readFileSync(path.join(root, '..', 'frontend/admin-entry.js'), 'utf8'), /Affiliate Marketer/, 'Admin CRM must identify Affiliate Marketer accounts');
+assert.match(fs.readFileSync(path.join(root, '..', 'frontend/admin-entry.js'), 'utf8'), /__ML_ADMIN_ACCOUNT_ACTION/, 'Admin CRM must expose its protected account-management actions');
