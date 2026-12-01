@@ -15,6 +15,9 @@ describe('Admin Affiliate Marketer directory earnings',()=>{
   const sql=query.mock.calls[0][0];
   expect(sql).toContain("t.category='affiliate_commission'");
   expect(sql).toContain("t.reference_type='order_affiliate_payout'");
+  expect(sql).toContain("t.category='refund_reversal'");
+  expect(sql).toContain("t.reference_type='order_affiliate_reversal'");
+  expect(sql).toContain("THEN -t.amount");
   expect(sql).toContain("credited_wallet.user_id=a.user_id");
   expect(sql).not.toContain("sum(o.affiliate_commission_amount)");
  });
