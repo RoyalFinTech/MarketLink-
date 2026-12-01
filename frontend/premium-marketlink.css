@@ -2581,3 +2581,9 @@ body.ml-photo-viewer-open{overflow:hidden}
   #profile-body #ml-affiliate-marketer-form .ml-affiliate-social-fields{grid-template-columns:minmax(0,1fr)!important}
   .ml-affiliate-login-entry,.ml-affiliate-return-login{padding:12px}
 }
+
+/* Admin CRM action affordances. */
+#ml-admin-workspace .ml-btn-danger{background:#fff0ee!important;color:#a52d26!important;border:1px solid #f0c3bd!important;font-weight:800!important}
+#ml-admin-workspace.ml-admin-dark .ml-btn-danger{background:#4a2426!important;color:#ffe2df!important;border-color:#764044!important}
+#ml-admin-workspace .ml-crm-profile-head .ml-btn{min-height:38px}
+@media(max-width:560px){#ml-admin-workspace .ml-crm-profile-head{align-items:flex-start!important;flex-wrap:wrap!important}#ml-admin-workspace .ml-crm-profile-head .copy{min-width:calc(100% - 90px)}}
