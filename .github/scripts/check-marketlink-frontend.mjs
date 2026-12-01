@@ -123,6 +123,12 @@ assert.match(serviceWorker, /marketlink-shell-v65/, 'PWA cache must be bumped');
 const premiumJs = fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8');
 assert.ok(premiumJs.includes("if(label==='DAHA Wallet')return 'wallet';"), 'DAHA Wallet must route through the backend wallet payment method');
 assert.match(premiumJs, /return \['facebook','instagram','tiktok','youtube','whatsapp','website'\]\.filter/, 'Admin application review must display submitted WhatsApp social profile URLs alongside other platforms');
+assert.match(premiumJs, /function roleAccessCard\(role,application,icon,title,description,applyTitle,applyDescription,applyAction\)/, 'Profile role cards must use the current application KYC state');
+assert.match(premiumJs, /if\(hasRole&&status==='approved'\)/, 'Vendor and rider dashboard cards must only advertise workspace access for approved applications');
+assert.match(premiumJs, /Pending Admin review[\s\S]*?Workspace access opens after approval/, 'Pending vendor and rider applications must show an explicit review state instead of a dashboard invitation');
+assert.match(premiumJs, /status==='rejected'[\s\S]*?status==='suspended'/, 'Rejected and suspended applications must remain out of the dashboard entry state');
+assert.match(premiumJs, /var status=String\(profile&&profile\.kyc_status\|\|''\)\.toLowerCase\(\);[\s\S]*?if\(status!=='approved'\)/, 'Dashboard entry must verify the persisted server-side KYC status before switching workspaces');
+
 assert.match(html, /S\.vForm\.socialLinks=\{\};[\s\S]*?\['facebook','instagram','tiktok','youtube','whatsapp','website'\]\.forEach/, 'Vendor application must retain all entered social-profile URLs, including WhatsApp');
 assert.match(html, /S\.rForm\.socialLinks=\{\};[\s\S]*?\['facebook','instagram','tiktok','youtube','whatsapp','website'\]\.forEach/, 'Rider application must retain all entered social-profile URLs, including WhatsApp');
 assert.equal((premiumJs.match(/socialLinks:f\.socialLinks\|\|\{\}/g)||[]).length, 2, 'Vendor and rider application submissions must both send saved social-profile URLs to the backend');
