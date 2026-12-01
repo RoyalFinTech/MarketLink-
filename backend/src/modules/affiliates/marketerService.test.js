@@ -154,6 +154,9 @@ describe('Affiliate Marketer application and approval',()=>{
   expect(dashboard).toMatchObject({affiliateCode:'MLABC1234',qualifyingOrders:2,lifetimeEarned:12.5,walletBalance:125,currency:'GMD'});
   expect(query.mock.calls[2][0]).toContain("t.category='affiliate_commission'");
   expect(query.mock.calls[2][0]).toContain("t.reference_type='order_affiliate_payout'");
+  expect(query.mock.calls[2][0]).toContain("t.type='debit'");
+  expect(query.mock.calls[2][0]).toContain("t.reference_type='order_affiliate_reversal'");
+  expect(query.mock.calls[2][0]).toContain("THEN -t.amount");
   expect(query.mock.calls[2][0]).toContain("cr.status='paid'");
  });
 
