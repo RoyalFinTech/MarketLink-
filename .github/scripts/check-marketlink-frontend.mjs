@@ -272,6 +272,7 @@ assert.match(uploadTests, /uploads the photo, persists its URL on the customer a
 assert.match(premiumJs, /ML_API\.uploads\.upload\(file,'profile-photo'\)/, 'Customer profile photo must upload through the authenticated backend endpoint');
 assert.doesNotMatch(premiumJs, /ML_API\.customers\.updateProfile\(\{profilePhotoUrl:uploadedUrl\}\)/, 'Profile photo must not depend on a second frontend profile-update request');
 assert.match(fs.readFileSync(path.join(root, '..', 'frontend/admin-entry.js'), 'utf8'), /ml-crm-profile-photo[\s\S]*?ml-crm-profile-placeholder/, 'CRM profile photo must show a visible fallback when an image cannot load');
+assert.ok(adminEntry.includes('encodeURIComponent(String(u.profile_photo_url))'), 'CRM profile photo cache keys must change with the saved image URL, not the last login time');
 
 assert.match(premiumJs, /id="ml-daha-withdraw-number"/, 'Withdrawal must retain a manually entered payout destination independent of account sign-in phone');
 assert.match(premiumJs, /Cancel order/, 'Customers must see the cancellation action for eligible pending or accepted orders');
