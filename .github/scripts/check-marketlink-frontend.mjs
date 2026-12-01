@@ -199,6 +199,11 @@ const riderPhoneRoutes = fs.readFileSync(path.join(root, '..', 'backend/src/modu
 const vendorPhoneRoutes = fs.readFileSync(path.join(root, '..', 'backend/src/modules/vendors/routes.js'), 'utf8');
 assert.match(riderPhoneRoutes, /\\\+220\\d\{9\}/, 'Rider contact routes must accept nine-digit Gambian national numbers');
 assert.match(vendorPhoneRoutes, /\\\+220\\d\{9\}/, 'Vendor contact routes must accept nine-digit Gambian national numbers');
+assert.equal((vendorPhoneRoutes.match(/socialLinks\\.whatsapp/g)||[]).length, 2, 'Vendor registration and profile updates must validate WhatsApp social profile URLs');
+assert.equal((riderPhoneRoutes.match(/socialLinks\\.whatsapp/g)||[]).length, 2, 'Rider registration and profile updates must validate WhatsApp social profile URLs');
+assert.match(fs.readFileSync(path.join(root, '..', 'backend/src/modules/vendors/service.js'), 'utf8'), /key === 'whatsapp'[\\s\\S]*?wa\\.me/,'Vendor service must restrict WhatsApp profile links to official hosts');
+assert.match(fs.readFileSync(path.join(root, '..', 'backend/src/modules/riders/service.js'), 'utf8'), /key === 'whatsapp'[\\s\\S]*?wa\\.me/,'Rider service must restrict WhatsApp profile links to official hosts');
+
 
 
 assert.match(html, /whatsappNumber:f\.whatsappNumber\|\|null/, 'Vendor application must persist the supplied WhatsApp contact');
