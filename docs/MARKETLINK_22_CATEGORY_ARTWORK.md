@@ -2,7 +2,7 @@
 
 ## Source of truth
 
-The ordered category list below was read from the live MarketLink Supabase `public.categories` table on 2026-12-01. All 22 rows were active, top-level records with no parent category and no deletion timestamp. Preserve their production IDs, names, slugs and sort order. The customer frontend must continue loading the category tree from `ML_API.categories.getTree()`; do not replace it with a separate hardcoded category catalogue.
+The additive seed for the eight categories absent from the original 007 seed is tracked as migration `051_seed_remaining_marketplace_categories.sql` (the live Supabase migration history already uses version 050 for financial onboarding indexes). The ordered category list below was read from the live MarketLink Supabase `public.categories` table on 2026-12-01. All 22 rows were active, top-level records with no parent category and no deletion timestamp. Preserve their production IDs, names, slugs and sort order. The customer frontend must continue loading the category tree from `ML_API.categories.getTree()`; do not replace it with a separate hardcoded category catalogue.
 
 | ID | Sort order | Category | Slug | Artwork filename |
 |---:|---:|---|---|---|
