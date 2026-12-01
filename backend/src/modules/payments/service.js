@@ -648,6 +648,7 @@ async function markPaymentConfirmed(paymentId,actor=null){
       'SELECT * FROM payments WHERE id=$1 AND order_id=$2 FOR UPDATE',[paymentId,paymentReference.order_id]);
     if(!payment)throw new AppError('Payment not found.',404,'PAYMENT_NOT_FOUND');
     if(payment.status==='confirmed')return {payment,newlyConfirmed:false};
+    if(payment.status!=='pending') throw new AppError('This payment is no longer pending and cannot be confirmed again. Finance must reconcile its terminal status before any manual confirmation.',409,'PAYMENT_TERMINAL_STATE');
     const {rows:[updated]}=await client.query(
       `UPDATE payments SET status='confirmed',paid_at=now() WHERE id=$1 RETURNING *`,
       [paymentId]
@@ -837,34 +838,26 @@ async function processWebhook({ event, rawBody }) {
       }
 
       if (payment) {
-        await client.query("UPDATE payments SET status='failed' WHERE id=$1 AND status='pending'", [payment.id]);
+        const providerAmount = Number(payload.amount);
+        if (!Number.isFinite(providerAmount) || Math.abs(providerAmount - Number(payment.amount)) > 0.01) return { processed:true,ignored:true,eventId,eventType,reason:'amount_mismatch' };
+        if (String(payload.currency || '').toUpperCase() !== String(payment.currency || 'GMD').toUpperCase()) return { processed:true,ignored:true,eventId,eventType,reason:'currency_mismatch' };
+        const refs=[...new Set(providerRefs)];
+        const initialRef='marketlink-payment-'+payment.id;
+        let verifiedRef=payment.provider_ref;
+        if(verifiedRef&&verifiedRef!==initialRef){if(!refs.includes(String(verifiedRef)))return {processed:true,ignored:true,eventId,eventType,reason:'provider_reference_mismatch'};}
+        else {if(refs.length!==1)return {processed:true,ignored:true,eventId,eventType,reason:'provider_reference_ambiguous'};verifiedRef=refs[0];}
+        await client.query("UPDATE payments SET provider_ref=$2,status='failed' WHERE id=$1 AND status='pending'",[payment.id,verifiedRef]);
         const order = lockedOrder;
         if (order && !['cancelled','delivered'].includes(order.status)) {
-          const { rows: items } = await client.query(
-            'SELECT product_id,quantity FROM order_items WHERE order_id=$1',
-            [payment.order_id]
-          );
+          const { rows: items } = await client.query('SELECT product_id,quantity FROM order_items WHERE order_id=$1',[payment.order_id]);
           for (const item of items) {
-            await client.query(
-              'UPDATE inventory SET quantity=quantity+$1 WHERE product_id=$2 AND variant_id IS NULL',
-              [item.quantity, item.product_id]
-            );
+            const {rows:[restored]}=await client.query('UPDATE inventory SET quantity=quantity+$1 WHERE product_id=$2 AND variant_id IS NULL AND quantity IS NOT NULL RETURNING product_id',[item.quantity,item.product_id]);
+            if(!restored)throw new AppError('Payment failed, but MarketLink could not restore the reserved inventory. The failure transaction was rolled back for Admin reconciliation.',409,'PAYMENT_FAILURE_INVENTORY_RESTORE_FAILED');
           }
-          await client.query(
-            "UPDATE orders SET status='cancelled',payment_status='failed',cancellation_reason=$2 WHERE id=$1",
-            [payment.order_id, 'Payment failed or expired; inventory released.']
-          );
-          await client.query(
-            "INSERT INTO order_status_history (order_id,status,note) VALUES($1,'cancelled',$2)",
-            [payment.order_id, 'Payment failed or expired; inventory released.']
-          );
-          await client.query(
-            "UPDATE deliveries SET status='cancelled' WHERE order_id=$1 AND status NOT IN ('delivered','cancelled')",
-            [payment.order_id]
-          );
-        } else if (order) {
-          await client.query("UPDATE orders SET payment_status='failed' WHERE id=$1 AND payment_status<>'confirmed'", [payment.order_id]);
-        }
+          await client.query("UPDATE orders SET status='cancelled',payment_status='failed',cancellation_reason=$2 WHERE id=$1",[payment.order_id,'Payment failed or expired; inventory released.']);
+          await client.query("INSERT INTO order_status_history (order_id,status,note) VALUES($1,'cancelled',$2)",[payment.order_id,'Payment failed or expired; inventory released.']);
+          await client.query("UPDATE deliveries SET status='cancelled' WHERE order_id=$1 AND status NOT IN ('delivered','cancelled')",[payment.order_id]);
+        } else if (order) await client.query("UPDATE orders SET payment_status='failed' WHERE id=$1 AND payment_status<>'confirmed'",[payment.order_id]);
       }
     }
 
