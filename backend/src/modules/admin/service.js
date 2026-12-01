@@ -869,7 +869,7 @@ async function listAdminConversations({page=1,limit=30,search}={}) {
 async function startAdminConversation(participantUserId,actor){
   const targetId=String(participantUserId||'').trim();
   if(!targetId||targetId===String(actor&&actor.id||'')){
-    throw new (require('../../middleware/errorHandler').AppError)('Choose a different customer, vendor or rider account.',400,'INVALID_CHAT_PARTICIPANT');
+    throw new (require('../../middleware/errorHandler').AppError)('Choose a different customer, vendor, rider or Affiliate Marketer account.',400,'INVALID_CHAT_PARTICIPANT');
   }
   return withTransaction(async client=>{
     const {rows:[participant]}=await client.query(
@@ -880,8 +880,8 @@ async function startAdminConversation(participantUserId,actor){
     const {rows:roles}=await client.query(
       'SELECT r.name FROM user_roles ur JOIN roles r ON r.id=ur.role_id WHERE ur.user_id=$1',[targetId]
     );
-    if(!roles.some(row=>['customer','vendor','rider'].includes(row.name))){
-      throw new (require('../../middleware/errorHandler').AppError)('Direct chat is available for customer, vendor and rider accounts only.',403,'CHAT_ROLE_NOT_ALLOWED');
+    if(!roles.some(row=>['customer','vendor','rider','affiliate_marketer'].includes(row.name))){
+      throw new (require('../../middleware/errorHandler').AppError)('Direct chat is available for customer, vendor, rider and Affiliate Marketer accounts only.',403,'CHAT_ROLE_NOT_ALLOWED');
     }
     const actorId=String(actor.id);
     const a=actorId<targetId?actorId:targetId,b=actorId<targetId?targetId:actorId;
