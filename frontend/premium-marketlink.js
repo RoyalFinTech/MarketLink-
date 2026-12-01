@@ -973,22 +973,29 @@
     return '<div class="ml-dashboard-brand">'+icon+word+'<span>The Gambia’s local marketplace</span></div>';
   }
   function mlCategoryStyle(name){
-    var n=String(name||'').toLowerCase(),atlas='./assets/marketlink-category-atlas.webp';
-    // The six-cell atlas is a 3x2 grid: tomato, onion, rice / oil, carrot, greens.
-    // Keep URLs unquoted inside the inline custom-property style to avoid broken
-    // nested quotes in generated category-card markup.
-    if(/tomato/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 200%;--ml-category-position:0% 0%;';
-    if(/onion/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 200%;--ml-category-position:50% 0%;';
-    if(/rice|grain|cereal/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 200%;--ml-category-position:100% 0%;';
-    if(/oil|spice|pantry|seasoning|cooking essential/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 200%;--ml-category-position:0% 100%;';
-    if(/carrot|root vegetable/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 200%;--ml-category-position:50% 100%;';
-    if(/leaf|green|vegetable|fruit|fresh produce|produce|grocery|grocer/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 200%;--ml-category-position:100% 100%;';
-    if(/fufu|benachin|benetin|domoda|gambian food|nigerian food|meal|prepared food|cooked|restaurant|fish|meat|chicken|seafood|bakery|snack|international/.test(n))return '--ml-category-image:url(./assets/promo-shopping.webp);--ml-category-size:cover;--ml-category-position:center;';
-    if(/clothing|fashion|shoe|fabric|tailor|apparel|jewel|accessor|beauty|cosmetic|construction|building material|vehicle|car|motorbike|service|vendor|business/.test(n))return '--ml-category-image:url(./assets/promo-vendor.webp);--ml-category-size:cover;--ml-category-position:center;';
-    if(/electronics|digital|phone|computer|pharmacy|medicine|health|household|kitchen|home/.test(n))return '--ml-category-image:url(./assets/hero-marketlink-bag.webp);--ml-category-size:cover;--ml-category-position:center;';
-    var choices=['./assets/promo-shopping.webp','./assets/promo-vendor.webp','./assets/hero-marketlink-bag.webp'],hash=0;
-    for(var i=0;i<n.length;i++)hash=(hash+n.charCodeAt(i))%choices.length;
-    return '--ml-category-image:url('+choices[hash]+');--ml-category-size:cover;--ml-category-position:center;';
+    var n=String(name||'').toLowerCase();
+    var atlas='./assets/marketlink-category-atlas.svg';
+    var foodAtlas='./assets/marketlink-category-atlas.webp';
+    // Preserve the dedicated produce photography for the six original fresh-food tiles.
+    if(/tomato/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:0% 0%;';
+    if(/onion/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:50% 0%;';
+    if(/rice|grain|cereal/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:100% 0%;';
+    if(/oil|spice|pantry|seasoning|cooking essential/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:0% 100%;';
+    if(/carrot|root vegetable/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:50% 100%;';
+    if(/leaf|green vegetable|greens/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:100% 100%;';
+    // Purpose-built 3×3 category artwork prevents unrelated generic banners
+    // (for example, salon imagery) appearing under clothing or fashion.
+    if(/clothing|fashion|shoe|fabric|tailor|apparel|garment|textile/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 0%;';
+    if(/beauty|hair|salon|cosmetic|skin care|skincare|jewel|accessor|personal care/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:50% 0%;';
+    if(/electronics|digital|phone|computer|laptop|mobile|telecommunication|electrical/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:100% 0%;';
+    if(/grocery|grocer|produce|vegetable|fruit|farm|agricultur|livestock|poultry|fish market/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 50%;';
+    if(/food|meal|restaurant|catering|fufu|benachin|benetin|domoda|gambian food|nigerian food|cooked|seafood|bakery|snack|drink/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:50% 50%;';
+    if(/home|household|kitchen|furniture|appliance|homeware/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:100% 50%;';
+    if(/construction|building|hardware|tools|plumbing|paint|industrial supplies/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 100%;';
+    if(/vehicle|car|motorbike|motorcycle|transport|delivery|automotive/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:50% 100%;';
+    if(/pharmacy|medicine|health|medical|wellness|first aid/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:100% 100%;';
+    if(/service|repair|business|vendor|professional/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 100%;';
+    return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 50%;';
   }
   function mlCategoryEmoji(name){
     var n=String(name||'').toLowerCase();
