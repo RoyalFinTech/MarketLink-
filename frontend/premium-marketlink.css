@@ -2422,7 +2422,7 @@ body.ml-photo-viewer-open{overflow:hidden}
 #profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field input,
 #profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field textarea,
 #profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field) input,
-#profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field) textarea{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:46px;padding:12px 14px;border:1px solid #cbd8df;border-radius:11px;background:#fff;color:#172d39;font:600 14px/1.45 inherit;box-shadow:0 1px 2px rgba(12,32,45,.04);outline:none;transition:border-color .16s ease,box-shadow .16s ease;}
+#profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field) textarea{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:46px;padding:12px 14px;border:1px solid #cbd8df;border-radius:11px;background:#fff;color:#172d39;font-family:inherit;font-size:14px;font-weight:600;line-height:1.45;box-shadow:0 1px 2px rgba(12,32,45,.04);outline:none;transition:border-color .16s ease,box-shadow .16s ease;}
 #profile-body #ml-affiliate-marketer-form .ml-affiliate-form-field textarea,
 #profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field) textarea{min-height:104px;resize:vertical;}
 #profile-body #ml-affiliate-marketer-form input::placeholder,
