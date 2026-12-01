@@ -123,6 +123,10 @@ assert.match(serviceWorker, /marketlink-shell-v64/, 'PWA cache must be bumped');
 const premiumJs = fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8');
 assert.ok(premiumJs.includes("if(label==='DAHA Wallet')return 'wallet';"), 'DAHA Wallet must route through the backend wallet payment method');
 assert.match(premiumJs, /return \['facebook','instagram','tiktok','youtube','whatsapp','website'\]\.filter/, 'Admin application review must display submitted WhatsApp social profile URLs alongside other platforms');
+assert.match(html, /S\.vForm\.socialLinks=\{\};[\s\S]*?\['facebook','instagram','tiktok','youtube','whatsapp','website'\]\.forEach/, 'Vendor application must retain all entered social-profile URLs, including WhatsApp');
+assert.match(html, /S\.rForm\.socialLinks=\{\};[\s\S]*?\['facebook','instagram','tiktok','youtube','whatsapp','website'\]\.forEach/, 'Rider application must retain all entered social-profile URLs, including WhatsApp');
+assert.equal((premiumJs.match(/socialLinks:f\.socialLinks\|\|\{\}/g)||[]).length, 2, 'Vendor and rider application submissions must both send saved social-profile URLs to the backend');
+
 assert.match(premiumJs, /var options=\[\['Cash on Delivery','cod'\],\['DAHA Wallet','wallet'\]\]/, 'Cash on Delivery and DAHA Wallet must always remain available independently of external payment credentials');
 assert.match(premiumJs, /capabilities&&capabilities\.directMobileMoney\)options\.push\(\['Wave','wave'\],\['AfriMoney','afrimoney'\],\['QMoney','qmoney'\]\)/, 'Direct mobile-money methods must only appear when the backend explicitly enables them');
 assert.ok(premiumJs.includes('startRiderAvailabilityLocationSharing'), 'Rider online mode must support opt-in nearby availability location');
