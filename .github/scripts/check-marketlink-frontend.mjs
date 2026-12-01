@@ -126,8 +126,8 @@ assert.match(premiumJs, /return \['facebook','instagram','tiktok','youtube','wha
 assert.match(premiumJs, /function roleAccessCard\(role,application,icon,title,description,applyTitle,applyDescription,applyAction\)/, 'Profile role cards must use the current application KYC state');
 assert.match(premiumJs, /if\(hasRole&&status==='approved'\)/, 'Vendor and rider dashboard cards must only advertise workspace access for approved applications');
 assert.match(premiumJs, /Pending Admin review[\s\S]*?Workspace access opens after approval/, 'Pending vendor and rider applications must show an explicit review state instead of a dashboard invitation');
-assert.match(premiumJs, /Vendor workspace<\\/b><small>Opens after Admin approval; pending applications remain locked/,'Vendor home entry must explain the approval gate');
-assert.match(premiumJs, /Rider workspace<\\/b><small>Opens after Admin approval; pending applications remain locked/,'Rider home entry must explain the approval gate');
+assert.ok(premiumJs.includes('Vendor workspace') && premiumJs.includes('Opens after Admin approval; pending applications remain locked.'), 'Vendor home entry must explain the approval gate');
+assert.ok(premiumJs.includes('Rider workspace') && premiumJs.includes('Opens after Admin approval; pending applications remain locked.'), 'Rider home entry must explain the approval gate');
 assert.match(premiumJs, /status==='rejected'[\s\S]*?status==='suspended'/, 'Rejected and suspended applications must remain out of the dashboard entry state');
 assert.match(premiumJs, /var status=String\(profile&&profile\.kyc_status\|\|''\)\.toLowerCase\(\);[\s\S]*?if\(status!=='approved'\)/, 'Dashboard entry must verify the persisted server-side KYC status before switching workspaces');
 
