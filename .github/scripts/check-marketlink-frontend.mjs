@@ -290,9 +290,9 @@ assert.match(adminEntry, /event\.target\.closest\('\[data-ml-admin-route\]'\)/, 
 assert.match(adminEntry, /adminTotpStatus\(\)/, 'The authenticator view must load the current Admin TOTP status');
 const adminNavRoutes = [...adminEntry.matchAll(/data-ml-admin-route="([^"]+)"/g)].map(match => match[1]);
 const adminRoutesStart = adminEntry.indexOf('var routes = {', adminEntry.indexOf('function adminNavigate'));
-const adminRoutesEnd = adminEntry.indexOf('\\n    };', adminRoutesStart);
+const adminRoutesEnd = adminEntry.indexOf('\n    };', adminRoutesStart);
 assert.ok(adminRoutesStart >= 0 && adminRoutesEnd > adminRoutesStart, 'Admin route registry must be present');
-const adminRouteKeys = [...adminEntry.slice(adminRoutesStart, adminRoutesEnd).matchAll(/^\\s*([A-Za-z]\\w*)\\s*:/gm)].map(match => match[1]);
+const adminRouteKeys = [...adminEntry.slice(adminRoutesStart, adminRoutesEnd).matchAll(/^\s*([A-Za-z]\w*)\s*:/gm)].map(match => match[1]);
 for (const route of new Set(adminNavRoutes)) assert.ok(adminRouteKeys.includes(route), 'Admin navigation route has no handler: ' + route);
 
 
