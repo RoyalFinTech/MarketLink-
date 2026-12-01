@@ -1367,7 +1367,7 @@
       '<div class="ml-section-head"><h3>Latest from MarketLink</h3><button onclick="window.ML_Premium.refresh()">View latest</button></div>'+
       (prodHtml?'<div class="ml-product-grid">'+prodHtml+'</div>':'<div class="ml-empty"><div style="font-size:30px">🛍️</div><b>No live products yet</b><span>When an approved vendor publishes an active product, it will appear here automatically. No demo products are being shown.</span></div>')+
       roleCtaSectionMarkup()+
-      '<footer class="ml-app-footer"><div class="ml-footer-brand"><b>MarketLink Gambia</b><span>Powered by <strong>Royal FinTech Company</strong></span></div><nav class="ml-footer-nav" aria-label="Footer navigation"><button type="button" onclick="switchTab(\'home\')">Home</button><button type="button" onclick="switchTab(\'catpage\')">Categories</button><button type="button" onclick="switchTab(\'orders\')">Orders</button><button type="button" onclick="switchTab(\'cart\')">Cart</button><button type="button" onclick="switchTab(\'profile\')">Profile</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'wallet\')"><img class="ml-daha-inline-eagle" src="./assets/daha-wallet-eagle.webp" alt=""> DAHA Wallet</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'terms\')">Terms of Use</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'terms\')">Terms of Service</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'privPolicy\')">Privacy Policy</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'deliveryPolicy\')">Delivery & Returns</button></nav></footer>'+
+      '<footer class="ml-app-footer"><div class="ml-footer-brand"><b>MarketLink Gambia</b><span>Powered by <strong>Royal FinTech Company</strong></span></div><nav class="ml-footer-nav" aria-label="Footer navigation"><button type="button" onclick="switchTab(\'home\')">Home</button><button type="button" onclick="switchTab(\'catpage\')">Categories</button><button type="button" onclick="switchTab(\'orders\')">Orders</button><button type="button" onclick="switchTab(\'cart\')">Cart</button><button type="button" onclick="switchTab(\'profile\')">Profile</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'wallet\')"><img class="ml-daha-inline-eagle" src="./assets/daha-wallet-eagle.webp" alt=""> DAHA Wallet</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'termsOfUse\')">Terms of Use</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'terms\')">Terms of Service</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'privPolicy\')">Privacy Policy</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'deliveryPolicy\')">Delivery & Returns</button></nav></footer>'+
       '</div>';
     setTimeout(initPromoCarousel,0);
     var homeRoot=G('tab-home');
@@ -2083,6 +2083,15 @@
 
   function renderPremiumPolicyPage(root,key){
     var policies={
+      termsOfUse:{title:'Terms of Use',sections:[
+        ['Using your MarketLink account','You must be old enough and legally able to use the service in your location. Keep your registered phone number and 4-digit PIN secure. You are responsible for activity carried out through your authenticated account.'],
+        ['Fair marketplace use','Do not use MarketLink to mislead customers, manipulate orders, impersonate another person, post unlawful goods or interfere with another user’s account. Listings and reviews must be genuine and accurate.'],
+        ['Vendor and rider responsibilities','Vendors must keep prices, stock, product descriptions and business details current. Riders must handle assigned orders responsibly and follow applicable traffic and safety rules.'],
+        ['Affiliate Marketer programme','Affiliate Marketer tools are available only after identity review and Admin approval. Product links include a marketer code for attribution. Commissions are subject to programme rules and count only when the relevant order is delivered and payment is confirmed. Self-referrals, fake orders, spam and misleading promotions are prohibited.'],
+        ['Availability and account controls','MarketLink may update, suspend or limit features to protect users, investigate misuse, comply with law or maintain service security. We will use the available account and support channels to explain important account decisions.'],
+        ['Ownership and permitted use','MarketLink names, branding, software and service content belong to MarketLink or their respective owners. You may use the service for its intended marketplace and promotion purposes, but may not copy, reverse engineer or misuse protected content.'],
+        ['Changes and contact','These Terms of Use may be updated as MarketLink develops. Continued use after an update means you accept the revised terms. For questions, contact marketlinkgambia@gmail.com or +220 87 407 1510.']
+      ]},
       terms:{title:'Terms of Service',sections:[
         ['Your account and PIN','Please use accurate registration details and keep your 4-digit PIN private. If you think someone else has accessed your account, contact MarketLink support so we can help you secure it.'],
         ['Marketplace listings','Vendors should keep product details, prices and availability accurate and offer goods they are allowed to sell. Stock and prices can change, so please review your basket before confirming an order.'],
@@ -2631,6 +2640,7 @@
   }
   async function renderPremiumProfile(){
     var root=G('profile-body');if(!root)return;
+    if(S.profilePage==='termsOfUse'){renderPremiumPolicyPage(root,'termsOfUse');return;}
     if(S.profilePage==='terms'||S.profilePage==='privPolicy'||S.profilePage==='deliveryPolicy'){openProfilePage(S.profilePage);return;}
     if(S.profilePage==='wallet'){await renderPremiumWalletPage(root);return;}
     if(S.profilePage==='affiliate-marketer'){await renderPremiumAffiliateMarketerPage(root);return;}
