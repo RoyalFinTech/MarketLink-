@@ -1989,6 +1989,7 @@ function buildAffiliateShareLink(){
   try{
     var u=new URL(window.location.href);
     u.searchParams.delete('ref');
+    u.searchParams.delete('product');
     u.searchParams.set('ref',code);
     u.hash='';
     return u.toString();
