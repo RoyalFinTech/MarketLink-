@@ -2587,3 +2587,15 @@ body.ml-photo-viewer-open{overflow:hidden}
 #ml-admin-workspace.ml-admin-dark .ml-btn-danger{background:#4a2426!important;color:#ffe2df!important;border-color:#764044!important}
 #ml-admin-workspace .ml-crm-profile-head .ml-btn{min-height:38px}
 @media(max-width:560px){#ml-admin-workspace .ml-crm-profile-head{align-items:flex-start!important;flex-wrap:wrap!important}#ml-admin-workspace .ml-crm-profile-head .copy{min-width:calc(100% - 90px)}}
+
+/* Premium MarketLink footer hierarchy and responsive navigation. */
+.ml-app-footer{display:grid!important;grid-template-columns:minmax(190px,.7fr) minmax(0,1.8fr)!important;align-items:center!important;gap:18px!important;padding:22px 0 calc(22px + env(safe-area-inset-bottom))!important;margin-top:32px!important;border-top:1px solid rgba(245,184,61,.22)!important}
+.ml-footer-brand{display:grid;gap:5px;min-width:0}
+.ml-footer-brand>b{color:#f1f6f8;font-size:13px;font-weight:850;letter-spacing:.01em}
+.ml-footer-brand>span{color:#9db0bb;font-size:10px;line-height:1.5}
+.ml-footer-brand strong{color:#f5b83d!important;font-weight:850}
+.ml-footer-nav{display:flex;align-items:center;justify-content:flex-end;gap:7px 13px;flex-wrap:wrap;min-width:0}
+.ml-app-footer .ml-footer-nav button{padding:5px 0!important;color:#b9cbd3!important;font-size:10px!important;font-weight:750!important;text-decoration:none!important;white-space:nowrap}
+.ml-app-footer .ml-footer-nav button:hover{color:#f5b83d!important}
+.ml-app-footer .ml-footer-nav .ml-daha-inline-eagle{width:15px;height:15px;object-fit:contain;vertical-align:middle;margin-right:3px}
+@media(max-width:680px){.ml-app-footer{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;padding-top:18px!important}.ml-footer-nav{justify-content:flex-start!important;gap:7px 13px!important}.ml-footer-brand>b{font-size:12px}}
