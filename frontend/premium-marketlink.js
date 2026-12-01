@@ -938,7 +938,7 @@
     return '<section class="ml-role-cta-section"><div class="ml-role-cta-heading"><div><h3>Grow with MarketLink</h3><p>Sell, deliver, or apply to become an approved Affiliate Marketer.</p></div></div><div class="ml-role-cta-buttons">'+
       (isMarketLinkRole('vendor')?'<button type="button" class="ml-role-cta-button" onclick="window.ML_Premium.openRoleDashboard(\'vendor\')"><span class="ml-role-cta-icon">🏪</span><span class="ml-role-cta-copy"><b>Vendor Dashboard</b><small>Manage your store and incoming orders.</small></span><span>↗</span></button>':'<button type="button" class="ml-role-cta-button" onclick="openVendorApp()"><span class="ml-role-cta-icon">🏪</span><span class="ml-role-cta-copy"><b>Become a Vendor</b><small>Register your business and reach more customers.</small></span><span>↗</span></button>')+
       (isMarketLinkRole('rider')?'<button type="button" class="ml-role-cta-button" onclick="window.ML_Premium.openRoleDashboard(\'rider\')"><span class="ml-role-cta-icon">🛵</span><span class="ml-role-cta-copy"><b>Rider Dashboard</b><small>View deliveries and manage availability.</small></span><span>↗</span></button>':'<button type="button" class="ml-role-cta-button" onclick="openRiderApp()"><span class="ml-role-cta-icon">🛵</span><span class="ml-role-cta-copy"><b>Become a Rider</b><small>Apply to join the delivery network.</small></span><span>↗</span></button>')+
-      '<button type="button" class="ml-role-cta-button" onclick="window.ML_Premium.openProfilePage(\'affiliate-marketer\')"><span class="ml-role-cta-icon">🔗</span><span class="ml-role-cta-copy"><b>Become an Affiliate Marketer</b><small>Submit KYC and apply for the professional marketer programme.</small></span><span>↗</span></button>'+
+      (isMarketLinkRole('affiliate_marketer')?'<button type="button" class="ml-role-cta-button" onclick="window.ML_Premium.openProfilePage(\'affiliate-marketer\')"><span class="ml-role-cta-icon">📣</span><span class="ml-role-cta-copy"><b>Affiliate Marketer Dashboard</b><small>Open your approved partner workspace and promotion tools.</small></span><span>↗</span></button>':'<button type="button" class="ml-role-cta-button" onclick="window.ML_Premium.openProfilePage(\'affiliate-marketer\')"><span class="ml-role-cta-icon">🔗</span><span class="ml-role-cta-copy"><b>Become an Affiliate Marketer</b><small>Submit KYC and apply for the professional marketer programme.</small></span><span>↗</span></button>')+
     '</div></section>';
   }
   async function openRoleDashboard(role){
@@ -973,22 +973,29 @@
     return '<div class="ml-dashboard-brand">'+icon+word+'<span>The Gambia’s local marketplace</span></div>';
   }
   function mlCategoryStyle(name){
-    var n=String(name||'').toLowerCase(),atlas='./assets/marketlink-category-atlas.webp';
-    // The six-cell atlas is a 3x2 grid: tomato, onion, rice / oil, carrot, greens.
-    // Keep URLs unquoted inside the inline custom-property style to avoid broken
-    // nested quotes in generated category-card markup.
-    if(/tomato/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 200%;--ml-category-position:0% 0%;';
-    if(/onion/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 200%;--ml-category-position:50% 0%;';
-    if(/rice|grain|cereal/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 200%;--ml-category-position:100% 0%;';
-    if(/oil|spice|pantry|seasoning|cooking essential/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 200%;--ml-category-position:0% 100%;';
-    if(/carrot|root vegetable/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 200%;--ml-category-position:50% 100%;';
-    if(/leaf|green|vegetable|fruit|fresh produce|produce|grocery|grocer/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 200%;--ml-category-position:100% 100%;';
-    if(/fufu|benachin|benetin|domoda|gambian food|nigerian food|meal|prepared food|cooked|restaurant|fish|meat|chicken|seafood|bakery|snack|international/.test(n))return '--ml-category-image:url(./assets/promo-shopping.webp);--ml-category-size:cover;--ml-category-position:center;';
-    if(/clothing|fashion|shoe|fabric|tailor|apparel|jewel|accessor|beauty|cosmetic|construction|building material|vehicle|car|motorbike|service|vendor|business/.test(n))return '--ml-category-image:url(./assets/promo-vendor.webp);--ml-category-size:cover;--ml-category-position:center;';
-    if(/electronics|digital|phone|computer|pharmacy|medicine|health|household|kitchen|home/.test(n))return '--ml-category-image:url(./assets/hero-marketlink-bag.webp);--ml-category-size:cover;--ml-category-position:center;';
-    var choices=['./assets/promo-shopping.webp','./assets/promo-vendor.webp','./assets/hero-marketlink-bag.webp'],hash=0;
-    for(var i=0;i<n.length;i++)hash=(hash+n.charCodeAt(i))%choices.length;
-    return '--ml-category-image:url('+choices[hash]+');--ml-category-size:cover;--ml-category-position:center;';
+    var n=String(name||'').toLowerCase();
+    var atlas='./assets/marketlink-category-atlas.svg';
+    var foodAtlas='./assets/marketlink-category-atlas.webp';
+    // Preserve the dedicated produce photography for the six original fresh-food tiles.
+    if(/tomato/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:0% 0%;';
+    if(/onion/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:50% 0%;';
+    if(/rice|grain|cereal/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:100% 0%;';
+    if(/oil|spice|pantry|seasoning|cooking essential/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:0% 100%;';
+    if(/carrot|root vegetable/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:50% 100%;';
+    if(/leaf|green vegetable|greens/.test(n))return '--ml-category-image:url('+foodAtlas+');--ml-category-size:300% 200%;--ml-category-position:100% 100%;';
+    // Purpose-built 3×3 category artwork prevents unrelated generic banners
+    // (for example, salon imagery) appearing under clothing or fashion.
+    if(/clothing|fashion|shoe|fabric|tailor|apparel|garment|textile/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 0%;';
+    if(/beauty|hair|salon|cosmetic|skin care|skincare|jewel|accessor|personal care/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:50% 0%;';
+    if(/electronics|digital|phone|computer|laptop|mobile|telecommunication|electrical/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:100% 0%;';
+    if(/grocery|grocer|produce|vegetable|fruit|farm|agricultur|livestock|poultry|fish market/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 50%;';
+    if(/food|meal|restaurant|catering|fufu|benachin|benetin|domoda|gambian food|nigerian food|cooked|seafood|bakery|snack|drink/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:50% 50%;';
+    if(/home|household|kitchen|furniture|appliance|homeware/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:100% 50%;';
+    if(/construction|building|hardware|tools|plumbing|paint|industrial supplies/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 100%;';
+    if(/vehicle|car|motorbike|motorcycle|transport|delivery|automotive/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:50% 100%;';
+    if(/pharmacy|medicine|health|medical|wellness|first aid/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:100% 100%;';
+    if(/service|repair|business|vendor|professional/.test(n))return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 100%;';
+    return '--ml-category-image:url('+atlas+');--ml-category-size:300% 300%;--ml-category-position:0% 50%;';
   }
   function mlCategoryEmoji(name){
     var n=String(name||'').toLowerCase();
@@ -1358,7 +1365,7 @@
       '<div class="ml-section-head"><h3>Latest from MarketLink</h3><button onclick="window.ML_Premium.refresh()">View latest</button></div>'+
       (prodHtml?'<div class="ml-product-grid">'+prodHtml+'</div>':'<div class="ml-empty"><div style="font-size:30px">🛍️</div><b>No live products yet</b><span>When an approved vendor publishes an active product, it will appear here automatically. No demo products are being shown.</span></div>')+
       roleCtaSectionMarkup()+
-      '<footer class="ml-app-footer"><span>MarketLink Gambia · Powered by <strong>Royal FinTech Company</strong></span><div class="ml-footer-nav"><button type="button" onclick="switchTab(\'home\')">Home</button><button type="button" onclick="switchTab(\'catpage\')">Categories</button><button type="button" onclick="switchTab(\'orders\')">Orders</button><button type="button" onclick="switchTab(\'cart\')">Cart</button><button type="button" onclick="switchTab(\'profile\')">Profile</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'wallet\')"><img class="ml-daha-inline-eagle" src="./assets/daha-wallet-eagle.webp" alt=""> DAHA Wallet</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'terms\')">Terms of Service</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'privPolicy\')">Privacy Policy</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'deliveryPolicy\')">Delivery & Returns</button></div></footer>'+
+      '<footer class="ml-app-footer"><div class="ml-footer-brand"><b>MarketLink Gambia</b><span>Powered by <strong>Royal FinTech Company</strong></span></div><nav class="ml-footer-nav" aria-label="Footer navigation"><button type="button" onclick="switchTab(\'home\')">Home</button><button type="button" onclick="switchTab(\'catpage\')">Categories</button><button type="button" onclick="switchTab(\'orders\')">Orders</button><button type="button" onclick="switchTab(\'cart\')">Cart</button><button type="button" onclick="switchTab(\'profile\')">Profile</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'wallet\')"><img class="ml-daha-inline-eagle" src="./assets/daha-wallet-eagle.webp" alt=""> DAHA Wallet</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'terms\')">Terms of Use</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'terms\')">Terms of Service</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'privPolicy\')">Privacy Policy</button><button type="button" onclick="window.ML_Premium.openProfilePage(\'deliveryPolicy\')">Delivery & Returns</button></nav></footer>'+
       '</div>';
     setTimeout(initPromoCarousel,0);
     var homeRoot=G('tab-home');
