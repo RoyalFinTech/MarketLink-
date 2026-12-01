@@ -141,3 +141,16 @@ Therefore, the settlement code and reconciliation controls are deployed, but the
 - Supabase health advisor returned no findings.
 - Latest deployment listing confirms backend commit `8792056`, customer frontend and Admin frontend are all Live. No new code release was needed for migration 050.
 - Production financial row counts remain: orders 0, payments 0, wallets 1, transactions 0, commission records 0, platform earnings 0, withdrawals 0, rider earnings 0, COD remittances 0, COD provider deposit events 0, affiliate marketer applications 0. No financial records or balances were inserted or altered.
+
+
+## Affiliate onboarding visual quality and DAHA balance privacy — 2026-12-01 10:14 UTC
+
+- Reviewed the live-source Affiliate Marketer application markup and CSS against the supplied screenshot.
+- Found the legal-name and residential-address labels had no dedicated stacked-field layout, causing labels and controls to crowd together; daylight mode also inherited light text on a white surface in the channel/social section headings.
+- Merged PR #81: `8f24cfac9cc3f57f4ba042087194a43e206b9d9a`.
+- Added theme-aware field layout, readable labels and placeholders, stronger font weights, focus states, compact social marks, and matching channel/social cards for daylight and dark mode.
+- Preserved all existing form names, socialLinks payload keys, KYC upload handling and backend API contracts.
+- CI: frontend-checks passed; GitHub Pages build and deploy workflow passed.
+- Render customer frontend deploy `dep-dc79qtpsrm7s73cn9ujg` is Live for the merge commit.
+- Verified DAHA Wallet balance privacy control already exists in main: one toggle masks/unmasks available, total and reserved balances and updates aria-label/title. No duplicate implementation or additional change was needed.
+- Production financial record counts rechecked: orders 0, payments 0, wallets 1, transactions 0, commission records 0, platform earnings 0, withdrawals 0, rider earnings 0, COD remittances 0. No financial data or balances changed.
