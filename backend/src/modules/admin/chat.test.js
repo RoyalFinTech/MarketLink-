@@ -69,6 +69,21 @@ describe('Admin customer chat', () => {
     expect(client.query.mock.calls[3][0]).toMatch(/chat\.admin_conversation_started/);
   });
 
+  test('starts an audited direct conversation with an active Affiliate Marketer', async () => {
+    client.query
+      .mockResolvedValueOnce({ rows: [{ id: 'affiliate-1', full_name: 'Affiliate Partner', phone: '+2207000001', status: 'active' }] })
+      .mockResolvedValueOnce({ rows: [{ name: 'affiliate_marketer' }] })
+      .mockResolvedValueOnce({ rows: [{ id: 'conversation-2', participant_a: 'admin-1', participant_b: 'affiliate-1' }] })
+      .mockResolvedValueOnce({ rows: [] });
+
+    const result = await startAdminConversation('affiliate-1', { id: 'admin-1', role: 'admin' });
+
+    expect(result.conversation.id).toBe('conversation-2');
+    expect(client.query.mock.calls[1][0]).toMatch(/SELECT r\.name FROM user_roles/i);
+    expect(client.query.mock.calls[2][0]).toMatch(/INSERT INTO conversations/i);
+    expect(client.query.mock.calls[3][0]).toMatch(/chat\.admin_conversation_started/);
+  });
+
   test('does not allow Admin to start a direct chat with staff accounts', async () => {
     client.query
       .mockResolvedValueOnce({ rows: [{ id: 'staff-1', full_name: 'Staff User', status: 'active' }] })
