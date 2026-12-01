@@ -1880,6 +1880,7 @@ function readReferralCodeFromUrl(){
   }catch(e){ return null; }
 }
 function loadAffiliateReferral(){
+  try{var productUrl=new URL(window.location.href),productId=String(productUrl.searchParams.get('product')||'').trim();if(productId&&/^[A-Za-z0-9_-]{1,80}$/.test(productId))S.pendingAffiliateProductId=productId;}catch(productUrlError){}
   var code=readReferralCodeFromUrl();
   try{ if(!code) code=(localStorage.getItem(affiliateStorageKey())||'').trim().toUpperCase()||null; }catch(e){}
   if(code && /^ML[A-Z0-9_-]{2,18}$/.test(code)) S.referredAffiliateCode=code;
