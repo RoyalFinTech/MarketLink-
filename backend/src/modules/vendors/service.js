@@ -51,7 +51,18 @@ async function register(userId, data) {
   }
   const normalizedBusinessPhone = normalizeGambianContact(phone, 'Business phone');
   const normalizedWhatsapp = normalizeGambianContact(whatsappNumber, 'WhatsApp contact');
-  const safeSocialLinks = Object.fromEntries(['facebook','instagram','tiktok','youtube','website'].map(key => [key, String(socialLinks?.[key] || '').trim()]).filter(([,value]) => value).map(([key,value]) => { const url = new URL(value); if (!['http:','https:'].includes(url.protocol)) throw new AppError('Social profile links must use HTTPS or HTTP.',400,'VALIDATION_ERROR'); return [key,url.toString()]; }));
+  const safeSocialLinks = Object.fromEntries(['facebook','instagram','tiktok','youtube','whatsapp','website']
+    .map(key => [key, String(socialLinks?.[key] || '').trim()])
+    .filter(([,value]) => value)
+    .map(([key,value]) => {
+      let url;
+      try { url = new URL(value); } catch (error) { throw new AppError('A social profile link is invalid.',400,'VALIDATION_ERROR'); }
+      if (url.protocol !== 'https:') throw new AppError('Social profile links must use HTTPS.',400,'VALIDATION_ERROR');
+      if (key === 'whatsapp' && !['wa.me','whatsapp.com'].includes(url.hostname.toLowerCase()) && !url.hostname.toLowerCase().endsWith('.whatsapp.com')) {
+        throw new AppError('Use an official WhatsApp link such as https://wa.me/220XXXXXXXXX.',400,'VALIDATION_ERROR');
+      }
+      return [key,url.toString()];
+    }));
   let resolvedBusinessCategory = businessCategory ? String(businessCategory).trim() : null;
   let resolvedBusinessCategoryGroup = businessCategoryGroup || null;
   if (resolvedBusinessCategory) {
