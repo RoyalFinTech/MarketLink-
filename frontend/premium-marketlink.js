@@ -2119,6 +2119,7 @@
     root.innerHTML='<div class="ml-profile-shell"><div class="ml-section-head"><button type="button" class="ml-btn ml-btn-secondary" onclick="S.profilePage=null;window.ML_Premium.openProfilePage(null)">← Profile</button><h3>'+esc(policy.title)+'</h3></div><div class="ml-policy-content">'+policy.sections.map(function(section){return '<section><h4>'+esc(section[0])+'</h4><p>'+esc(section[1])+'</p></section>';}).join('')+'</div><footer class="ml-app-footer"><span>MarketLink Gambia · Powered by <strong>Royal FinTech Company</strong></span><div><span>Questions?</span><a href="mailto:marketlinkgambia@gmail.com">Email support</a><a href="tel:+220874071510">Call +220 87 407 1510</a></div></footer></div>';
   }
   function openProfilePage(page){
+    if(page==='termsOfUse'){S.profilePage='termsOfUse';if(typeof switchTab==='function'&&S.curTab!=='profile'){switchTab('profile');return;}var termsRoot=G('profile-body');if(termsRoot)renderPremiumPolicyPage(termsRoot,'termsOfUse');return;}
     if(page==='terms'){S.profilePage=null;openSheet('sh-terms');return;}
     if(page==='privPolicy'){S.profilePage=null;openSheet('sh-privacy');return;}
     if(page==='deliveryPolicy'){S.profilePage=null;openSheet('sh-delivery-policy');return;}
