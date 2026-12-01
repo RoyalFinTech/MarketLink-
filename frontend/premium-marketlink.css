@@ -2622,3 +2622,102 @@ body.ml-photo-viewer-open{overflow:hidden}
 #app.lm .ml-affiliate-promo-filters input::placeholder{color:#71818c}
 @media(max-width:620px){.ml-affiliate-promo-section{padding:12px}.ml-affiliate-promo-filters{grid-template-columns:minmax(0,1fr)}.ml-affiliate-promo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
 @media(max-width:380px){.ml-affiliate-promo-grid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* MarketLink premium finishing phase 1 — consistent applicant forms and CRM profile presentation. */
+#vapp-body,#rapp-body{
+  width:100%;max-width:100%;box-sizing:border-box;padding:clamp(12px,2.2vw,20px);
+  color:#183341!important;line-height:1.55;
+}
+#vapp-body h4,#rapp-body h4{
+  display:flex;align-items:center;gap:9px;margin:4px 0 14px!important;
+  color:#102b3a!important;font-size:16px!important;font-weight:850!important;letter-spacing:-.01em;
+}
+#vapp-body .step-bar,#rapp-body .step-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 17px!important}
+#vapp-body .step-bar .step-seg,#rapp-body .step-bar .step-seg{height:6px!important;border-radius:999px!important}
+#vapp-body .ml-role-field-label,#rapp-body .ml-role-field-label{margin:14px 0 7px!important;font-size:13px!important;font-weight:850!important;letter-spacing:.005em}
+#vapp-body input:not([type=checkbox]):not([type=file]),#vapp-body textarea,#vapp-body select,
+#rapp-body input:not([type=checkbox]):not([type=file]),#rapp-body textarea,#rapp-body select{
+  min-height:49px!important;border-radius:12px!important;border:1px solid #c5d3da!important;
+  background:#fff!important;color:#173342!important;-webkit-text-fill-color:#173342!important;
+  font-size:14px!important;font-weight:600!important;box-shadow:0 2px 6px rgba(15,39,52,.045)!important;
+}
+#vapp-body input:focus-visible,#vapp-body textarea:focus-visible,#vapp-body select:focus-visible,
+#rapp-body input:focus-visible,#rapp-body textarea:focus-visible,#rapp-body select:focus-visible{
+  outline:3px solid rgba(197,151,58,.2)!important;outline-offset:1px!important;border-color:#b98b35!important;
+}
+#vapp-body .ml-role-field-label span,#rapp-body .ml-role-field-label span{color:#b42318!important}
+#vapp-body .ml-role-social-panel,#rapp-body .ml-role-social-panel{border-radius:16px!important;padding:clamp(12px,2vw,17px)!important}
+#vapp-body .ml-role-social-field,#rapp-body .ml-role-social-field{border-radius:12px!important;box-shadow:0 2px 7px rgba(15,39,52,.035)}
+#vapp-body .ml-day-grid label{transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
+#vapp-body .ml-day-grid label:has(input:checked){background:#fff7e5!important;border-color:#c69a45!important;box-shadow:inset 0 0 0 1px rgba(198,154,69,.18)}
+#vapp-body .ml-day-grid input:focus-visible{outline:2px solid #b98b35;outline-offset:3px}
+#vapp-body label:has(input[type=file]),#rapp-body label:has(input[type=file]){
+  display:block;min-width:0;box-sizing:border-box;padding:13px!important;border-radius:13px!important;
+  border:1px dashed #b9c9d1!important;background:#f5f8fa!important;
+}
+#vapp-body .btn,#rapp-body .btn{min-height:49px!important;border-radius:12px!important;font-weight:850!important;letter-spacing:.005em}
+#vapp-body .btn-p,#rapp-body .btn-pu{background:linear-gradient(135deg,#102c48,#17446a)!important;border:1px solid #c49a45!important;box-shadow:0 4px 12px rgba(11,35,57,.14)!important}
+#vapp-body .btn-s,#rapp-body .btn-s{background:#f2f6f8!important;border:1px solid #cbd8de!important;color:#183746!important;box-shadow:none!important}
+#vapp-body .ml-country-phone>span,#rapp-body .ml-country-phone>span{border-radius:12px!important}
+#vapp-body .ml-time-grid,#vapp-body .ml-day-grid{margin-top:7px}
+#vapp-body .ml-time-grid label{gap:7px}
+#vapp-body .ml-time-grid input[type=time]{margin:0!important}
+#vapp-body .ml-role-social-field input,#rapp-body .ml-role-social-field input{min-height:43px!important;border-radius:10px!important}
+#vapp-body .ml-role-social-field input:focus-visible,#rapp-body .ml-role-social-field input:focus-visible{outline:3px solid rgba(197,151,58,.18)!important;outline-offset:1px}
+#app:not(.lm) #vapp-body,#app:not(.lm) #rapp-body{color:#eaf1f5!important}
+#app:not(.lm) #vapp-body h4,#app:not(.lm) #rapp-body h4{color:#f2f6f8!important}
+#app:not(.lm) #vapp-body input:not([type=checkbox]):not([type=file]),
+#app:not(.lm) #vapp-body textarea,#app:not(.lm) #vapp-body select,
+#app:not(.lm) #rapp-body input:not([type=checkbox]):not([type=file]),
+#app:not(.lm) #rapp-body textarea,#app:not(.lm) #rapp-body select{
+  background:#0b1d2a!important;color:#f2f6f8!important;-webkit-text-fill-color:#f2f6f8!important;
+  border-color:#405765!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)!important;
+}
+#app:not(.lm) #vapp-body input::placeholder,#app:not(.lm) #vapp-body textarea::placeholder,
+#app:not(.lm) #rapp-body input::placeholder,#app:not(.lm) #rapp-body textarea::placeholder{color:#a8bac4!important;-webkit-text-fill-color:#a8bac4!important}
+#app:not(.lm) #vapp-body .ml-day-grid label{background:#102735!important;border-color:#405765!important;color:#eaf1f5!important}
+#app:not(.lm) #vapp-body .ml-day-grid label:has(input:checked){background:#3b321d!important;border-color:#c69a45!important}
+#app:not(.lm) #vapp-body label:has(input[type=file]),#app:not(.lm) #rapp-body label:has(input[type=file]){background:#102735!important;border-color:#536b78!important;color:#edf3f6!important}
+#app:not(.lm) #vapp-body label:has(input[type=file]) div,#app:not(.lm) #rapp-body label:has(input[type=file]) div{color:#edf3f6!important}
+#app:not(.lm) #vapp-body .btn-s,#app:not(.lm) #rapp-body .btn-s{background:#172f3d!important;border-color:#405765!important;color:#edf3f6!important}
+@media(max-width:560px){
+  #vapp-body,#rapp-body{padding:11px!important}
+  #vapp-body .ml-country-phone>span,#rapp-body .ml-country-phone>span{min-width:84px;padding:0 8px;font-size:12px}
+  #vapp-body .ml-time-grid{grid-template-columns:1fr 1fr;gap:8px}
+  #vapp-body .ml-day-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* CRM: turn raw profile fields into a readable, responsive staff workspace. */
+.ml-crm-details{display:grid;gap:13px;margin:14px 0}
+.ml-crm-detail-section{min-width:0;padding:clamp(13px,2vw,18px);border:1px solid #dce5e9;border-radius:16px;background:#fff;box-shadow:0 4px 16px rgba(17,43,57,.045)}
+.ml-crm-detail-section>h4{margin:0 0 13px!important;color:#173746!important;font-size:13px!important;font-weight:900!important;letter-spacing:.015em}
+.ml-crm-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ml-crm-detail-field{display:grid;gap:5px;min-width:0;padding:11px 12px;border:1px solid #e4ebee;border-radius:11px;background:#f7f9fa}
+.ml-crm-detail-field>small{color:#627783!important;font-size:10px!important;font-weight:750!important;line-height:1.35;text-transform:capitalize}
+.ml-crm-detail-field>b{color:#183746!important;font-size:12px!important;font-weight:750!important;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.ml-crm-profile-head{align-items:center!important;gap:15px!important;padding:17px!important}
+.ml-crm-profile-photo,.ml-crm-profile-placeholder{width:76px!important;height:76px!important;min-width:76px!important;border-radius:20px!important;border:2px solid #c69a45!important;object-fit:cover!important}
+.ml-crm-profile-placeholder{display:grid;place-items:center;background:linear-gradient(145deg,#102c48,#1b5366)!important;color:#f5c96d!important;font-size:27px!important;font-weight:900}
+.ml-crm-profile-head .copy{display:grid;gap:5px;min-width:0}
+.ml-crm-profile-head .copy>b{color:#173746!important;font-size:16px!important;font-weight:900!important}
+.ml-crm-profile-head .copy>span{color:#536c79!important;font-size:12px!important;line-height:1.5;overflow-wrap:anywhere}
+.ml-crm-profile-head .copy>small{color:#6a7f89!important;font-size:10px!important;line-height:1.5}
+@media(max-width:620px){
+  .ml-crm-detail-grid{grid-template-columns:minmax(0,1fr)}
+  .ml-crm-profile-head{align-items:flex-start!important}
+  .ml-crm-profile-photo,.ml-crm-profile-placeholder{width:62px!important;height:62px!important;min-width:62px!important;border-radius:16px!important}
+  .ml-crm-profile-head .copy>b{font-size:14px!important}
+}
+#ml-admin-workspace.ml-admin-dark .ml-crm-detail-section{background:#102432;border-color:#344d5b;box-shadow:none}
+#ml-admin-workspace.ml-admin-dark .ml-crm-detail-section>h4{color:#f0f5f7!important}
+#ml-admin-workspace.ml-admin-dark .ml-crm-detail-field{background:#0b1c28;border-color:#344d5b}
+#ml-admin-workspace.ml-admin-dark .ml-crm-detail-field>small{color:#a8bac4!important}
+#ml-admin-workspace.ml-admin-dark .ml-crm-detail-field>b{color:#f0f5f7!important}
+#ml-admin-workspace.ml-admin-dark .ml-crm-profile-head .copy>b{color:#f0f5f7!important}
+#ml-admin-workspace.ml-admin-dark .ml-crm-profile-head .copy>span{color:#c0cdd4!important}
+#ml-admin-workspace.ml-admin-dark .ml-crm-profile-head .copy>small{color:#9fb2bc!important}
+
+/* Correct invalid inherited font shorthand in the affiliate application controls. */
+#profile-body #ml-affiliate-marketer-form input:not([type=checkbox]),
+#profile-body #ml-affiliate-marketer-form textarea{font-family:inherit!important;font-size:14px!important;font-weight:650!important;line-height:1.45!important}
