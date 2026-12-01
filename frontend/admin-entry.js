@@ -673,7 +673,7 @@
     root.innerHTML='<div class="ml-premium-home"><p>Loading CRM profile…</p></div>';
     try{
       var d=await adminRequest('/admin/users/'+encodeURIComponent(id)+'/profile','GET'),u=d.user;
-      var canStartChat=(u.roles||[]).some(function(role){return ['customer','vendor','rider'].indexOf(role)>=0;});
+      var canStartChat=(u.roles||[]).some(function(role){return ['customer','vendor','rider','affiliate_marketer'].indexOf(role)>=0;});
       var startChatButton=canStartChat?'<button class="ml-btn ml-btn-primary" onclick="window.__ML_ADMIN_START_CHAT(\''+adminSafe(u.id)+'\')">Start direct chat</button>':'';
       var privilegedTarget=(u.roles||[]).some(function(role){return ['admin','super_admin'].indexOf(role)>=0;});
       var accountActionButton=!privilegedTarget?(String(u.status).toLowerCase()==='active'?'<button class="ml-btn ml-btn-danger" onclick="window.__ML_ADMIN_CRM_ACCOUNT_ACTION(\''+adminSafe(u.id)+'\',\'suspend\')">Suspend account</button>':'<button class="ml-btn ml-btn-primary" onclick="window.__ML_ADMIN_CRM_ACCOUNT_ACTION(\''+adminSafe(u.id)+'\',\'reinstate\')">Reinstate account</button>'):'';
