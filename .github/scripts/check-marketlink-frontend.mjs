@@ -224,6 +224,7 @@ assert.match(html, /Enter the full 9-digit Gambian mobile number/, 'Customer reg
 assert.match(fs.readFileSync(path.join(root, '..', 'backend/src/modules/auth/service.js'), 'utf8'), /canonicalRegistrationPhone/, 'Backend must enforce nine-digit Gambian numbers for new registrations');
 
 assert.match(premiumJs, /function flattenMarketLinkCategoryTree/, 'Customer category rendering must flatten the live parent/child category tree');
+assert.ok(premiumJs.includes("if(/mobility|vehicle|car|motorbike|motorcycle|transport|delivery|automotive/.test(n))"), 'The Mobility category must map to the mobility artwork tile');
 assert.match(premiumJs, /flattenMarketLinkCategoryTree\(liveCategories\)/, 'Home and category browsing must expose nested live categories');
 assert.match(fs.readFileSync(path.join(root, '..', 'backend/src/modules/products/service.js'), 'utf8'), /WITH RECURSIVE category_branch/, 'Selecting a parent category must include products in its active child categories');
 assert.match(html, /marketlinkLoadVendorCategories/, 'Vendor onboarding must load categories from the live MarketLink category service');
