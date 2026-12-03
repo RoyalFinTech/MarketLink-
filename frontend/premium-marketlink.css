@@ -2863,3 +2863,68 @@ body.ml-photo-viewer-open{overflow:hidden}
 }
 @media(max-width:390px){.ml-premium-home .ml-home-top{display:block}.ml-premium-home .ml-home-top-actions{margin-top:12px;justify-content:flex-start}.ml-premium-home .ml-product-grid{gap:7px}.ml-premium-home .ml-product-body{padding:9px}}
 @media(prefers-reduced-motion:reduce){.ml-premium-home *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Role onboarding and dashboard illustration pass — shared MarketLink visual language */
+.ml-role-form-intro{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,180px);
+  align-items:center;gap:14px;overflow:hidden;margin:0 0 17px;padding:18px 19px;
+  border:1px solid rgba(242,198,109,.26);border-radius:18px;
+  background:radial-gradient(circle at 88% 12%,rgba(101,214,203,.22),transparent 32%),linear-gradient(128deg,#0b1d2b,#103c49 68%,#142c3b);
+  box-shadow:0 10px 28px rgba(9,26,39,.12);
+}
+.ml-role-form-intro:after{content:"";position:absolute;width:180px;height:180px;right:-76px;bottom:-116px;border:1px solid rgba(255,255,255,.1);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.025),0 0 0 38px rgba(255,255,255,.02);pointer-events:none}
+.ml-role-form-intro-copy{position:relative;z-index:1;min-width:0}
+.ml-role-form-kicker{display:block;color:#8de6dc;font-size:9px;font-weight:900;letter-spacing:.13em;line-height:1.4}
+.ml-role-form-intro h3{margin:7px 0 6px;color:#fff!important;font-size:clamp(17px,3vw,22px);font-weight:850;line-height:1.18;letter-spacing:-.025em}
+.ml-role-form-intro p{max-width:54ch;margin:0;color:#d1e0e6!important;font-size:11px;line-height:1.6}
+.ml-role-form-trust{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ml-role-form-trust span{display:inline-flex;align-items:center;padding:5px 8px;border:1px solid rgba(255,255,255,.15);border-radius:999px;background:rgba(255,255,255,.07);color:#e7f4f5;font-size:9px;font-weight:750}
+.ml-role-form-illustration{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:100px}
+.ml-role-form-illustration svg{display:block;width:100%;max-width:180px;height:auto;max-height:125px;overflow:visible}
+.ml-role-form-rider{background:radial-gradient(circle at 88% 12%,rgba(167,139,250,.25),transparent 32%),linear-gradient(128deg,#15152d,#382064 68%,#202b48)}
+.ml-role-form-rider .ml-role-form-kicker{color:#d2c5ff}
+.ml-role-form-vendor{background:radial-gradient(circle at 88% 12%,rgba(101,214,203,.23),transparent 32%),linear-gradient(128deg,#0b1d2b,#103c49 68%,#142c3b)}
+.ml-role-form-affiliate{background:radial-gradient(circle at 88% 12%,rgba(242,198,109,.22),transparent 32%),linear-gradient(128deg,#101e32,#183a4b 68%,#26354a)}
+.ml-role-form-affiliate .ml-role-form-kicker{color:#f5d58f}
+#vapp-body,#rapp-body{padding:clamp(12px,2.6vw,20px)!important}
+#vapp-body .step-bar,#rapp-body .step-bar{display:flex;gap:6px;margin:0 0 13px}
+#vapp-body .step-seg,#rapp-body .step-seg{height:5px!important;flex:1;border-radius:999px}
+#vapp-body>h4,#rapp-body>h4{margin:0 0 12px!important;font-size:14px!important;font-weight:850!important;color:var(--tx)!important}
+#vapp-body input.inp,#rapp-body input.inp,#vapp-body textarea.inp,#rapp-body textarea.inp,
+#vapp-body select,#rapp-body select{transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+#vapp-body input.inp:focus,#rapp-body input.inp:focus,#vapp-body textarea.inp:focus,#rapp-body textarea.inp:focus,
+#vapp-body select:focus,#rapp-body select:focus{outline:none!important;border-color:#b88b35!important;box-shadow:0 0 0 3px rgba(184,139,53,.16)!important}
+#vapp-body input::placeholder,#rapp-body input::placeholder,#vapp-body textarea::placeholder,#rapp-body textarea::placeholder{color:#758692!important;opacity:1!important;font-weight:500!important}
+#vapp-body .ml-role-field-label,#rapp-body .ml-role-field-label{margin:13px 0 6px!important}
+#vapp-body .ml-role-social-field input,#rapp-body .ml-role-social-field input{font-size:13px!important}
+#vapp-body .btn,#rapp-body .btn{min-height:46px!important;border-radius:12px!important;font-weight:800!important}
+#vapp-body .ml-role-dashboard-art,#rapp-body .ml-role-dashboard-art{display:none!important}
+.ml-role-dashboard-art{position:absolute;z-index:0;right:clamp(14px,3vw,34px);top:30px;width:clamp(94px,14vw,148px);height:100px;display:flex;align-items:center;justify-content:center;opacity:.29;pointer-events:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.18))}
+.ml-role-dashboard-art svg{display:block;width:100%;height:100%;overflow:visible}
+#vdash-body.ml-role-dashboard-premium>div:first-child,#rdash-body.ml-role-dashboard-premium>div:first-child{isolation:isolate;overflow:hidden}
+#vdash-body.ml-role-dashboard-premium>div:first-child>.ml-role-dashboard-art,
+#rdash-body.ml-role-dashboard-premium>div:first-child>.ml-role-dashboard-art{z-index:0}
+#vdash-body.ml-role-dashboard-premium>div:first-child>div:not(.fb):not(.ml-role-dashboard-art),
+#rdash-body.ml-role-dashboard-premium>div:first-child>div:not(.fb):not(.ml-role-dashboard-art){position:relative;z-index:1}
+#profile-body .ml-role-form-intro{margin:4px 0 16px}
+#profile-body #ml-affiliate-marketer-form{gap:17px!important}
+#profile-body #ml-affiliate-marketer-form>label:not(.ml-affiliate-form-field){display:grid;gap:7px}
+#profile-body #ml-affiliate-marketer-form input[type="file"]{width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px dashed #9aabb5;border-radius:11px;background:rgba(13,115,119,.045);font-size:12px;line-height:1.5}
+#app:not(.lm) #profile-body #ml-affiliate-marketer-form input[type="file"]{border-color:#526b7a;background:#091a27;color:#e9f1f4}
+#profile-body #ml-affiliate-marketer-form input[type="file"]::file-selector-button{margin-right:10px;padding:8px 11px;border:0;border-radius:8px;background:#0d7377;color:#fff;font-weight:750;cursor:pointer}
+#profile-body #ml-affiliate-marketer-form input:focus-visible,
+#profile-body #ml-affiliate-marketer-form textarea:focus-visible{outline:3px solid rgba(197,151,58,.22);outline-offset:1px}
+@media(max-width:560px){
+  .ml-role-form-intro{grid-template-columns:minmax(0,1fr) 100px;gap:6px;padding:15px 14px}
+  .ml-role-form-illustration{min-height:80px}
+  .ml-role-form-illustration svg{max-height:90px}
+  .ml-role-form-intro h3{font-size:17px}
+  .ml-role-form-intro p{font-size:10px}
+  .ml-role-form-trust{gap:4px}
+  .ml-role-form-trust span{font-size:8px;padding:4px 6px}
+  .ml-role-dashboard-art{right:12px;top:34px;width:82px;height:70px;opacity:.2}
+}
+@media(prefers-reduced-motion:reduce){
+  #vapp-body input,#rapp-body input,#vapp-body textarea,#rapp-body textarea{transition:none!important}
+}
