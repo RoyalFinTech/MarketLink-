@@ -498,3 +498,5 @@ assert.match(vendorApplicationCss, /#vapp-body \.ml-role-field-label[^\n]*font-w
 assert.match(vendorApplicationHtml, /function marketlinkUploadChoice\([\s\S]*?photoPreview[\s\S]*?ml-role-upload-preview/, 'Vendor shop image selection must show an in-form preview');
 assert.match(vendorApplicationHtml, /reader\.readAsDataURL\(file\)/, 'Vendor shop image preview must use the selected local image file');
 assert.match(vendorApplicationCss, /\.ml-role-upload-preview img\{display:block;width:76px;height:76px/, 'Vendor shop image preview must have a constrained responsive frame');
+
+assert.match(vendorApplicationCss, /#rapp-body \.ml-role-upload-card/, 'Shared upload cards must retain rider application styling');
