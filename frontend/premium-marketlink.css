@@ -2992,3 +2992,112 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-vendor-product-art-grid img{display:block;width:100%;height:100px;object-fit:contain;}
 .ml-rider-empty-art{display:block;width:min(100%,260px);height:150px;object-fit:contain;margin:0 auto 10px;}
 @media(max-width:560px){.ml-vendor-product-inspiration{grid-template-columns:1fr;}.ml-vendor-product-art-grid img{height:92px;}}
+
+
+/* =====================================================================
+   PHASE 2 — SHARED MARKETLINK DESIGN SYSTEM
+   Common surfaces, typography, controls and theme contrast across roles.
+   ===================================================================== */
+#app{
+  --ml-ui-bg:var(--dk);
+  --ml-ui-surface:var(--sf);
+  --ml-ui-surface-raised:var(--sfl);
+  --ml-ui-text:var(--tx);
+  --ml-ui-muted:var(--mu);
+  --ml-ui-border:rgba(148,163,184,.22);
+  --ml-ui-focus:rgba(13,148,136,.2);
+  --ml-ui-shadow:0 8px 24px rgba(5,20,31,.08);
+}
+#app.lm{
+  --ml-ui-border:#D5E0E5;
+  --ml-ui-focus:rgba(13,148,136,.16);
+  --ml-ui-shadow:0 8px 24px rgba(15,41,55,.06);
+}
+.ml-premium-home,.ml-profile-shell{color:var(--ml-ui-text);}
+.ml-section-head h3,.ml-profile-name,.ml-profile-row b,.ml-empty b{color:var(--ml-ui-text);}
+.ml-section-head p,.ml-profile-phone,.ml-profile-row span,.ml-empty span{color:var(--ml-ui-muted);}
+.ml-profile-card,.ml-stat,.ml-product,.ml-category-card,.ml-compare-card,.ml-wishlist-row{
+  background:var(--ml-ui-surface);
+  border-color:var(--ml-ui-border);
+  color:var(--ml-ui-text);
+  box-shadow:var(--ml-ui-shadow);
+}
+.ml-product{background:var(--ml-ui-surface);}
+.ml-product-name{color:var(--ml-ui-text);}
+.ml-product-vendor,.ml-stock,.ml-stat-label{color:var(--ml-ui-muted);}
+.ml-product-img{background:linear-gradient(135deg,#102B3B,#0A5C60);}
+.ml-empty{border-color:var(--ml-ui-border);color:var(--ml-ui-muted);}
+.ml-empty b{color:var(--ml-ui-text);}
+.ml-btn-secondary{background:var(--ml-ui-surface-raised);color:var(--ml-ui-text);border:1px solid var(--ml-ui-border);}
+.ml-btn:focus-visible,.ml-edit:focus-visible,.ml-profile-row-button:focus-visible,.ml-profile-link:focus-visible{
+  outline:3px solid #F5B83D;outline-offset:2px;
+}
+.ml-modal-form label,.ml-review-comment-label{color:var(--ml-ui-muted);}
+.ml-modal-form input,.ml-modal-form select,.ml-modal-form textarea{
+  width:100%;min-height:44px;box-sizing:border-box;padding:11px 13px;
+  border:1px solid var(--ml-ui-border);border-radius:11px;
+  background:var(--ml-ui-surface-raised);color:var(--ml-ui-text);
+  font:inherit;font-size:13px;opacity:1;
+}
+.ml-modal-form input::placeholder,.ml-modal-form textarea::placeholder{color:var(--ml-ui-muted);opacity:1;}
+.ml-modal-form input:focus,.ml-modal-form select:focus,.ml-modal-form textarea:focus{
+  outline:2px solid #0D9488;outline-offset:1px;border-color:#0D9488;
+}
+#profile-body #ml-affiliate-marketer-form input:not([type=file]),
+#profile-body #ml-affiliate-marketer-form select,
+#profile-body #ml-affiliate-marketer-form textarea{
+  display:block;width:100%;min-width:0;min-height:46px;box-sizing:border-box;
+  padding:12px 14px;border:1px solid var(--ml-ui-border);border-radius:11px;
+  background:var(--ml-ui-surface-raised);color:var(--ml-ui-text);
+  font:inherit;font-size:13px;font-weight:600;line-height:1.45;opacity:1;
+}
+#profile-body #ml-affiliate-marketer-form textarea{min-height:100px;resize:vertical;}
+#profile-body #ml-affiliate-marketer-form input::placeholder,
+#profile-body #ml-affiliate-marketer-form textarea::placeholder{color:var(--ml-ui-muted);opacity:1;font-weight:500;}
+#profile-body #ml-affiliate-marketer-form input:focus,
+#profile-body #ml-affiliate-marketer-form select:focus,
+#profile-body #ml-affiliate-marketer-form textarea:focus{outline:2px solid #0D9488;outline-offset:1px;border-color:#0D9488;}
+#profile-body #ml-affiliate-marketer-form input[type=file]{min-height:42px;padding:8px 10px;font-size:12px;}
+#vapp-body input:not([type=file]),#vapp-body select,#vapp-body textarea,
+#rapp-body input:not([type=file]),#rapp-body select,#rapp-body textarea{
+  font:inherit;line-height:1.45;border-radius:11px;
+}
+#app:not(.lm) #vapp-body input:not([type=file]),
+#app:not(.lm) #vapp-body select,
+#app:not(.lm) #vapp-body textarea,
+#app:not(.lm) #rapp-body input:not([type=file]),
+#app:not(.lm) #rapp-body select,
+#app:not(.lm) #rapp-body textarea{
+  background:#102331!important;background-color:#102331!important;
+  color:#F4F8FA!important;-webkit-text-fill-color:#F4F8FA!important;
+  border-color:#456071!important;
+}
+#app:not(.lm) #vapp-body input::placeholder,
+#app:not(.lm) #vapp-body textarea::placeholder,
+#app:not(.lm) #rapp-body input::placeholder,
+#app:not(.lm) #rapp-body textarea::placeholder{color:#A9BAC4!important;-webkit-text-fill-color:#A9BAC4!important;opacity:1!important;}
+#app:not(.lm) #vapp-body label,#app:not(.lm) #rapp-body label{color:#DCE6EC;}
+#app:not(.lm) #vapp-body label:has(input[type=file]),
+#app:not(.lm) #rapp-body label:has(input[type=file]){background:#132B3B!important;border-color:#547183!important;color:#F4F8FA!important;}
+#app:not(.lm) #vapp-body input[type=file],#app:not(.lm) #rapp-body input[type=file]{color:#DCE6EC!important;-webkit-text-fill-color:#DCE6EC!important;}
+#app:not(.lm) #vapp-body input[type=file]::file-selector-button,
+#app:not(.lm) #rapp-body input[type=file]::file-selector-button{background:#244455!important;color:#F4F8FA!important;border-color:#547183!important;}
+#app.lm #vapp-body input:not([type=file]),#app.lm #vapp-body select,#app.lm #vapp-body textarea,
+#app.lm #rapp-body input:not([type=file]),#app.lm #rapp-body select,#app.lm #rapp-body textarea{
+  background:#fff!important;color:#172B38!important;-webkit-text-fill-color:#172B38!important;border-color:#AFC2CB!important;
+}
+#app.lm #vapp-body input::placeholder,#app.lm #vapp-body textarea::placeholder,
+#app.lm #rapp-body input::placeholder,#app.lm #rapp-body textarea::placeholder{color:#607581!important;-webkit-text-fill-color:#607581!important;opacity:1!important;}
+#app.lm #vapp-body label,#app.lm #rapp-body label{color:#304B59;}
+#app.lm #vapp-body label:has(input[type=file]),#app.lm #rapp-body label:has(input[type=file]){background:#F3F7F9!important;border-color:#9FB5C2!important;color:#173746!important;}
+#vapp-body input:focus-visible,#vapp-body select:focus-visible,#vapp-body textarea:focus-visible,
+#rapp-body input:focus-visible,#rapp-body select:focus-visible,#rapp-body textarea:focus-visible{
+  outline:3px solid rgba(13,148,136,.24)!important;outline-offset:1px!important;border-color:#0D9488!important;
+}
+#vapp-body input[type=file],#rapp-body input[type=file]{max-width:100%;box-sizing:border-box;}
+.ml-vendor-dashboard .ml-profile-card,.ml-rider-dashboard .ml-profile-card{border-color:var(--ml-ui-border);}
+.ml-vendor-dashboard .ml-stat,.ml-rider-dashboard .ml-stat{background:var(--ml-ui-surface);border-color:var(--ml-ui-border);}
+#app.lm .ml-vendor-dashboard .ml-profile-card,#app.lm .ml-rider-dashboard .ml-profile-card{background:#fff!important;color:#172B38;}
+#app.lm .ml-vendor-dashboard .ml-profile-card b,#app.lm .ml-rider-dashboard .ml-profile-card b{color:#172B38;}
+#app.lm .ml-vendor-dashboard .ml-profile-card span,#app.lm .ml-rider-dashboard .ml-profile-card span{color:#526975;}
+@media(prefers-reduced-motion:reduce){.ml-btn,.ml-product,.ml-cat,.ml-profile-link{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
