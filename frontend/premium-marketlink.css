@@ -3207,3 +3207,20 @@ body.ml-photo-viewer-open{overflow:hidden}
 #app:not(.lm) #vapp-body .ml-role-upload-preview img{background:#091a27}
 #app:not(.lm) #vapp-body .ml-role-upload-preview span{color:#c3d0d7}
 @media(max-width:480px){#vapp-body .ml-role-upload-card{padding:12px}#vapp-body .ml-role-upload-preview img{width:66px;height:66px;flex-basis:66px}}
+
+
+/* The upload helper is shared by rider onboarding; retain the same themed card treatment there. */
+#rapp-body .ml-role-upload-card{margin:0 0 12px;padding:14px;border:1px dashed #9db3bf;border-radius:14px;background:#f5f9fb;color:#173746}
+#rapp-body .ml-role-upload-heading{display:flex;align-items:center;gap:10px;min-width:0;margin-bottom:10px}
+#rapp-body .ml-role-upload-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#e4f0f2;font-size:21px}
+#rapp-body .ml-role-upload-copy{display:grid;gap:4px;min-width:0}
+#rapp-body .ml-role-upload-copy>b{color:#173746;font-size:12px;font-weight:850}
+#rapp-body .ml-role-upload-copy>span{color:#526a78;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+#rapp-body .ml-role-upload-actions{display:flex;gap:8px;flex-wrap:wrap}
+#rapp-body .ml-role-upload-actions .btn{flex:1 1 145px;min-width:0}
+#rapp-body .ml-role-upload-help{margin-top:8px;color:#526a78;font-size:10px;line-height:1.45}
+#app:not(.lm) #rapp-body .ml-role-upload-card{background:#0d202d;border-color:#496170;color:#edf4f7}
+#app:not(.lm) #rapp-body .ml-role-upload-icon{background:#183747}
+#app:not(.lm) #rapp-body .ml-role-upload-copy>b{color:#edf4f7}
+#app:not(.lm) #rapp-body .ml-role-upload-copy>span,#app:not(.lm) #rapp-body .ml-role-upload-help{color:#b8c8d3}
+@media(max-width:480px){#rapp-body .ml-role-upload-card{padding:12px}}
