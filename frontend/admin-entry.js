@@ -7,10 +7,10 @@
   // official company website, including content rendered after navigation.
   (function installRoyalFinTechWebsiteLinks() {
     var website = 'https://royalfintechwebsite.onrender.com/';
-    var pattern = /Royal\\s+FinTech(?:\\s+Company)?/gi;
+    var pattern = /Royal\s+FinTech(?:\s+Company)?/gi;
     var blocked = 'a,button,script,style,textarea,input,select,option,svg,code,pre';
     function linkTextNode(node) {
-      if (!node || node.nodeType !== 3 || !node.nodeValue || !/Royal\\s+FinTech/i.test(node.nodeValue)) return;
+      if (!node || node.nodeType !== 3 || !node.nodeValue || !/Royal\s+FinTech/i.test(node.nodeValue)) return;
       var parent = node.parentElement;
       if (!parent || (parent.closest && parent.closest(blocked))) return;
       var value = node.nodeValue;
