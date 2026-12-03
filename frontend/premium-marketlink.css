@@ -3184,3 +3184,26 @@ body.ml-photo-viewer-open{overflow:hidden}
 #app:not(.lm) #vapp-body .ml-role-social-field input{background:#091a27!important;color:#f4f8fa!important;border-color:#38505f!important}
 #app:not(.lm) #vapp-body .ml-role-social-field input::placeholder{color:#a0b1bb!important}
 @media(max-width:480px){#vapp-body .ml-role-field-label{font-size:12px!important}#vapp-body .ml-role-field,#vapp-body input.inp,#vapp-body textarea.inp,#vapp-body select.ml-role-select{font-size:16px!important;min-height:49px}#vapp-body .ml-role-form-intro{grid-template-columns:minmax(0,1fr) 92px;padding:14px 13px;gap:5px}#vapp-body .ml-role-form-illustration{min-height:76px}#vapp-body .ml-role-form-illustration svg{max-height:92px}}
+
+
+/* Vendor document and shop-image upload cards with an in-form preview. */
+#vapp-body .ml-role-upload-card{margin:0 0 12px;padding:14px;border:1px dashed #9db3bf;border-radius:14px;background:#f5f9fb;color:#173746}
+#vapp-body .ml-role-upload-heading{display:flex;align-items:center;gap:10px;min-width:0;margin-bottom:10px}
+#vapp-body .ml-role-upload-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#e4f0f2;font-size:21px}
+#vapp-body .ml-role-upload-copy{display:grid;gap:4px;min-width:0}
+#vapp-body .ml-role-upload-copy>b{color:#173746;font-size:12px;font-weight:850}
+#vapp-body .ml-role-upload-copy>span{color:#526a78;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+#vapp-body .ml-role-upload-preview{display:flex;align-items:center;gap:11px;margin:8px 0 12px;padding:9px;border:1px solid #d3e0e6;border-radius:11px;background:#fff}
+#vapp-body .ml-role-upload-preview img{display:block;width:76px;height:76px;flex:0 0 76px;object-fit:contain;border-radius:9px;background:#f1f5f7}
+#vapp-body .ml-role-upload-preview span{color:#405b69;font-size:10px;font-weight:650;line-height:1.45}
+#vapp-body .ml-role-upload-actions{display:flex;gap:8px;flex-wrap:wrap}
+#vapp-body .ml-role-upload-actions .btn{flex:1 1 145px;min-width:0}
+#vapp-body .ml-role-upload-help{margin-top:8px;color:#526a78;font-size:10px;line-height:1.45}
+#app:not(.lm) #vapp-body .ml-role-upload-card{background:#0d202d;border-color:#496170;color:#edf4f7}
+#app:not(.lm) #vapp-body .ml-role-upload-icon{background:#183747}
+#app:not(.lm) #vapp-body .ml-role-upload-copy>b{color:#edf4f7}
+#app:not(.lm) #vapp-body .ml-role-upload-copy>span,#app:not(.lm) #vapp-body .ml-role-upload-help{color:#b8c8d3}
+#app:not(.lm) #vapp-body .ml-role-upload-preview{background:#102532;border-color:#405968}
+#app:not(.lm) #vapp-body .ml-role-upload-preview img{background:#091a27}
+#app:not(.lm) #vapp-body .ml-role-upload-preview span{color:#c3d0d7}
+@media(max-width:480px){#vapp-body .ml-role-upload-card{padding:12px}#vapp-body .ml-role-upload-preview img{width:66px;height:66px;flex-basis:66px}}
