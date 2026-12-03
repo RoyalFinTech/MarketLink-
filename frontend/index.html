@@ -1547,6 +1547,18 @@ var ML_API = (function(){
     updateInventory:function(id,d){ return patch('/products/'+id+'/inventory', d); },
   };
 
+  // ── RATINGS & REVIEWS ─────────────────────────────────────────
+  var reviews = {
+    create: function(d){ return post('/reviews', d); },
+    product: function(id,qs){ return get('/reviews/products/'+encodeURIComponent(id),qs); },
+    vendor: function(id,qs){ return get('/reviews/vendors/'+encodeURIComponent(id),qs); },
+    rider: function(id,qs){ return get('/reviews/riders/'+encodeURIComponent(id),qs); },
+    mine: function(qs){ return get('/reviews/mine',qs); },
+    adminList: function(qs){ return get('/reviews/admin',qs); },
+    moderate: function(id,status){ return patch('/reviews/admin/'+encodeURIComponent(id)+'/status',{status:status}); }
+  };
+
+
   // ── CATEGORIES ───────────────────────────────────────────────
   var categories = {
     getTree: function(){ return get('/categories/tree'); },
@@ -1783,7 +1795,7 @@ var ML_API = (function(){
   function isBackendAvailable(){ return _backendAvailable; }
 
   return {
-    auth: auth, customers: customers, products: products,
+    auth: auth, customers: customers, products: products, reviews: reviews,
     categories: categories, orders: orders, delivery: delivery,
     payments: payments, wallet: wallet, notifications: notifications, affiliates: affiliates,
     uploads: uploads, vendors: vendors, riders: riders, messaging: messaging, admin: admin,
@@ -3474,33 +3486,79 @@ function openDeliveryReceipt(){
 // RATING SHEET
 // ═══════════════════════════════════════════════════════════
 function openRatingSheet(){
-  S.rating=0; S.ratingComment='';
+  S.ratingDrafts={vendor:0,rider:0,products:{}};
+  S.ratingSubmitted={};
+  S.ratingComment='';
   renderRatingSheet(); openSheet('sh-rate');
+}
+function setOrderRating(type,id,n){
+  if(!S.ratingDrafts)S.ratingDrafts={vendor:0,rider:0,products:{}};
+  if(type==='product')S.ratingDrafts.products[String(id)]=n;
+  else S.ratingDrafts[type]=n;
+  renderRatingSheet();
+}
+function renderRatingStars(type,id,value){
+  var html='<div class="ml-review-stars" role="group" aria-label="Choose a rating">';
+  for(var i=1;i<=5;i++){
+    html+='<button type="button" class="ml-review-star '+(i<=value?'is-selected':'')+'" aria-label="Rate '+i+' out of 5" aria-pressed="'+(i===value?'true':'false')+'" onclick="setOrderRating(\''+type+'\',\''+id+'\','+i+')">★</button>';
+  }
+  return html+'</div>';
 }
 function renderRatingSheet(){
   var el=G('rate-body'); if(!el) return;
-  var starsHTML='<div class="stars">';
-  for(var i=1;i<=5;i++){
-    starsHTML+='<span class="star" onclick="setRating('+i+')" style="opacity:'+(i<=S.rating?1:0.3)+';">⭐</span>';
-  }
-  starsHTML+='</div>';
-  el.innerHTML=
-    '<div style="text-align:center;margin-bottom:16px;">'+
-    '<div style="font-size:40px;margin-bottom:8px;">🛵</div>'+
-    '<div style="color:var(--tx);font-size:15px;font-weight:700;">How was your delivery?</div>'+
-    '<div style="color:var(--mu);font-size:12px;margin-top:4px;">Order awaiting live tracking · Assigned rider</div>'+
-    '</div>'+starsHTML+
-    '<div style="text-align:center;color:var(--tx);font-size:13px;font-weight:600;margin-bottom:14px;">'+(S.rating>0?['','Poor','Fair','Good','Great','Excellent! 🎉'][S.rating]:'Tap to rate')+'</div>'+
-    '<textarea id="rate-comment" placeholder="Leave a comment (optional)…" style="width:100%;height:90px;padding:12px;border-radius:11px;border:1.5px solid rgba(255,255,255,0.1);background:var(--sfl);color:var(--tx);font-size:13px;outline:none;resize:none;margin-bottom:14px;">'+S.ratingComment+'</textarea>'+
-    '<button class="btn btn-p" onclick="submitRating()">'+(S.rating===0?'Skip':'Submit Rating')+'</button>';
+  var order=S.order||{},draft=S.ratingDrafts||{vendor:0,rider:0,products:{}},sections=[];
+  var vendorId=order.vendor_id||order.vendorId||'';
+  var riderId=order.rider_id||order.riderId||'';
+  if(vendorId)sections.push('<section class="ml-review-target"><b>🏪 Rate the vendor</b>'+renderRatingStars('vendor',vendorId,Number(draft.vendor||0))+'</section>');
+  if(riderId)sections.push('<section class="ml-review-target"><b>🛵 Rate your delivery rider</b>'+renderRatingStars('rider',riderId,Number(draft.rider||0))+'</section>');
+  var seen={};
+  (Array.isArray(order.items)?order.items:[]).forEach(function(item){
+    var id=String(item.product_id||item.productId||'');
+    if(!id||seen[id])return;seen[id]=true;
+    sections.push('<section class="ml-review-target"><b>🛍️ '+sanitizeText(item.name||'Product')+'</b>'+renderRatingStars('product',id,Number(draft.products&&draft.products[id]||0))+'</section>');
+  });
+  var photoComment=draft.comment||'';
+  el.innerHTML='<div class="ml-review-heading"><div class="ml-review-heading-icon">⭐</div><h3>Rate your MarketLink experience</h3><p>Your feedback helps customers choose trusted vendors and riders.</p></div>'+
+    (sections.length?sections.join(''):'<div class="ml-empty"><b>Rating details unavailable</b><span>We could not find the vendor, rider or product details for this order.</span></div>')+
+    '<label class="ml-review-comment-label" for="rate-comment">Comment (optional)</label><textarea id="rate-comment" class="ml-review-comment" maxlength="1000" placeholder="Share what went well or what could improve…">'+sanitizeText(S.ratingComment||'')+'</textarea>'+
+    '<div class="ml-review-actions"><button type="button" class="btn btn-s" onclick="closeSheet(\'sh-rate\')">Later</button><button type="button" class="btn btn-p" onclick="submitRating()">Submit ratings</button></div>'+
+    '<p class="ml-review-footnote">Ratings are saved to MarketLink and shown using verified review data. You can rate each item separately.</p>';
 }
-function setRating(n){S.rating=n;renderRatingSheet();}
-function submitRating(){
-  var cmtEl=G('rate-comment');
-  S.ratingComment=cmtEl?cmtEl.value:'';
-  S.ratingsSaved.push({order:'ML4821',rating:S.rating,comment:S.ratingComment,date:new Date().toLocaleDateString()});
-  closeSheet('sh-rate');
-  toast(S.rating>0?'Thanks for your '+S.rating+'⭐ rating!':'Rating skipped');
+async function submitRating(){
+  var order=S.order||{},draft=S.ratingDrafts||{},payloads=[];
+  var commentEl=G('rate-comment'),comment=commentEl?commentEl.value.trim():'';
+  S.ratingComment=comment;
+  if(!order.id){toast('Order details are unavailable.','error');return;}
+  if(Number(draft.vendor||0)>0)payloads.push({key:'vendor:'+order.vendor_id,targetType:'vendor',targetId:order.vendor_id,rating:Number(draft.vendor)});
+  if(Number(draft.rider||0)>0)payloads.push({key:'rider:'+order.rider_id,targetType:'rider',targetId:order.rider_id,rating:Number(draft.rider)});
+  Object.keys(draft.products||{}).forEach(function(id){if(Number(draft.products[id])>0)payloads.push({key:'product:'+id,targetType:'product',targetId:id,rating:Number(draft.products[id])});});
+  payloads=payloads.filter(function(item){return !S.ratingSubmitted||!S.ratingSubmitted[item.key];});
+  if(!payloads.length){
+    if(Object.values(draft.products||{}).some(Number)||Number(draft.vendor||0)>0||Number(draft.rider||0)>0){
+      closeSheet('sh-rate');toast('Your selected ratings have already been submitted.','success');return;
+    }
+    toast('Choose at least one rating before submitting.','info');return;
+  }
+  var button=G('rate-body')&&G('rate-body').querySelector('button.btn-p');
+  if(button){button.disabled=true;button.textContent='Submitting…';}
+  try{
+    for(var i=0;i<payloads.length;i++){
+      var item=payloads[i];
+      await ML_API.reviews.create({orderId:order.id,targetType:item.targetType,targetId:item.targetId,rating:item.rating,comment:comment});
+      if(!S.ratingSubmitted)S.ratingSubmitted={};
+      S.ratingSubmitted[item.key]=true;
+    }
+    closeSheet('sh-rate');
+    toast('Thank you. Your ratings have been saved. ⭐','success');
+    S.ratingsSaved=S.ratingsSaved||[];
+    if(typeof startOrderTracking==='function')startOrderTracking();
+  }catch(error){
+    toast(error.error||error.message||'Some ratings could not be saved. Your successful submissions have been kept.','error');
+    renderRatingSheet();
+  }finally{
+    var submit=G('rate-body')&&G('rate-body').querySelector('button.btn-p');
+    if(submit){submit.disabled=false;submit.textContent='Submit ratings';}
+  }
 }
 
 // ═══════════════════════════════════════════════════════════
