@@ -562,7 +562,7 @@
       allRows=Array.isArray(allRows)?allRows:[];
       var rows=adminReviewFilter==='all'?allRows:allRows.filter(function(row){return row.status===adminReviewFilter;});
       var filters=[['published','Published'],['flagged','Flagged'],['removed','Removed'],['all','All']];
-      var filterHtml=filters.map(function(item){return '<button type="button" class="ml-btn '+(adminReviewFilter===item[0]?'ml-btn-primary':'ml-btn-secondary')+'" onclick="window.__ML_ADMIN_REVIEWS(\\''+item[0]+'\\')">'+item[1]+'</button>';}).join('');
+      var filterHtml=filters.map(function(item){return '<button type="button" class="ml-btn '+(adminReviewFilter===item[0]?'ml-btn-primary':'ml-btn-secondary')+'" data-status="'+item[0]+'" onclick="window.__ML_ADMIN_REVIEWS(this.dataset.status)">'+item[1]+'</button>';}).join('');
       var counts={published:0,flagged:0,removed:0};allRows.forEach(function(row){if(counts[row.status]!=null)counts[row.status]++;});
       var cards=rows.map(function(row){
         var type=row.product_id?'Product':row.vendor_id?'Vendor':'Rider';
