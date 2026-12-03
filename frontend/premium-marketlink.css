@@ -2928,3 +2928,17 @@ body.ml-photo-viewer-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   #vapp-body input,#rapp-body input,#vapp-body textarea,#rapp-body textarea{transition:none!important}
 }
+
+
+/* Live marketplace ratings and public vendor identity */
+.ml-product-rating{margin-top:6px;color:#F5B83D;font-size:11px;font-weight:850;line-height:1.35;}
+.ml-product-rating span{color:var(--ml-muted);font-size:10px;font-weight:650;}
+.ml-product-rating-empty{color:var(--ml-muted);font-weight:650;}
+.ml-product-detail-rating{color:#F5B83D;font-size:12px;font-weight:850;margin:3px 0 8px;}
+.ml-public-vendor-identity{display:flex;align-items:center;gap:11px;min-width:0;padding:2px 0 8px;}
+.ml-public-vendor-identity img{width:52px;height:52px;flex:0 0 52px;object-fit:contain;background:#fff;border:1px solid rgba(148,163,184,.28);border-radius:13px;padding:4px;box-sizing:border-box;}
+.ml-public-vendor-identity span{min-width:0;display:block;}
+.ml-public-vendor-identity b{display:block;color:#F8FAFC;font-size:13px;overflow-wrap:anywhere;}
+.ml-public-vendor-identity small{display:block;color:#91A4B4;font-size:10px;margin-top:3px;}
+.ml-public-vendor-rating{color:#F5B83D;font-size:12px;font-weight:850;}
+.ml-public-vendor-rating span{color:#91A4B4;font-size:10px;font-weight:650;}
