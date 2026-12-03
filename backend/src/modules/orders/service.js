@@ -516,6 +516,9 @@ async function getById(id, userId, roles) {
       d.delivered_at,
       (SELECT ru.full_name FROM users ru WHERE ru.id=d.rider_id) AS rider_name,
       (SELECT rr.whatsapp_number FROM riders rr WHERE rr.user_id=d.rider_id) AS rider_whatsapp_number,
+      (SELECT rr.profile_photo_url FROM riders rr WHERE rr.user_id=d.rider_id) AS rider_profile_photo_url,
+      (SELECT rr.rating_avg FROM riders rr WHERE rr.user_id=d.rider_id) AS rider_rating_avg,
+      (SELECT rr.rating_count FROM riders rr WHERE rr.user_id=d.rider_id) AS rider_rating_count,
       COALESCE((
         SELECT json_agg(json_build_object(
           'status',h.status,'note',h.note,'changed_at',h.created_at
