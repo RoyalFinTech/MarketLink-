@@ -1568,7 +1568,11 @@
       var vendorHours=vendorProfile&&(vendorProfile.opening_time||vendorProfile.closing_time)?String(vendorProfile.opening_time||'').slice(0,5)+' – '+String(vendorProfile.closing_time||'').slice(0,5):'';
       var vendorInfoRows=[];
       var vendorRatingCount=Number(vendorProfile&&vendorProfile.rating_count||0),vendorRatingAvg=Number(vendorProfile&&vendorProfile.rating_avg||0);
-      if(vendorProfile&&vendorProfile.logo_url)vendorInfoRows.push('<div class="ml-public-vendor-identity"><img src="'+esc(vendorProfile.logo_url)+'" alt="'+esc(vendorProfile.business_name||p.vendor_name||'Vendor')+' logo" loading="lazy" onerror="this.closest(\'.ml-public-vendor-identity\').classList.add(\'ml-logo-unavailable\');this.remove();"><span><b>'+esc(vendorProfile.business_name||p.vendor_name||'MarketLink vendor')+'</b><small>MarketLink store</small></span></div>');
+      if(vendorProfile||p.vendor_id||p.vendorId||p.vendor_name){
+        var publicVendorName=vendorProfile&&vendorProfile.business_name||p.vendor_name||'MarketLink vendor';
+        var publicVendorLogo=vendorProfile&&vendorProfile.logo_url?'<span class="ml-public-vendor-logo-wrap"><img src="'+esc(vendorProfile.logo_url)+'" alt="'+esc(publicVendorName)+' logo" loading="lazy" onerror="this.onerror=null;this.style.display=\'none\';var fallback=this.nextElementSibling;if(fallback)fallback.classList.add(\'is-visible\');"><span class="ml-public-vendor-logo-fallback" aria-hidden="true">🏪</span></span>':'<span class="ml-public-vendor-logo-fallback is-visible" aria-hidden="true">🏪</span>';
+        vendorInfoRows.push('<div class="ml-public-vendor-identity">'+publicVendorLogo+'<span><b>'+esc(publicVendorName)+'</b><small>MarketLink store</small></span></div>');
+      }
       if(vendorRatingCount>0)vendorInfoRows.push('<div class="ml-public-vendor-rating">★ '+vendorRatingAvg.toFixed(1)+' <span>Vendor rating · '+vendorRatingCount+' '+(vendorRatingCount===1?'review':'reviews')+'</span></div>');
       else vendorInfoRows.push('<div class="ml-public-vendor-rating ml-product-rating-empty">☆ Vendor has no ratings yet</div>');
       if(vendorProfile&&vendorProfile.business_address)vendorInfoRows.push('<div style="display:flex;gap:9px;align-items:flex-start"><span aria-hidden="true">📍</span><span><b style="color:#F8FAFC">Store location</b><br>'+esc(vendorProfile.business_address)+'</span></div>');
