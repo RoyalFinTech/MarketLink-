@@ -16,6 +16,8 @@ function targetFor(type) {
 
 async function refreshAggregate(client, type, targetId) {
   const target = targetFor(type);
+  const locked = await client.query(`SELECT ${target.key} FROM ${target.table} WHERE ${target.key}=$1 FOR UPDATE`, [targetId]);
+  if (!locked.rows.length) throw new AppError('Review target not found.', 404, 'REVIEW_TARGET_NOT_FOUND');
   const { rows } = await client.query(
     `SELECT COUNT(*)::int AS rating_count, COALESCE(ROUND(AVG(rating)::numeric,2),0) AS rating_avg
        FROM reviews WHERE ${target.column}=$1 AND status='published'`,
