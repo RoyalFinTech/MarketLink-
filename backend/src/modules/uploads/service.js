@@ -15,6 +15,9 @@ const MAX_DOC_SIZE = 10 * 1024 * 1024;
 const EXT_BY_MIME = {'image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp','image/gif':'.gif','application/pdf':'.pdf'};
 
 const PROFILE_IMAGE_MIN_DIMENSION = 512;
+const PRODUCT_IMAGE_MIN_DIMENSION = 600;
+const VENDOR_LOGO_MIN_SHORT_SIDE = 256;
+const RIDER_PHOTO_MIN_DIMENSION = 512;
 function imageDimensions(buffer, mime) {
   if (!Buffer.isBuffer(buffer)) return null;
   if (mime === 'image/png' && buffer.length >= 24 &&
@@ -37,6 +40,27 @@ function imageDimensions(buffer, mime) {
       offset+=length;
     }
   }
+  if (mime === 'image/webp' && buffer.length >= 30 &&
+      buffer.toString('ascii',0,4)==='RIFF' && buffer.toString('ascii',8,12)==='WEBP') {
+    let offset=12;
+    while(offset+8<=buffer.length) {
+      const chunk=buffer.toString('ascii',offset,offset+4);
+      const size=buffer.readUInt32LE(offset+4);
+      const payload=offset+8;
+      if(payload+size>buffer.length)break;
+      if(chunk==='VP8X' && size>=10) {
+        return {width:1+buffer.readUIntLE(payload+4,3),height:1+buffer.readUIntLE(payload+7,3)};
+      }
+      if(chunk==='VP8 ' && size>=10 && buffer[payload+3]===0x9d && buffer[payload+4]===0x01 && buffer[payload+5]===0x2a) {
+        return {width:buffer.readUInt16LE(payload+6)&0x3fff,height:buffer.readUInt16LE(payload+8)&0x3fff};
+      }
+      if(chunk==='VP8L' && size>=5 && buffer[payload]===0x2f) {
+        const b1=buffer[payload+1],b2=buffer[payload+2],b3=buffer[payload+3],b4=buffer[payload+4];
+        return {width:1+(((b2&0x3f)<<8)|b1),height:1+(((b4&0x0f)<<10)|(b3<<2)|((b2>>6)&0x03))};
+      }
+      offset=payload+size+(size%2);
+    }
+  }
   return null;
 }
 function detectFileMimeType(buffer) {
@@ -55,8 +79,13 @@ function isProfilePhoto(purpose) {
 function validateFile(file, purpose) {
   const p=String(purpose||'general').toLowerCase();
   const profilePhoto=isProfilePhoto(p);
+  const normalizedPurpose=p.replace(/_/g,'-');
+  const productImage=normalizedPurpose==='product-image';
+  const vendorLogo=normalizedPurpose==='vendor-logo';
+  const riderPhoto=normalizedPurpose==='rider-photo';
   const isDoc=p.includes('document')||p.includes('doc')||file.mimetype==='application/pdf';
-  const allowed=profilePhoto?['image/jpeg','image/png']:(isDoc?ALLOWED_DOC_TYPES:ALLOWED_IMAGE_TYPES);
+  const roleImage=productImage||vendorLogo||riderPhoto;
+  const allowed=profilePhoto?['image/jpeg','image/png']:(roleImage?['image/jpeg','image/png','image/webp']:(isDoc?ALLOWED_DOC_TYPES:ALLOWED_IMAGE_TYPES));
   const maxSize=isDoc?MAX_DOC_SIZE:MAX_IMAGE_SIZE;
   if(!allowed.includes(file.mimetype)) throw new AppError(profilePhoto?'Profile photos must be JPG/JPEG or PNG.':'This file type is not supported for this upload.',400,'INVALID_FILE_TYPE');
   if(!Number.isFinite(Number(file.size))||file.size<=0) throw new AppError('The selected file is empty or invalid.',400,'INVALID_FILE');
@@ -73,6 +102,19 @@ function validateFile(file, purpose) {
     if(!dimensions) throw new AppError('MarketLink could not read this image. Please choose a valid JPG or PNG file.',400,'INVALID_IMAGE');
     if(dimensions.width<PROFILE_IMAGE_MIN_DIMENSION||dimensions.height<PROFILE_IMAGE_MIN_DIMENSION) {
       throw new AppError('Profile photos must be at least 512 × 512 pixels. Please choose a larger image.',400,'IMAGE_DIMENSIONS_TOO_SMALL');
+    }
+  }
+  if(roleImage) {
+    const dimensions=imageDimensions(file.buffer,file.mimetype);
+    if(!dimensions) throw new AppError('MarketLink could not read this image. Please choose a valid JPG, PNG or WebP file.',400,'INVALID_IMAGE');
+    const tooSmall=productImage
+      ?dimensions.width<PRODUCT_IMAGE_MIN_DIMENSION||dimensions.height<PRODUCT_IMAGE_MIN_DIMENSION
+      :vendorLogo
+        ?Math.min(dimensions.width,dimensions.height)<VENDOR_LOGO_MIN_SHORT_SIDE
+        :dimensions.width<RIDER_PHOTO_MIN_DIMENSION||dimensions.height<RIDER_PHOTO_MIN_DIMENSION;
+    if(tooSmall) {
+      const required=productImage?'600 × 600 pixels or larger':vendorLogo?'at least 256 pixels on the shorter side':'512 × 512 pixels or larger';
+      throw new AppError('This image is too small. Please upload an image '+required+' so it stays clear on MarketLink.',400,'IMAGE_DIMENSIONS_TOO_SMALL');
     }
   }
 }

@@ -2,7 +2,7 @@ jest.mock('../../config/db',()=>({query:jest.fn(),withTransaction:jest.fn()}));
 jest.mock('../../utils/logger',()=>({info:jest.fn(),warn:jest.fn(),error:jest.fn()}));
 
 const {query,withTransaction}=require('../../config/db');
-const {deleteFile,deleteFileByUrl,upload,uploadProfilePhoto,getFile,getPublicProfileContent,assertOwnedUploadReference}=require('./service');
+const {deleteFile,deleteFileByUrl,upload,uploadProfilePhoto,getFile,getPublicProfileContent,assertOwnedUploadReference,validateFile}=require('./service');
 
 const fileId='66666666-6666-4666-8666-666666666666';
 const riderId='33333333-3333-4333-8333-333333333333';
@@ -61,7 +61,9 @@ describe('vendor and rider onboarding uploads',()=>{
   if(previous.api===undefined)delete process.env.API_PUBLIC_URL;else process.env.API_PUBLIC_URL=previous.api;
  });
  test('stores a vendor logo in the durable database fallback and serves its public image URL',async()=>{
-  const logo=Buffer.from([137,80,78,71,13,10,26,10]);
+  const logo=Buffer.alloc(24);
+  Buffer.from([137,80,78,71,13,10,26,10]).copy(logo,0);
+  logo.write('IHDR',12,'ascii');logo.writeUInt32BE(512,16);logo.writeUInt32BE(512,20);
   query.mockImplementation(async(sql,params)=>{
    if(sql.includes('INSERT INTO file_uploads'))return{rows:[{id:params[0],uploaded_by:params[1],file_url:params[2],file_type:params[3],purpose:params[4],content_bytes:params[6],content_type:params[7],storage_backend:params[8]}]};
    if(sql.includes('SELECT content_bytes'))return{rows:[{content_bytes:logo,content_type:'image/png',purpose:'vendor-logo',file_type:'image'}]};
@@ -250,4 +252,43 @@ describe('scoped moderator access to private KYC files',()=>{
   await expect(deleteFile(fileId,'moderator-user',['moderator']))
    .rejects.toMatchObject({statusCode:403,code:'FORBIDDEN'});
  });
+});
+
+describe('role image clarity validation',()=>{
+  function png(width,height){
+    const buffer=Buffer.alloc(24);
+    Buffer.from([137,80,78,71,13,10,26,10]).copy(buffer,0);
+    buffer.write('IHDR',12,'ascii');buffer.writeUInt32BE(width,16);buffer.writeUInt32BE(height,20);
+    return {mimetype:'image/png',size:buffer.length,buffer,originalname:'test.png'};
+  }
+  function webpVP8X(width,height){
+    const buffer=Buffer.alloc(30);
+    buffer.write('RIFF',0,'ascii');buffer.writeUInt32LE(22,4);buffer.write('WEBP',8,'ascii');
+    buffer.write('VP8X',12,'ascii');buffer.writeUInt32LE(10,16);
+    buffer.writeUIntLE(width-1,24,3);buffer.writeUIntLE(height-1,27,3);
+    return {mimetype:'image/webp',size:buffer.length,buffer,originalname:'test.webp'};
+  }
+  function expectCode(callback,code){
+    let thrown=null;try{callback();}catch(error){thrown=error;}
+    expect(thrown).toMatchObject({code:code});
+  }
+  test('requires product photos to be at least 600 by 600 pixels',()=>{
+    expect(()=>validateFile(png(600,600),'product-image')).not.toThrow();
+    expectCode(()=>validateFile(png(599,800),'product-image'),'IMAGE_DIMENSIONS_TOO_SMALL');
+  });
+  test('accepts clear WebP product images and reads their dimensions',()=>{
+    expect(()=>validateFile(webpVP8X(1200,900),'product-image')).not.toThrow();
+  });
+  test('requires a sufficiently large vendor logo without forcing a square aspect ratio',()=>{
+    expect(()=>validateFile(png(1200,320),'vendor-logo')).not.toThrow();
+    expectCode(()=>validateFile(png(1200,220),'vendor-logo'),'IMAGE_DIMENSIONS_TOO_SMALL');
+  });
+  test('requires rider photos to be at least 512 by 512 pixels',()=>{
+    expect(()=>validateFile(png(512,512),'rider-photo')).not.toThrow();
+    expectCode(()=>validateFile(png(400,600),'rider-photo'),'IMAGE_DIMENSIONS_TOO_SMALL');
+  });
+  test('does not allow animated GIF files for product photos',()=>{
+    const gif=Buffer.from('GIF89a');
+    expectCode(()=>validateFile({mimetype:'image/gif',size:gif.length,buffer:gif},'product-image'),'INVALID_FILE_TYPE');
+  });
 });
