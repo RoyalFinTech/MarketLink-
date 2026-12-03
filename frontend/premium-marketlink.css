@@ -3133,3 +3133,16 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-upgrade-avatar{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--ml-ui-border);padding:3px;box-sizing:border-box;}
 .ml-role-application-state .ml-upgrade-avatar{object-fit:cover;border-radius:50%;}
 .ml-profile-upgrade>button{align-items:center;}
+
+
+/* Approved affiliate marketer dashboard hero */
+.ml-affiliate-dashboard-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(150px,.65fr);align-items:center;gap:12px;margin:12px 0 14px;padding:17px 18px;border:1px solid rgba(201,164,92,.3);border-radius:17px;background:linear-gradient(125deg,#10283A 0%,#164D58 65%,#243A51 100%);overflow:hidden;}
+.ml-affiliate-dashboard-copy{min-width:0;}
+.ml-affiliate-dashboard-copy .ml-eyebrow{color:#F2C66D;font-size:9px;letter-spacing:.12em;font-weight:850;}
+.ml-affiliate-dashboard-copy>b{display:block;margin-top:6px;color:#fff;font-size:17px;line-height:1.2;font-weight:850;}
+.ml-affiliate-dashboard-copy>p{margin:7px 0 0;color:#D7E5E9;font-size:11px;line-height:1.5;}
+.ml-affiliate-dashboard-trust{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;}
+.ml-affiliate-dashboard-trust span{padding:4px 7px;border:1px solid rgba(245,184,61,.25);border-radius:99px;color:#FFE5A6;background:rgba(245,184,61,.08);font-size:8px;font-weight:750;}
+.ml-affiliate-dashboard-art{display:flex;align-items:center;justify-content:center;min-width:0;}
+.ml-affiliate-dashboard-art svg{display:block;width:100%;max-width:190px;height:auto;max-height:145px;}
+@media(max-width:520px){.ml-affiliate-dashboard-hero{grid-template-columns:minmax(0,1fr) 112px;padding:14px 12px;gap:5px}.ml-affiliate-dashboard-copy>b{font-size:14px}.ml-affiliate-dashboard-copy>p{font-size:10px}.ml-affiliate-dashboard-art svg{max-height:112px}.ml-affiliate-dashboard-trust span{font-size:7px;padding:4px 6px}}
