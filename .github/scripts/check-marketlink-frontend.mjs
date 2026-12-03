@@ -474,3 +474,11 @@ assert.match(affiliatePromotionJs, /Affiliate Marketer Dashboard/, 'Approved Aff
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /ml-affiliate-promo-grid/, 'Affiliate product catalogue must use the responsive branded grid');
 assert.match(fs.readFileSync(path.join(root, '..', 'frontend/admin-entry.js'), 'utf8'), /Affiliate Marketer/, 'Admin CRM must identify Affiliate Marketer accounts');
 assert.match(fs.readFileSync(path.join(root, '..', 'frontend/admin-entry.js'), 'utf8'), /__ML_ADMIN_CRM_ACCOUNT_ACTION/, 'Admin CRM must expose its protected account-management actions');
+
+// Vendor-owned product links must never inherit an affiliate referral from browser storage.
+const frontendShell = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const premiumBundle = fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8');
+assert.match(frontendShell, /share=vendor|searchParams\.get\('share'\)[\s\S]{0,40}vendor/i, 'Vendor share links must be distinguishable from affiliate links');
+assert.match(frontendShell, /if\(vendorShare\)[\s\S]*?S\.referredAffiliateCode=null[\s\S]*?localStorage\.removeItem\(affiliateStorageKey\(\)\)/, 'Vendor share links must clear stale affiliate attribution');
+assert.match(premiumBundle, /async function openProduct\(id,expectedVendorId\)/, 'Product deep links must accept an expected vendor owner');
+assert.match(premiumBundle, /p\.vendor_id\|\|p\.vendorId\|\|''\)!==String\(expectedVendorId\)/, 'Vendor share links must verify the product belongs to the named vendor');
