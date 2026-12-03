@@ -84,7 +84,7 @@
 ### Phase 5 — Rider application, profile and rider dashboard
 **Status: IN PROGRESS**
 
-- [ ] Rider application, document/photo upload and profile presentation.
+- [ ] Rider application and document/photo upload flow; [x] source-level profile photo presentation in the customer's Profile role-access card, rider dashboard header and customer order-tracking card (runtime upload/display test pending).
 - [ ] Rider logo/avatar or approved profile image visible on rider profile surfaces where appropriate.
 - [x] Rider ratings/reviews sourced from backend and displayed in rider dashboard/customer order tracking (production assignment/profile smoke test pending).
 - [ ] Availability, dispatch offers, accepted jobs, pickup/drop-off workflow, delivery history and status states.
@@ -110,8 +110,8 @@
 
 - [ ] Admin sign-in, 2FA visibility and staff role/permission states.
 - [ ] Dashboard overview, navigation and all admin pages.
-- [ ] CRM/customer/vendor/rider/affiliate profiles, uploaded images and role details.
-- [ ] Application review/approval, product moderation and ratings/review management.
+- [x] CRM vendor/rider profile media previews and customer Profile role-card vendor logo/rider portrait placement are implemented; remaining CRM role details and runtime image verification are still open.
+- [x] Admin review/rating moderation UI and backend authorization are implemented; full application approval and product moderation surfaces still need audit/runtime checks.
 - [ ] Finance, commission controls, wallet, withdrawals, COD remittance and reconciliation presentation.
 - [ ] Dispatch/operations, communications/campaigns, support inbox and AI operations.
 - [ ] Every action has permission checks, confirmation/error/success feedback and an audit trail where supported.
@@ -233,3 +233,9 @@ Append a dated entry after every audit checkpoint, code PR, deployment, test res
 - Render backend start script is `npm start`; `backend/package.json` exposes migration execution separately as `npm run migrate`. No migration command was run and no database rows/schema were modified during this audit.
 - **Safety decision:** do not run `npm run migrate` and do not add/release migration 052 until the public runner ledger, Supabase CLI ledger, exact SQL sources and live schema are reconciled. The custom runner would currently consider many already-applied files pending and may attempt to reapply them.
 - This is now a precise, evidenced migration-runner reconciliation gate. It does not invalidate the fact that the Supabase-managed migration ledger is through 051.
+
+### 2026-12-03 — Deployment and profile identity checkpoint
+- Source inspection confirms the customer Profile role-access cards use the persisted vendor `logo_url` and rider `profile_photo_url`, not a generic emoji when a saved image exists. The vendor dashboard has its own business identity card; customer-facing vendor storefront/product detail uses the saved vendor logo; customer order tracking shows the assigned rider photo and backend rating summary.
+- PR #115 and all previous frontend work through main commit `8fed206bf02ed78f8e9f6ce691223ca51409cb99` are deployed: Vercel production **READY**, Render customer frontend **LIVE**, Render admin frontend **LIVE**. Render backend remains **LIVE** on `f100d5497c4b5b96cb4008e5af00d2ed8ba1b1db`; no backend code changed in this presentation pass.
+- Runtime upload and visual checks are still pending: a source-level profile image reference does not prove a real vendor/rider upload is successfully persisted and rendered for another customer account. Do not mark the five role experiences accepted until those checks are run with safe accounts.
+- Next implementation: continue the complete profile/account surface audit and role dashboard inventory, then prepare product-specific affiliate attribution only after the dual migration-ledger reconciliation gate is resolved. No schema changes or financial operations were performed.
