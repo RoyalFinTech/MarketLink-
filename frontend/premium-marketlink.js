@@ -4,6 +4,70 @@
 */
 (function(){
   'use strict';
+  // Make every visible Royal FinTech attribution a working link to the
+  // official company website, including content rendered after navigation.
+  (function installRoyalFinTechWebsiteLinks() {
+    var website = 'https://royalfintechwebsite.onrender.com/';
+    var pattern = /Royal\\s+FinTech(?:\\s+Company)?/gi;
+    var blocked = 'a,button,script,style,textarea,input,select,option,svg,code,pre';
+    function linkTextNode(node) {
+      if (!node || node.nodeType !== 3 || !node.nodeValue || !/Royal\\s+FinTech/i.test(node.nodeValue)) return;
+      var parent = node.parentElement;
+      if (!parent || (parent.closest && parent.closest(blocked))) return;
+      var value = node.nodeValue;
+      var fragment = document.createDocumentFragment();
+      var last = 0;
+      var match;
+      pattern.lastIndex = 0;
+      while ((match = pattern.exec(value))) {
+        if (match.index > last) fragment.appendChild(document.createTextNode(value.slice(last, match.index)));
+        var link = document.createElement('a');
+        link.className = 'ml-royal-fintech-link';
+        link.href = website;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.title = 'Visit Royal FinTech Company website';
+        link.setAttribute('aria-label', 'Visit Royal FinTech Company website');
+        link.style.cssText = 'color:inherit;text-decoration:underline;text-decoration-color:rgba(245,166,35,.72);text-underline-offset:2px;font-weight:inherit;cursor:pointer;';
+        link.textContent = match[0];
+        fragment.appendChild(link);
+        last = match.index + match[0].length;
+      }
+      if (!last) return;
+      if (last < value.length) fragment.appendChild(document.createTextNode(value.slice(last)));
+      node.parentNode.replaceChild(fragment, node);
+    }
+    function scan(root) {
+      if (!root) return;
+      if (root.nodeType === 3) {
+        linkTextNode(root);
+        return;
+      }
+      if (root.nodeType !== 1 && root.nodeType !== 9) return;
+      if (root.nodeType === 1 && root.matches && root.matches(blocked)) return;
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      var nodes = [];
+      var node;
+      while ((node = walker.nextNode())) nodes.push(node);
+      nodes.forEach(linkTextNode);
+    }
+    function start() {
+      if (!document.body || window.__ML_ROYAL_FINTECH_LINKS_INSTALLED) return;
+      window.__ML_ROYAL_FINTECH_LINKS_INSTALLED = true;
+      scan(document.body);
+      if (window.MutationObserver) {
+        var observer = new MutationObserver(function(records) {
+          records.forEach(function(record) {
+            Array.prototype.forEach.call(record.addedNodes || [], scan);
+          });
+        });
+        observer.observe(document.body, {childList:true,subtree:true});
+      }
+    }
+    if (document.body) start();
+    else document.addEventListener('DOMContentLoaded', start, {once:true});
+  })();
+
   try {
   var liveProducts=[], liveCategories=[], liveProfile=null, liveOrders=null, liveWallet=null, liveNotifications=[];
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
