@@ -3127,3 +3127,9 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-store-social-link{display:inline-flex;align-items:center;min-height:34px;padding:7px 10px;border:1px solid var(--ml-ui-border);border-radius:9px;color:var(--ml-ui-text);font-size:10px;font-weight:750;text-decoration:none;background:var(--ml-ui-surface-raised);}
 .ml-store-social-link:hover{border-color:#0D9488;color:#0D9488;}
 @media(max-width:420px){.ml-store-logo,.ml-store-logo-fallback{width:62px;height:62px;flex-basis:62px}.ml-store-hero{padding:12px}}
+
+
+/* Profile role cards show the uploaded store logo or rider portrait */
+.ml-upgrade-avatar{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--ml-ui-border);padding:3px;box-sizing:border-box;}
+.ml-role-application-state .ml-upgrade-avatar{object-fit:cover;border-radius:50%;}
+.ml-profile-upgrade>button{align-items:center;}

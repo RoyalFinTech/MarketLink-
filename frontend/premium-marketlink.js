@@ -2833,15 +2833,19 @@
     function roleAccessCard(role,application,icon,title,description,applyTitle,applyDescription,applyAction){
       var hasRole=userRoles.indexOf(role)>-1;
       var status=String(application&&application.kyc_status||'').toLowerCase();
-      if(hasRole&&status==='approved')return '<button type="button" onclick="window.ML_Premium.openRoleDashboard(\''+role+'\')"><span class="ml-upgrade-icon">'+icon+'</span><span><b>'+title+'</b><span>'+description+'</span></span><span class="arrow">›</span></button>';
+      var roleImage=role==='vendor'?application&&application.logo_url:role==='rider'?application&&application.profile_photo_url:null;
+      var roleVisual=roleImage?'<img class="ml-upgrade-avatar" src="'+esc(roleImage)+'" alt="'+esc(title)+'" loading="lazy" onerror="this.style.display=\'none\';">':'<span class="ml-upgrade-icon">'+icon+'</span>';
+      var ratingCount=Number(application&&application.rating_count||0),ratingAvg=Number(application&&application.rating_avg||0);
+      var reputation=ratingCount>0?' · ★ '+ratingAvg.toFixed(1)+' from '+ratingCount+' '+(ratingCount===1?'review':'reviews'):' · No ratings yet';
+      if(hasRole&&status==='approved')return '<button type="button" onclick="window.ML_Premium.openRoleDashboard(\''+role+'\')">'+roleVisual+'<span><b>'+title+'</b><span>'+description+reputation+'</span></span><span class="arrow">›</span></button>';
       if(hasRole&&status){
         var statusLabel=status==='pending'?'Pending Admin review':status==='rejected'?'Rejected':status==='suspended'?'Suspended':'Status: '+status;
         var statusDescription=status==='pending'?'Your application is with Admin for review. Workspace access opens after approval.':'Please contact MarketLink support if you need help with this application.';
-        return '<button type="button" class="ml-role-application-state" onclick="window.ML_Premium.openProfilePage(\'help\')"><span class="ml-upgrade-icon">'+icon+'</span><span><b>'+esc(title.replace('Dashboard','application')+': '+statusLabel)+'</b><span>'+statusDescription+'</span></span><span class="arrow">›</span></button>';
+        return '<button type="button" class="ml-role-application-state" onclick="window.ML_Premium.openProfilePage(\'help\')">'+roleVisual+'<span><b>'+esc(title.replace('Dashboard','application')+': '+statusLabel)+'</b><span>'+statusDescription+'</span></span><span class="arrow">›</span></button>';
       }
-      if(hasRole)return '<button type="button" onclick="window.ML_Premium.openRoleDashboard(\''+role+'\')"><span class="ml-upgrade-icon">'+icon+'</span><span><b>Verify '+esc(role)+' approval</b><span>MarketLink checks your approval before opening this workspace.</span></span><span class="arrow">›</span></button>';
-      if(application)return '<button type="button" class="ml-role-application-state" onclick="window.ML_Premium.openProfilePage(\'help\')"><span class="ml-upgrade-icon">'+icon+'</span><span><b>'+esc(title.replace('Dashboard','application')+': '+String(application.kyc_status||'pending'))+'</b><span>Check your application status or contact support.</span></span><span class="arrow">›</span></button>';
-      return '<button type="button" onclick="'+applyAction+'"><span class="ml-upgrade-icon">'+icon+'</span><span><b>'+applyTitle+'</b><span>'+applyDescription+'</span></span><span class="arrow">›</span></button>';
+      if(hasRole)return '<button type="button" onclick="window.ML_Premium.openRoleDashboard(\''+role+'\')">'+roleVisual+'<span><b>Verify '+esc(role)+' approval</b><span>MarketLink checks your approval before opening this workspace.</span></span><span class="arrow">›</span></button>';
+      if(application)return '<button type="button" class="ml-role-application-state" onclick="window.ML_Premium.openProfilePage(\'help\')">'+roleVisual+'<span><b>'+esc(title.replace('Dashboard','application')+': '+String(application.kyc_status||'pending'))+'</b><span>Check your application status or contact support.</span></span><span class="arrow">›</span></button>';
+      return '<button type="button" onclick="'+applyAction+'">'+roleVisual+'<span><b>'+applyTitle+'</b><span>'+applyDescription+'</span></span><span class="arrow">›</span></button>';
     }
     upgradeHtml+=roleAccessCard('vendor',vendorApplication,'🏪','Open Vendor Dashboard','Manage products, orders and store activity','Become a vendor','List products and grow your shop','openVendorApp()');
     upgradeHtml+=roleAccessCard('rider',riderApplication,'🛵','Open Rider Dashboard','View assigned deliveries and earnings','Become a rider','Apply to deliver local orders','openRiderApp()');
