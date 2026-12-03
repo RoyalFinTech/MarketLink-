@@ -1897,7 +1897,8 @@
       }
       // A local preview remains available if a mobile browser temporarily cannot
       // decode the server image URL. It never replaces the backend URL in CRM.
-      await verifyProfilePhotoImage(uploadedUrl).catch(function(){return false;});
+      var imageDisplayVerified=true;
+      try{await verifyProfilePhotoImage(uploadedUrl);}catch(displayError){imageDisplayVerified=false;}
       liveProfile=verifiedProfile;
       S.profilePhoto=uploadedUrl;
       if(S.user){S.user.profilePhotoUrl=uploadedUrl;S.user.avatarUrl=uploadedUrl;}
@@ -1911,7 +1912,8 @@
       }catch(storageError){}
       renderPremiumProfile();
       if(typeof renderPremiumHome==='function')renderPremiumHome();
-      toast('Your profile photo has been saved and verified.','success');
+      if(imageDisplayVerified)toast('Your profile photo has been saved and verified.','success');
+      else toast('Your profile photo is saved to your account, but MarketLink could not confirm that the image is displaying. Refresh your profile or try again later.','warning');
       if(oldPhoto&&oldPhoto!==uploadedUrl){
         try{await ML_API.uploads.deleteByUrl(oldPhoto);}catch(cleanupError){}
       }
