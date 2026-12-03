@@ -504,7 +504,7 @@ async function getById(id, userId, roles) {
       v.business_name AS vendor_name,
       v.phone AS vendor_phone,v.whatsapp_number AS vendor_whatsapp_number,
       COALESCE(json_agg(json_build_object(
-        'name',oi.product_name_snapshot,'qty',oi.quantity,
+        'product_id',oi.product_id,'name',oi.product_name_snapshot,'qty',oi.quantity,
         'price',oi.unit_price_snapshot,'total',oi.line_total
       ) ORDER BY oi.id) FILTER (WHERE oi.id IS NOT NULL),'[]'::json) AS items,
       d.id AS delivery_id,
