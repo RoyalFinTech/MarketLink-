@@ -304,6 +304,7 @@ assert.match(premiumJs, /Your profile photo is saved to your account, but Market
 assert.match(premiumJs, /ml-upgrade-visual[\s\S]*?ml-upgrade-fallback/, 'Vendor and rider profile cards must retain a clear icon fallback when uploaded identity images fail to load');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /\.ml-upgrade-visual[\s\S]*?\.ml-upgrade-fallback/, 'Role avatar fallbacks must keep a consistent 42px layout');
 assert.match(html, /ml-vendor-dashboard-logo[\s\S]*?ml-vendor-dashboard-logo-fallback/, 'Vendor dashboard must show its uploaded logo without rendering the default logo beside it');
+assert.match(html, /vendorDashboardName[\s\S]*?sanitizeText\(vendorDashboardName\)/, 'Vendor dashboard header must display the saved business name safely');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /\.ml-vendor-dashboard-logo[\s\S]*?\.is-visible/, 'Vendor dashboard logo fallback must occupy a stable visual slot');
 assert.doesNotMatch(premiumJs, /ML_API\.customers\.updateProfile\(\{profilePhotoUrl:uploadedUrl\}\)/, 'Profile photo must not depend on a second frontend profile-update request');
 assert.match(fs.readFileSync(path.join(root, '..', 'frontend/admin-entry.js'), 'utf8'), /ml-crm-profile-photo[\s\S]*?ml-crm-profile-placeholder/, 'CRM profile photo must show a visible fallback when an image cannot load');
