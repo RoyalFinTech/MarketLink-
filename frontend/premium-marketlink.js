@@ -1151,7 +1151,7 @@
       var res=await ML_API.products.list({page:1,limit:40,categoryId:id,sort:'newest'});
       var products=normalizeProducts(res.data);
       root.innerHTML='<div class="ml-premium-home"><div class="ml-section-head"><div><div class="ml-eyebrow">LIVE MARKETPLACE</div><h3>'+esc(name||'Category')+'</h3></div><button type="button" onclick="window.ML_Premium.renderCategories()">← Categories</button></div>'+
-        (products.length?'<div class="ml-product-grid">'+products.map(productCard).join('')+'</div>':'<div class="ml-empty"><div style="font-size:30px">📦</div><b>No active products in this category</b><span>This category is live but has no approved active products yet.</span></div>')+'</div>';
+        (products.length?'<div class="ml-product-grid">'+products.map(productCard).join('')+'</div>':'<div class="ml-empty ml-empty-with-art"><img class="ml-empty-illustration" src="./assets/illustrations/fresh-vegetables.svg" alt="Illustration of fresh local produce" loading="lazy"><b>No active products in this category</b><span>This category is live but has no approved active products yet. Check back soon as local vendors add their catalogue.</span></div>')+'</div>';
     }catch(e){
       root.innerHTML='<div class="ml-empty"><b>Category products unavailable</b><span>'+esc(e.error||e.message||'Could not load this category.')+'</span><button class="ml-btn ml-btn-primary" style="margin-top:12px" onclick="window.ML_Premium.renderCategories()">Back to categories</button></div>';
     }
@@ -1604,7 +1604,7 @@
         var products=normalizeProducts(res.data),root=G('tab-home');
         if(!root)return;
         root.innerHTML='<div class="ml-premium-home"><div class="ml-section-head"><h3>Search results</h3><button onclick="window.ML_Premium.refresh()">← Marketplace</button></div><div style="color:#91A4B4;font-size:11px;margin:-4px 0 14px">Live results for “'+esc(q)+'”</div>'+
-          (products.length?'<div class="ml-product-grid">'+products.map(productCard).join('')+'</div>':'<div class="ml-empty"><div style="font-size:30px">🔎</div><b>No live products found</b><span>Try another product name or browse the published categories.</span></div>')+'</div>';
+          (products.length?'<div class="ml-product-grid">'+products.map(productCard).join('')+'</div>':'<div class="ml-empty ml-empty-with-art"><img class="ml-empty-illustration ml-empty-illustration-market" src="./assets/illustrations/local-market.svg" alt="Illustration of a local marketplace" loading="lazy"><b>No live products found</b><span>Try a different product name, or browse the published categories to discover more local shops.</span></div>')+'</div>';
       }catch(e){toast(e.error||'Search failed.','error');}
     },280);
   }
