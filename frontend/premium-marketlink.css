@@ -3043,7 +3043,7 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-modal-form input:focus,.ml-modal-form select:focus,.ml-modal-form textarea:focus{
   outline:2px solid #0D9488;outline-offset:1px;border-color:#0D9488;
 }
-#profile-body #ml-affiliate-marketer-form input:not([type=file]),
+#profile-body #ml-affiliate-marketer-form input:not([type=file]):not([type=checkbox]):not([type=radio]),
 #profile-body #ml-affiliate-marketer-form select,
 #profile-body #ml-affiliate-marketer-form textarea{
   display:block;width:100%;min-width:0;min-height:46px;box-sizing:border-box;
@@ -3101,3 +3101,6 @@ body.ml-photo-viewer-open{overflow:hidden}
 #app.lm .ml-vendor-dashboard .ml-profile-card b,#app.lm .ml-rider-dashboard .ml-profile-card b{color:#172B38;}
 #app.lm .ml-vendor-dashboard .ml-profile-card span,#app.lm .ml-rider-dashboard .ml-profile-card span{color:#526975;}
 @media(prefers-reduced-motion:reduce){.ml-btn,.ml-product,.ml-cat,.ml-profile-link{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
+
+#profile-body #ml-affiliate-marketer-form input[type=checkbox],
+#profile-body #ml-affiliate-marketer-form input[type=radio]{width:auto;min-height:0;accent-color:#0D9488;}
