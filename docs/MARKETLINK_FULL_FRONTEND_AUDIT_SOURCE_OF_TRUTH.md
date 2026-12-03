@@ -40,7 +40,7 @@
 
 - [ ] Inventory all frontend entry points, pages, dashboards, profiles, modals, forms, menus, shared components and CSS/theme systems.
 - [ ] Map customer, vendor, rider, affiliate marketer, admin and staff routes to the source files and APIs they consume.
-- [ ] Inspect existing uploads/storage, vendor/rider profile/logo rendering, product card/detail image handling, price/rating/review API fields and affiliate link attribution.
+- [x] Inspect existing uploads/storage, vendor/rider profile/logo rendering, product card/detail image handling, price/rating/review API fields and affiliate link attribution (source-level inspection complete; runtime image/profile verification remains open).
 - [ ] Compare existing work from PRs #92–#97 against the requested end state; classify each item as Implemented, Partial, Missing, Defect, or Blocked.
 - [ ] Record exact source files, endpoint/service dependencies, tests and acceptance steps for each remaining item.
 - [ ] Keep a dated progress log below. No speculative backend changes.
@@ -61,8 +61,8 @@
 **Status: NOT STARTED**
 
 - [ ] Marketplace home, search, filters, categories and browse screens.
-- [ ] Product cards/details show clear image, real price, availability, vendor identity and backend rating/review summary where available.
-- [ ] Vendor public profile/store page shows approved vendor logo, store details, products and trusted ratings.
+- [x] Product cards/details show clear image, real price, availability, vendor identity and backend rating/review summary where available (source/API wiring implemented; production visual/data smoke test pending).
+- [x] Vendor public profile/store page shows approved vendor logo, store details, products and trusted ratings (source/API wiring implemented; production visual/data smoke test pending).
 - [ ] Customer profile, avatar/photo preview, addresses, preferences, orders and support surfaces.
 - [ ] Cart, checkout, payment choice, order confirmation and order tracking presentation.
 - [ ] Ensure existing category atlas/mapping is unchanged.
@@ -73,8 +73,8 @@
 **Status: NOT STARTED**
 
 - [ ] Application form and upload field usability.
-- [ ] Vendor logo/business image persistence and display in vendor dashboard, own profile and customer-visible vendor profile.
-- [ ] Product creation/editing: image clarity, preview, crop/aspect behavior, upload progress, errors and durable URL.
+- [x] Vendor logo/business image persistence and display in vendor dashboard and customer-visible vendor store/product detail (own-profile placement and production smoke test still need confirmation).
+- [x] Product creation image validation and preview: frontend checks JPG/PNG/WebP, 5 MB, 600×600 minimum, brightness and blur; backend validates file signature, dimensions and durable storage reference. Runtime camera/upload/preview quality and edit-image replacement still need smoke testing.
 - [ ] Inventory, price, availability, order management, promotions and analytics views.
 - [ ] Vendor product sharing links are unique and resolve to the correct product/vendor; sharing creates no affiliate commission for the vendor.
 - [ ] Real vendor ratings/reviews shown only where backend supports them.
@@ -86,7 +86,7 @@
 
 - [ ] Rider application, document/photo upload and profile presentation.
 - [ ] Rider logo/avatar or approved profile image visible on rider profile surfaces where appropriate.
-- [ ] Rider ratings/reviews sourced from backend and displayed to customers; no placeholder scores.
+- [x] Rider ratings/reviews sourced from backend and displayed in rider dashboard/customer order tracking (production assignment/profile smoke test pending).
 - [ ] Availability, dispatch offers, accepted jobs, pickup/drop-off workflow, delivery history and status states.
 - [ ] GPS/live tracking, contact actions, arrival notifications, late-job reminders/rematching and earnings presentation.
 - [ ] Responsive dashboard, daylight/dark theme and accessible status/route cues.
@@ -122,7 +122,7 @@
 **Status: IN PROGRESS**
 
 - [ ] Inspect every image slot for clarity, dimensions, cropping, loading and fallback.
-- [ ] Add original, crisp SVG illustrations only where they improve comprehension or empty-state quality: local market, groceries, vegetables, tomatoes/onions, cooking/red palm oil, pantry goods, shopping bags, vendors, delivery and partner workspaces.
+- [x] Add original, crisp SVG illustrations for local market, fresh vegetables, red palm oil and grocery delivery; integrated into customer cart, vendor product workspace and rider waiting states. Additional illustrations remain planned only where a real UI need exists.
 - [ ] Keep generated art free of fake brand marks, embedded words, watermarks and misleading product imagery.
 - [ ] Retain the 22 existing category images unchanged and verify their rendering.
 - [ ] Ensure product photos always take precedence over decorative artwork.
@@ -196,3 +196,10 @@ Append a dated entry after every audit checkpoint, code PR, deployment, test res
 - Phase 2, 7, 8 and 9 remain IN PROGRESS: code milestones are merged, but the entire frontend inventory, all page surfaces, visual runtime checks, admin UI smoke test, image-upload clarity tests and production review write-path checks are not yet complete.
 - **Media audit note:** the vendor product form already enforces JPG/PNG/WebP, up to 5 MB and a stated minimum 600×600 px in the UI, with a preview element. Server-side dimension validation, actual upload/preview behavior and customer-side image quality still need runtime verification.
 - Next: continue customer/vendor/rider/affiliate/admin profile and dashboard inventory; finish full-profile logo/avatar placement; audit the product upload and display pipeline; then complete unique vendor/affiliate link attribution tests and responsive/theme checks.
+
+### 2026-12-03 — PR #111 customer/vendor/rider empty-state pass
+- PR #111 merged at commit `e89674a24b0757bb40993e0d28c4646ee7cb2d43`. Added contextual local-market artwork and navigation actions to customer order history and vendor no-orders state; added delivery artwork and a request-navigation action to rider no-active-delivery; added fresh-produce artwork to empty category results and local-market artwork to empty search results.
+- Frontend syntax workflow and frontend release-check workflow both passed before merge. No backend, database, category atlas, product image, order, payment, dispatch, rating or affiliate attribution logic changed.
+- Source-level media inspection confirms backend product image uploads enforce actual file signature, max 5 MB, and 600×600 minimum; vendor logos require at least 256 px on the shorter side; rider/profile images require 512×512. Product form additionally checks browser-decodable dimensions, brightness and blur, shows a preview, and warns/blocks soft photos. This is code evidence only; production upload/preview/crop and customer image rendering still require a real role-owned test upload.
+- Existing category atlas remains intact. New SVG art is supplementary and only appears in appropriate empty or helper surfaces; live product photos are still used when available.
+- Next: complete own-profile/business-logo and rider public identity placements; audit affiliate workspace/link surfaces and per-product attribution; continue full page inventory and cross-role mobile/daylight/dark visual checks. Production review submission and real upload flows remain blocked pending safe test fixtures/accounts.
