@@ -2978,3 +2978,17 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-public-reviews-empty{margin-top:12px;padding:12px;border:1px dashed var(--bd,rgba(148,163,184,.25));border-radius:12px;color:var(--mu);font-size:11px;line-height:1.5;text-align:center;}
 .ml-vendor-reviews-panel{padding:13px;background:var(--sf);border:1px solid var(--bd,rgba(148,163,184,.18));border-radius:14px;}
 .ml-vendor-reviews-head>div{display:flex;flex-direction:column;gap:3px;}
+
+
+/* Supplemental local-market SVG artwork — never replaces the category atlas */
+.ml-empty-with-art{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;}
+.ml-empty-illustration{display:block;width:min(100%,260px);height:150px;object-fit:contain;margin:0 auto 5px;}
+.ml-empty-illustration-market{width:min(100%,290px);height:170px;}
+.ml-empty-with-art .ml-btn{margin-top:6px;}
+.ml-vendor-product-inspiration{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.9fr);align-items:center;gap:14px;padding:14px;margin:10px 0 13px;border:1px solid rgba(201,164,92,.28);border-radius:15px;background:linear-gradient(135deg,rgba(245,184,61,.07),rgba(13,115,119,.06));}
+.ml-vendor-product-inspiration b{display:block;color:var(--tx);font-size:12px;font-weight:850;margin-bottom:5px;}
+.ml-vendor-product-inspiration span{display:block;color:var(--mu);font-size:10px;line-height:1.55;}
+.ml-vendor-product-art-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;}
+.ml-vendor-product-art-grid img{display:block;width:100%;height:100px;object-fit:contain;}
+.ml-rider-empty-art{display:block;width:min(100%,260px);height:150px;object-fit:contain;margin:0 auto 10px;}
+@media(max-width:560px){.ml-vendor-product-inspiration{grid-template-columns:1fr;}.ml-vendor-product-art-grid img{height:92px;}}
