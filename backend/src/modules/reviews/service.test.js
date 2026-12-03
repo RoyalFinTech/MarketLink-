@@ -50,13 +50,13 @@ describe('verified customer reviews', () => {
     expect(clientQuery).toHaveBeenCalledTimes(1);
   });
 
-  test('rejects a duplicate review for the same order and target', async () => {
+  test('returns the existing review idempotently when the same order target is submitted again', async () => {
     clientQuery
       .mockResolvedValueOnce({ rows: [{ id: orderId, customer_id: customerId, vendor_id: 'vendor-1', status: 'delivered', rider_id: 'rider-1', delivery_status: 'delivered' }] })
       .mockResolvedValueOnce({ rows: [{ '?column?': 1 }] })
-      .mockResolvedValueOnce({ rows: [{ id: 'existing-review' }] });
-    await expect(create({ customerId, orderId, targetType: 'product', targetId: productId, rating: 5 }))
-      .rejects.toMatchObject({ statusCode: 409, code: 'REVIEW_ALREADY_SUBMITTED' });
+      .mockResolvedValueOnce({ rows: [{ id: 'existing-review', rating: 5, status: 'published' }] });
+    const result = await create({ customerId, orderId, targetType: 'product', targetId: productId, rating: 5 });
+    expect(result).toMatchObject({ id: 'existing-review', already_submitted: true });
     expect(clientQuery).toHaveBeenCalledTimes(3);
   });
 
