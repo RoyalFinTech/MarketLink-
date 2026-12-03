@@ -1892,7 +1892,20 @@ function readReferralCodeFromUrl(){
   }catch(e){ return null; }
 }
 function loadAffiliateReferral(){
-  try{var productUrl=new URL(window.location.href),productId=String(productUrl.searchParams.get('product')||'').trim();if(productId&&/^[A-Za-z0-9_-]{1,80}$/.test(productId))S.pendingAffiliateProductId=productId;}catch(productUrlError){}
+  var vendorShare=false;
+  try{
+    var productUrl=new URL(window.location.href);
+    var productId=String(productUrl.searchParams.get('product')||'').trim();
+    if(productId&&/^[A-Za-z0-9_-]{1,80}$/.test(productId))S.pendingAffiliateProductId=productId;
+    vendorShare=String(productUrl.searchParams.get('share')||'').toLowerCase()==='vendor';
+  }catch(productUrlError){}
+  // A vendor-owned share link is deliberately not an affiliate link. It must
+  // override and clear any older referral code retained by this browser.
+  if(vendorShare){
+    S.referredAffiliateCode=null;
+    try{localStorage.removeItem(affiliateStorageKey());}catch(clearReferralError){}
+    return null;
+  }
   var code=readReferralCodeFromUrl();
   try{ if(!code) code=(localStorage.getItem(affiliateStorageKey())||'').trim().toUpperCase()||null; }catch(e){}
   if(code && /^ML[A-Z0-9_-]{2,18}$/.test(code)) S.referredAffiliateCode=code;
