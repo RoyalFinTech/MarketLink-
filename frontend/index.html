@@ -4263,6 +4263,7 @@ function renderVDash(){
   var earned=Number(S.vAnalytics&&S.vAnalytics.summary&&S.vAnalytics.summary.settled_vendor_earnings||0);
   var pending=S.vOrders.filter(function(o){return o.status==='Pending';}).length;
   var active=S.vOrders.filter(function(o){return o.status==='Preparing';}).length;
+  var vendorDashboardName=String(S.vProfile&&S.vProfile.business_name||S.vProfile&&S.vProfile.store_name||'My Store').trim()||'My Store';
   var scMap={Pending:'#FF6B2B',Preparing:'#0D7377','Awaiting Rider':'#8B5CF6',Delivered:'#22C55E',Cancelled:'#EF4444'};
 
   var vendorPickupPinMissing=!!(S.vProfile&&String(S.vProfile.kyc_status||'').toLowerCase()==='approved'&&(S.vProfile.latitude==null||S.vProfile.longitude==null));
@@ -4441,7 +4442,7 @@ function renderVDash(){
     '<div class="ml-role-dashboard-art" aria-hidden="true">'+marketlinkRoleIllustrationSvg('vendor')+'</div>'+
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">'+
     '<div style="display:flex;align-items:center;gap:9px;">'+(S.vProfile&&S.vProfile.logo_url?'<span class="ml-vendor-dashboard-logo"><img src="'+sanitizeText(S.vProfile.logo_url)+'" alt="Shop logo" onerror="this.onerror=null;this.style.display=\'none\';var fallback=this.nextElementSibling;if(fallback)fallback.classList.add(\'is-visible\');"><span class="ml-vendor-dashboard-logo-fallback" aria-hidden="true">'+logoSVG(26)+'</span></span>':logoSVG(26))+
-    '<div><div style="color:#fff;font-size:15px;font-weight:700;">Vendor Dashboard</div><div style="color:rgba(255,255,255,0.5);font-size:10px;">🏪 My Store</div></div></div>'+
+    '<div style="min-width:0;"><div style="color:#fff;font-size:15px;font-weight:700;">Vendor Dashboard</div><div style="color:rgba(255,255,255,0.72);font-size:10px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🏪 '+sanitizeText(vendorDashboardName)+'</div></div></div>'+
     '<div style="display:flex;align-items:center;gap:9px;">'+
     '<div onclick="openVendorNotifs()" style="position:relative;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;">🔔'+
     '<div id="vdash-notif-badge" style="position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:#EF4444;display:'+(NotificationCenter.unreadCount('vendor')>0?'flex':'none')+';align-items:center;justify-content:center;font-size:8px;color:#fff;font-weight:700;">'+NotificationCenter.unreadCount('vendor')+'</div></div>'+marketlinkDashboardAvatarButton(true)+
