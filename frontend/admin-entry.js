@@ -558,12 +558,12 @@
     adminReviewFilter=String(status||adminReviewFilter||'published');
     root.innerHTML='<div class="ml-premium-home"><div class="ml-eyebrow">CUSTOMER EXPERIENCE</div><h3>Reviews & ratings</h3><p>Loading published customer feedback and moderation queue…</p></div>';
     try{
-      var params=new URLSearchParams({page:'1',limit:'100'});if(adminReviewFilter!=='all')params.set('status',adminReviewFilter);
-      var rows=await adminRequest('/reviews/admin?'+params.toString(),'GET');
-      rows=Array.isArray(rows)?rows:[];
+      var allRows=await adminRequest('/reviews/admin?page=1&limit=100','GET');
+      allRows=Array.isArray(allRows)?allRows:[];
+      var rows=adminReviewFilter==='all'?allRows:allRows.filter(function(row){return row.status===adminReviewFilter;});
       var filters=[['published','Published'],['flagged','Flagged'],['removed','Removed'],['all','All']];
-      var filterHtml=filters.map(function(item){return '<button type="button" class="ml-btn '+(adminReviewFilter===item[0]?'ml-btn-primary':'ml-btn-secondary')+'" onclick="window.__ML_ADMIN_REVIEWS(\''+item[0]+'\')">'+item[1]+'</button>';}).join('');
-      var counts={published:0,flagged:0,removed:0};rows.forEach(function(row){if(counts[row.status]!=null)counts[row.status]++;});
+      var filterHtml=filters.map(function(item){return '<button type="button" class="ml-btn '+(adminReviewFilter===item[0]?'ml-btn-primary':'ml-btn-secondary')+'" onclick="window.__ML_ADMIN_REVIEWS(\\''+item[0]+'\\')">'+item[1]+'</button>';}).join('');
+      var counts={published:0,flagged:0,removed:0};allRows.forEach(function(row){if(counts[row.status]!=null)counts[row.status]++;});
       var cards=rows.map(function(row){
         var type=row.product_id?'Product':row.vendor_id?'Vendor':'Rider';
         var targetId=row.product_id||row.vendor_id||row.rider_id;
