@@ -484,3 +484,6 @@ assert.match(frontendShell, /share=vendor|searchParams\.get\('share'\)[\s\S]{0,4
 assert.match(frontendShell, /if\(vendorShare\)[\s\S]*?S\.referredAffiliateCode=null[\s\S]*?localStorage\.removeItem\(affiliateStorageKey\(\)\)/, 'Vendor share links must clear stale affiliate attribution');
 assert.match(premiumBundle, /async function openProduct\(id,expectedVendorId\)/, 'Product deep links must accept an expected vendor owner');
 assert.match(premiumBundle, /p\.vendor_id\|\|p\.vendorId\|\|''\)!==String\(expectedVendorId\)/, 'Vendor share links must verify the product belongs to the named vendor');
+
+assert.match(premiumJs, /ml-public-vendor-logo-wrap[\\s\\S]*?ml-public-vendor-logo-fallback/, 'Product details must show a vendor identity fallback when the saved shop logo is missing or fails to load');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /\\.ml-public-vendor-logo-fallback[\\s\\S]*?\.is-visible/, 'Product detail vendor identity fallback must preserve its 52px visual slot');
