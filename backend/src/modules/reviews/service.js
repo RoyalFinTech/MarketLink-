@@ -75,11 +75,12 @@ async function create({ customerId, orderId, targetType, targetId, rating, comme
     }
 
     const duplicate = await client.query(
-      `SELECT id FROM reviews WHERE order_id=$1 AND customer_id=$2 AND ${target.column}=$3 AND status<>'removed' LIMIT 1`,
+      `SELECT id,order_id,${target.column},customer_id,rating,comment,status,created_at
+         FROM reviews WHERE order_id=$1 AND customer_id=$2 AND ${target.column}=$3 AND status<>'removed' LIMIT 1`,
       [orderId, customerId, targetId]
     );
     if (duplicate.rows.length) {
-      throw new AppError('You have already reviewed this item for this order.', 409, 'REVIEW_ALREADY_SUBMITTED');
+      return { ...duplicate.rows[0], already_submitted: true };
     }
 
     const inserted = await client.query(
