@@ -767,8 +767,15 @@
     if(!fields.length)return '';
     return '<section class="ml-crm-detail-section"><h4>'+adminSafe(title)+'</h4><div class="ml-crm-detail-grid">'+fields.map(function(k){return '<div class="ml-crm-detail-field"><small>'+adminSafe(adminCrmFieldLabel(k))+'</small><b>'+adminSafe(adminCrmValue(record[k]))+'</b></div>';}).join('')+'</div></section>';
   }
+  function adminCrmMedia(title,url,alt,fit){
+    if(!url)return '';
+    return '<div class="ml-crm-media-card"><div class="ml-crm-media-title">'+adminSafe(title)+'</div><img src="'+adminSafe(url)+'" alt="'+adminSafe(alt||title)+'" loading="lazy" style="object-fit:'+(fit==='contain'?'contain':'cover')+'" onerror="this.onerror=null;this.parentNode.classList.add(\'is-unavailable\');this.remove();"><small>'+adminSafe(title)+' · uploaded profile media</small></div>';
+  }
   function adminCrmDetails(data){
     var sections='';
+    var media=(data.vendor?adminCrmMedia('Vendor logo',data.vendor.logo_url,'Vendor store logo','contain')+adminCrmMedia('Vendor banner',data.vendor.banner_url,'Vendor storefront banner','cover'):'')+
+      (data.rider?adminCrmMedia('Rider profile photo',data.rider.profile_photo_url,'Rider profile photo','cover')+adminCrmMedia('Rider vehicle photo',data.rider.vehicle_photo_url,'Rider vehicle photo','cover'):'');
+    if(media)sections+='<section class="ml-crm-media-section"><h4>Role profile images</h4><div class="ml-crm-media-grid">'+media+'</div></section>';
     sections+=adminCrmSection('Account information',data.user,['profile_photo_url','roles','status','last_login_at']);
     sections+=adminCrmSection('Customer profile',data.customer,['profile_photo_url','referral_code','referred_by']);
     sections+=adminCrmSection('Vendor profile',data.vendor,['logo_url','banner_url','shop_photo_url','id_document_url']);
@@ -1472,6 +1479,7 @@
       '/* Admin responsive shell, explicit theme and reliable page scrolling */',
       'CRM profile photos and directory avatars',
       'CRM full profile detail sections',
+      '.ml-crm-media-section{margin:14px 0;padding:14px;border:1px solid var(--bd);border-radius:14px;background:var(--sf)}.ml-crm-media-section h4{margin:0 0 10px;color:var(--tx);font-size:13px}.ml-crm-media-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.ml-crm-media-card{min-width:0;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--sfl)}.ml-crm-media-title{font-size:11px;font-weight:800;color:var(--tx);margin-bottom:7px}.ml-crm-media-card img{display:block;width:100%;height:132px;border-radius:9px;background:#fff;border:1px solid var(--bd)}.ml-crm-media-card small{display:block;margin-top:7px;color:var(--mu);font-size:10px}.ml-crm-media-card.is-unavailable{opacity:.6}',
       '.ml-crm-details{display:grid;gap:14px;margin:14px 0 22px}.ml-crm-detail-section{background:#fff;border:1px solid #e2eaf0;border-radius:16px;padding:16px;box-shadow:0 5px 18px rgba(24,51,71,.035)}.ml-crm-detail-section h4{margin:0 0 13px;color:#18354a;font-size:13px;font-weight:800;letter-spacing:.02em}.ml-crm-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ml-crm-detail-field{min-width:0;border-bottom:1px solid #edf1f4;padding:0 0 9px}.ml-crm-detail-field small{display:block;color:#718392;font-size:10px;margin-bottom:5px;text-transform:uppercase;letter-spacing:.055em}.ml-crm-detail-field b{display:block;color:#21394b;font-size:12px;font-weight:650;overflow-wrap:anywhere;white-space:pre-wrap}',
       '#ml-admin-workspace.ml-admin-dark .ml-crm-detail-section{background:#122433;border-color:#2b4354}#ml-admin-workspace.ml-admin-dark .ml-crm-detail-section h4,#ml-admin-workspace.ml-admin-dark .ml-crm-detail-field b{color:#edf4f8}#ml-admin-workspace.ml-admin-dark .ml-crm-detail-field{border-color:#2b4354}#ml-admin-workspace.ml-admin-dark .ml-crm-detail-field small{color:#9aafbd}',
       '@media(max-width:520px){.ml-crm-detail-grid{grid-template-columns:minmax(0,1fr);gap:9px}.ml-crm-detail-section{padding:13px}}',
