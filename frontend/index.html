@@ -6647,13 +6647,13 @@ function marketlinkUploadChoice(id,target,accept,title,filename,icon,role,captur
   var preview=role==='vendor'&&target==='photoFile'&&S.vForm&&S.vForm.photoPreview
     ?'<div class="ml-role-upload-preview"><img src="'+sanitizeText(S.vForm.photoPreview)+'" alt="Selected shop logo or photograph preview"><span>Preview of the image selected for your application</span></div>':'';
   return '<div class="ml-role-upload-card">'+
-    '<input id="'+id+'" type="file" accept="'+accept+'" style="display:none;" onchange="'+handler+'(this,\\''+target+'\\')">'+
-    '<input id="'+cameraId+'" type="file" accept="image/jpeg,image/png" capture="'+(captureFacing||'environment')+'" style="display:none;" onchange="'+handler+'(this,\\''+target+'\\')">'+
+    '<input id="'+id+'" type="file" accept="'+accept+'" style="display:none;" onchange="'+handler+'(this,\''+target+'\')">'+
+    '<input id="'+cameraId+'" type="file" accept="image/jpeg,image/png" capture="'+(captureFacing||'environment')+'" style="display:none;" onchange="'+handler+'(this,\''+target+'\')">'+
     '<div class="ml-role-upload-heading"><span class="ml-role-upload-icon">'+icon+'</span><div class="ml-role-upload-copy"><b>'+title+'</b><span>'+sanitizeText(filename||'No file selected')+'</span></div></div>'+
     preview+
     '<div class="ml-role-upload-actions">'+
-    '<button type="button" class="btn btn-s" onclick="document.getElementById(\\''+id+'\\').click()">📁 Choose from device</button>'+
-    '<button type="button" class="btn btn-s" onclick="document.getElementById(\\''+cameraId+'\\').click()">📷 Take photo</button>'+
+    '<button type="button" class="btn btn-s" onclick="document.getElementById(\''+id+'\').click()">📁 Choose from device</button>'+
+    '<button type="button" class="btn btn-s" onclick="document.getElementById(\''+cameraId+'\').click()">📷 Take photo</button>'+
     '</div><div class="ml-role-upload-help">Choose an existing file from your phone, tablet or computer, or use a camera when available.</div></div>';
 }
 function renderVApp(){
