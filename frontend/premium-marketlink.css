@@ -3135,6 +3135,11 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-upgrade-visual{position:relative;display:block;width:42px;height:42px;flex:0 0 42px;}
 .ml-upgrade-visual .ml-upgrade-avatar{display:block;width:100%;height:100%;}
 .ml-upgrade-visual .ml-upgrade-fallback{width:100%;height:100%;box-sizing:border-box;}
+.ml-vendor-dashboard-logo{position:relative;display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;}
+.ml-vendor-dashboard-logo>img{display:block;width:34px;height:34px;object-fit:contain;border-radius:9px;background:#fff;padding:2px;border:1px solid rgba(255,255,255,.18);box-sizing:border-box;}
+.ml-vendor-dashboard-logo-fallback{display:none;width:26px;height:26px;align-items:center;justify-content:center;}
+.ml-vendor-dashboard-logo-fallback.is-visible{display:flex;}
+.ml-vendor-dashboard-logo-fallback svg{display:block;width:26px;height:26px;}
 .ml-profile-upgrade button .ml-upgrade-fallback{display:none!important;}
 .ml-profile-upgrade button .ml-upgrade-fallback.is-visible{display:grid!important;}
 .ml-profile-upgrade>button{align-items:center;}
