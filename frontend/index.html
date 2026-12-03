@@ -6641,6 +6641,28 @@ function marketlinkRoleIntro(role,title,copy){
   return '<section class="ml-role-form-intro ml-role-form-'+role+'"><div class="ml-role-form-intro-copy"><span class="ml-role-form-kicker">MARKETLINK GAMBIA · '+(role==='affiliate'?'PARTNER PROGRAMME':role==='vendor'?'LOCAL BUSINESS PARTNER':'DELIVERY NETWORK')+'</span><h3>'+title+'</h3><p>'+copy+'</p><div class="ml-role-form-trust"><span>✓ Secure application</span><span>✓ Admin review</span><span>✓ Guided steps</span></div></div><div class="ml-role-form-illustration">'+marketlinkRoleIllustrationSvg(role)+'</div></section>';
 }
 
+function marketlinkImageDimensions(file){
+  return new Promise(function(resolve){
+    if(!file||!String(file.type||'').startsWith('image/')){resolve(null);return;}
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){var result={width:img.naturalWidth,height:img.naturalHeight};URL.revokeObjectURL(url);resolve(result);};
+    img.onerror=function(){URL.revokeObjectURL(url);resolve(null);};
+    img.src=url;
+  });
+}
+function marketlinkRenderUploadPreview(id,file){
+  var el=G(id+'-preview');if(!el)return;
+  S._roleUploadPreviewUrls=S._roleUploadPreviewUrls||{};
+  if(S._roleUploadPreviewUrls[id]){try{URL.revokeObjectURL(S._roleUploadPreviewUrls[id]);}catch(e){}delete S._roleUploadPreviewUrls[id];}
+  el.innerHTML='';if(!file)return;
+  if(file.type==='application/pdf'){el.textContent='📄 '+file.name+' · PDF ready to upload';return;}
+  if(!String(file.type||'').startsWith('image/')){el.textContent=file.name+' · File ready to upload';return;}
+  var url=URL.createObjectURL(file);S._roleUploadPreviewUrls[id]=url;
+  var row=document.createElement('div');row.className='ml-role-upload-preview-row';
+  var image=document.createElement('img');image.src=url;image.alt='Selected '+(id.indexOf('shop')>=0?'vendor logo':'role document')+' preview';
+  var label=document.createElement('span');label.textContent=file.name+' · Image preview';
+  row.appendChild(image);row.appendChild(label);el.appendChild(row);
+}
 function marketlinkUploadChoice(id,target,accept,title,filename,icon,role,captureFacing){
   var handler=role==='vendor'?'vendorAppFileSelected':'raDocsSelected';
   var cameraId=id+'-camera';
@@ -6651,7 +6673,7 @@ function marketlinkUploadChoice(id,target,accept,title,filename,icon,role,captur
     '<div style="display:flex;gap:8px;flex-wrap:wrap;">'+
     '<button type="button" class="btn btn-s" style="flex:1;min-width:130px;" onclick="document.getElementById(\''+id+'\').click()">📁 Choose from device</button>'+
     '<button type="button" class="btn btn-s" style="flex:1;min-width:110px;" onclick="document.getElementById(\''+cameraId+'\').click()">📷 Take photo</button>'+
-    '</div><div style="color:var(--mu);font-size:10px;line-height:1.4;margin-top:7px;">Choose an existing file from your phone, tablet or computer, or use a camera when available.</div></div>';
+    '</div><div class="ml-role-upload-preview" id="'+id+'-preview" aria-live="polite"></div><div style="color:var(--mu);font-size:10px;line-height:1.4;margin-top:7px;">Choose an existing file from your phone, tablet or computer, or use a camera when available.</div></div>';
 }
 function renderVApp(){
   var el=G('vapp-body'); if(!el) return;
@@ -6707,14 +6729,20 @@ function renderVApp(){
     '<h4 style="color:var(--tx);font-size:13px;font-weight:700;margin-bottom:12px;">Step '+(step+1)+': '+steps[step]+'</h4>'+
     body+btnRow;
   if(step===0)marketlinkLoadVendorCategories();
+  if(step===1){marketlinkRenderUploadPreview('va-id-file',f.idDocFile);marketlinkRenderUploadPreview('va-shop-file',f.photoFile);}
 }
-function vendorAppFileSelected(input,key){
+async function vendorAppFileSelected(input,key){
   var file=input&&input.files&&input.files[0];if(!file)return;
   var isDoc=key==='idDocFile';
   var allowed=isDoc?['image/jpeg','image/png','application/pdf']:['image/jpeg','image/png','image/webp'];
   var max=isDoc?10*1024*1024:5*1024*1024;
-  if(allowed.indexOf(file.type)<0){toast(isDoc?'Choose a JPG, PNG or PDF identity document.':'Choose a JPG, PNG or WebP shop logo/photo.','error');input.value='';return;}
-  if(file.size<=0||file.size>max){toast('The selected file is empty or too large. Maximum: '+(isDoc?'10 MB':'5 MB')+'.','error');input.value='';return;}
+  function reject(message){S.vForm=S.vForm||{};S.vForm[key]=null;S.vForm[key==='idDocFile'?'idDocName':'photoName']='';input.value='';toast(message,'error');renderVApp();}
+  if(allowed.indexOf(file.type)<0){reject(isDoc?'Choose a JPG, PNG or PDF identity document.':'Choose a JPG, PNG or WebP shop logo/photo.');return;}
+  if(file.size<=0||file.size>max){reject('The selected file is empty or too large. Maximum: '+(isDoc?'10 MB':'5 MB')+'.');return;}
+  if(key==='photoFile'){
+    var dimensions=await marketlinkImageDimensions(file);
+    if(!dimensions||Math.min(dimensions.width,dimensions.height)<256){reject('Your shop logo/photo must be at least 256 pixels on its shorter side. Choose a clearer image.');return;}
+  }
   S.vForm=S.vForm||{};S.vForm[key]=file;S.vForm[key==='idDocFile'?'idDocName':'photoName']=file.name;renderVApp();
 }
 function vAppNext(){
@@ -6758,18 +6786,23 @@ function submitVApp(){
 // ═══════════════════════════════════════════════════════════
 // RIDER APPLICATION
 // ═══════════════════════════════════════════════════════════
-function raDocsSelected(inp,target){
+async function raDocsSelected(inp,target){
   if(!inp.files||!inp.files[0])return;
   var file=inp.files[0];target=target||'idDocFile';
   var isDoc=target==='idDocFile'||target==='licenseDocFile';
-  var allowed=isDoc?['image/jpeg','image/png','application/pdf']:['image/jpeg','image/png','image/webp'];
+  var allowed=isDoc?['image/jpeg','image/png','application/pdf']:target==='profilePhotoFile'?['image/jpeg','image/png']:['image/jpeg','image/png','image/webp'];
   var max=isDoc?10*1024*1024:5*1024*1024;
-  if(allowed.indexOf(file.type)<0){toast(isDoc?'Choose a JPG, PNG or PDF document.':'Choose a JPG, PNG or WebP vehicle photo.','error');inp.value='';return;}
-  if(file.size<=0||file.size>max){toast('The selected file is empty or too large. Maximum: '+(isDoc?'10 MB':'5 MB')+'.','error');inp.value='';return;}
+  function reject(message){S.rForm=S.rForm||{};S.rForm[target]=null;S.rForm[target==='idDocFile'?'idDocName':target==='licenseDocFile'?'licenseDocName':target==='profilePhotoFile'?'profilePhotoName':'vehiclePhotoName']='';inp.value='';toast(message,'error');renderRApp();}
+  if(allowed.indexOf(file.type)<0){reject(isDoc?'Choose a JPG, PNG or PDF document.':'Choose a JPG, PNG or WebP image.');return;}
+  if(file.size<=0||file.size>max){reject('The selected file is empty or too large. Maximum: '+(isDoc?'10 MB':'5 MB')+'.');return;}
+  if(target==='profilePhotoFile'||target==='vehiclePhotoFile'){
+    var dimensions=await marketlinkImageDimensions(file);
+    if(!dimensions||dimensions.width<512||dimensions.height<512){reject('This image must be at least 512 × 512 pixels so the rider profile and vehicle photo stay clear.');return;}
+  }
   S.rForm=S.rForm||{};S.rForm[target]=file;
   S.rForm[target==='idDocFile'?'idDocName':target==='licenseDocFile'?'licenseDocName':target==='profilePhotoFile'?'profilePhotoName':'vehiclePhotoName']=file.name;
   S.rForm.docs=file.name;renderRApp();
-  toast(file.name+' selected. It will be uploaded securely when you submit.','info');
+  toast(file.name+' selected. Preview checked; it will upload securely when you submit.','info');
 }
 function openRiderApp(){
   S.rStep=0;
@@ -6820,6 +6853,7 @@ function renderRApp(){
   el.innerHTML=marketlinkRoleIntro('rider','Deliver with MarketLink','Receive delivery requests, serve local customers and manage your delivery activity in one place.')+stepBar+
     '<h4 style="color:var(--tx);font-size:13px;font-weight:700;margin-bottom:12px;">Step '+(step+1)+': '+steps[step]+'</h4>'+
     body+btnRow;
+  if(step===1){marketlinkRenderUploadPreview('ra-id-input',f.idDocFile);marketlinkRenderUploadPreview('ra-lic-input',f.licenseDocFile);marketlinkRenderUploadPreview('ra-profile-input',f.profilePhotoFile);marketlinkRenderUploadPreview('ra-vehicle-input',f.vehiclePhotoFile);}
 }
 function rAppNext(){
   if(S.rStep===0){
