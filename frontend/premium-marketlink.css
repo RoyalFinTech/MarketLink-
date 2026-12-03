@@ -3135,6 +3135,8 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-upgrade-visual{position:relative;display:block;width:42px;height:42px;flex:0 0 42px;}
 .ml-upgrade-visual .ml-upgrade-avatar{display:block;width:100%;height:100%;}
 .ml-upgrade-visual .ml-upgrade-fallback{width:100%;height:100%;box-sizing:border-box;}
+.ml-profile-upgrade button .ml-upgrade-fallback{display:none!important;}
+.ml-profile-upgrade button .ml-upgrade-fallback.is-visible{display:grid!important;}
 .ml-profile-upgrade>button{align-items:center;}
 
 
