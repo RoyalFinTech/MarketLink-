@@ -2834,7 +2834,7 @@
       var hasRole=userRoles.indexOf(role)>-1;
       var status=String(application&&application.kyc_status||'').toLowerCase();
       var roleImage=role==='vendor'?application&&application.logo_url:role==='rider'?application&&application.profile_photo_url:null;
-      var roleVisual=roleImage?'<img class="ml-upgrade-avatar" src="'+esc(roleImage)+'" alt="'+esc(title)+'" loading="lazy" onerror="this.style.display=\'none\';">':''+roleVisual+'';
+      var roleVisual=roleImage?'<img class="ml-upgrade-avatar" src="'+esc(roleImage)+'" alt="'+esc(title)+'" loading="lazy" onerror="this.style.display=\'none\';">':'<span class="ml-upgrade-icon">'+icon+'</span>';
       var ratingCount=Number(application&&application.rating_count||0),ratingAvg=Number(application&&application.rating_avg||0);
       var reputation=ratingCount>0?' · ★ '+ratingAvg.toFixed(1)+' from '+ratingCount+' '+(ratingCount===1?'review':'reviews'):' · No ratings yet';
       if(hasRole&&status==='approved')return '<button type="button" onclick="window.ML_Premium.openRoleDashboard(\''+role+'\')">'+roleVisual+'<span><b>'+title+'</b><span>'+description+reputation+'</span></span><span class="arrow">›</span></button>';
