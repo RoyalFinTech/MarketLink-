@@ -4027,7 +4027,7 @@ async function renderOrderHistPage(){
 
   var statusColor={Delivered:'#22C55E',delivered:'#22C55E',Cancelled:'#EF4444',cancelled:'#EF4444',Pending:'#F5A623',pending:'#F5A623'};
   var cards=hist.length===0
-    ? '<div style="text-align:center;padding:40px 20px;color:var(--mu);">No orders yet. Start shopping! 🛒</div>'
+    ? '<div class="ml-empty ml-empty-with-art"><img class="ml-empty-illustration ml-empty-illustration-market" src="./assets/illustrations/local-market.svg" alt="Illustration of a welcoming local market" loading="lazy"><b>No orders yet</b><span>Your orders will appear here after checkout. Explore local shops and discover something you love.</span><button type="button" class="ml-btn ml-btn-primary" onclick="switchTab(\'home\')">Explore the marketplace</button></div>'
     : hist.map(function(h){
         var savedRating=S.ratingsSaved.find(function(r){return r.order===h.id;});
         var sc=statusColor[h.status]||'#0D7377';
@@ -4274,7 +4274,7 @@ function renderVDash(){
   var content='';
   if(S.vSubTab==='orders'){
     if(S.vOrders.length===0){
-      content='<div style="text-align:center;padding:40px 20px;"><div style="font-size:44px;margin-bottom:10px;">📋</div><div style="color:var(--tx);font-size:14px;font-weight:600;">No orders yet</div></div>';
+      content='<div class="ml-empty ml-empty-with-art"><img class="ml-empty-illustration ml-empty-illustration-market" src="./assets/illustrations/local-market.svg" alt="Illustration of a local market stall" loading="lazy"><b>No orders yet</b><span>New customer orders will appear here. Keep your shop profile and product catalogue up to date so customers can discover your business.</span><button type="button" class="btn btn-s" onclick="S.vSubTab=\'products\';renderVDash()">Review my products</button></div>';
     } else {
       S.vOrders.forEach(function(o){
         var sc=scMap[o.status]||'#8E99A4';
@@ -4794,10 +4794,7 @@ function renderRDash(){
     }
   } else if(S.rSubTab==='active'){
     if(!S.activeDel){
-      content='<div style="text-align:center;padding:40px 20px;">'+
-        '<div style="font-size:44px;margin-bottom:11px;">📦</div>'+
-        '<div style="color:var(--tx);font-size:14px;font-weight:600;">No active delivery</div>'+
-        '<div style="color:var(--mu);font-size:12px;margin-top:4px;">Accept a request to see it here</div></div>';
+      content='<div class="ml-empty ml-empty-with-art"><img class="ml-rider-empty-art" src="./assets/illustrations/delivery-order.svg" alt="Illustration of a MarketLink grocery delivery" loading="lazy"><b>No active delivery</b><span>When you accept a delivery request, pickup details, customer destination and delivery progress will appear here.</span><button type="button" class="btn btn-s" onclick="S.rSubTab=\'requests\';renderRDash()">View delivery requests</button></div>';
     } else {
       var d=S.activeDel, deliveryStatus=String(S.activeDel.status||'assigned').toLowerCase();
       var deliveryLabels={assigned:'Assigned · head to the shop',picked_up:'Order picked up',in_transit:'On the way to customer'};
