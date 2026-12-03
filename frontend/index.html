@@ -1983,6 +1983,16 @@ async function syncAffiliateProfile(){
   }catch(e){}
   return null;
 }
+function shareVendorProductLink(productId){
+  var vendorId=String(S.user&&S.user.id||''),id=String(productId||'');
+  if(!vendorId||!id){toast('Product or vendor information is missing.','error');return;}
+  var url=new URL(window.location.href);url.search='';url.hash='';
+  url.searchParams.set('product',id);url.searchParams.set('vendor',vendorId);url.searchParams.set('share','vendor');
+  var link=url.toString();
+  function copied(){toast('Unique vendor product link copied. Share it with your customers.','success');}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(copied).catch(function(){window.prompt('Copy your product link',link);});}
+  else window.prompt('Copy your product link',link);
+}
 function buildAffiliateShareLink(){
   var code=S.affiliateCode;
   if(!code) return '';
@@ -4271,6 +4281,7 @@ function renderVDash(){
           '<div style="color:var(--mu);font-size:10px;margin-top:2px;">'+sanitizeText(p.categoryName||'Uncategorised')+' · '+sanitizeText(String(p.status||'pending_review').replace(/_/g,' '))+'</div>'+
           (p.stock!=null?'<div style="color:'+(lowStock?'#EF4444':'var(--mu)')+';font-size:10px;margin-top:2px;">'+(lowStock?'⚠️ Low stock: ':'Stock: ')+p.stock+'</div>':'')+
           '</div>'+
+          '<button class="btn btn-s btn-sm" onclick="shareVendorProductLink(\\''+p.id+'\\')">↗ Share product</button>'+
           '<button class="btn btn-s btn-sm" onclick="S.vEditingProdId=\''+p.id+'\';renderVDash();">✏️ Edit</button>'+
           '<button class="btn btn-er btn-sm" onclick="vRemoveProd(\''+p.id+'\')">Remove</button></div>';
       }
