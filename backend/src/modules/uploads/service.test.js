@@ -268,23 +268,27 @@ describe('role image clarity validation',()=>{
     buffer.writeUIntLE(width-1,24,3);buffer.writeUIntLE(height-1,27,3);
     return {mimetype:'image/webp',size:buffer.length,buffer,originalname:'test.webp'};
   }
+  function expectCode(callback,code){
+    let thrown=null;try{callback();}catch(error){thrown=error;}
+    expect(thrown).toMatchObject({code:code});
+  }
   test('requires product photos to be at least 600 by 600 pixels',()=>{
     expect(()=>validateFile(png(600,600),'product-image')).not.toThrow();
-    expect(()=>validateFile(png(599,800),'product-image')).toThrow(expect.objectContaining({code:'IMAGE_DIMENSIONS_TOO_SMALL'}));
+    expectCode(()=>validateFile(png(599,800),'product-image'),'IMAGE_DIMENSIONS_TOO_SMALL');
   });
   test('accepts clear WebP product images and reads their dimensions',()=>{
     expect(()=>validateFile(webpVP8X(1200,900),'product-image')).not.toThrow();
   });
   test('requires a sufficiently large vendor logo without forcing a square aspect ratio',()=>{
     expect(()=>validateFile(png(1200,320),'vendor-logo')).not.toThrow();
-    expect(()=>validateFile(png(1200,220),'vendor-logo')).toThrow(expect.objectContaining({code:'IMAGE_DIMENSIONS_TOO_SMALL'}));
+    expectCode(()=>validateFile(png(1200,220),'vendor-logo'),'IMAGE_DIMENSIONS_TOO_SMALL');
   });
   test('requires rider photos to be at least 512 by 512 pixels',()=>{
     expect(()=>validateFile(png(512,512),'rider-photo')).not.toThrow();
-    expect(()=>validateFile(png(400,600),'rider-photo')).toThrow(expect.objectContaining({code:'IMAGE_DIMENSIONS_TOO_SMALL'}));
+    expectCode(()=>validateFile(png(400,600),'rider-photo'),'IMAGE_DIMENSIONS_TOO_SMALL');
   });
   test('does not allow animated GIF files for product photos',()=>{
     const gif=Buffer.from('GIF89a');
-    expect(()=>validateFile({mimetype:'image/gif',size:gif.length,buffer:gif},'product-image')).toThrow(expect.objectContaining({code:'INVALID_FILE_TYPE'}));
+    expectCode(()=>validateFile({mimetype:'image/gif',size:gif.length,buffer:gif},'product-image'),'INVALID_FILE_TYPE');
   });
 });
