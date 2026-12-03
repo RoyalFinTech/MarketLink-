@@ -48,7 +48,7 @@
 **Exit gate:** every requested area has an owner/source file, current-state status, dependencies and an observable acceptance check.
 
 ### Phase 2 — Shared design system and frontend consistency
-**Status: NOT STARTED**
+**Status: IN PROGRESS**
 
 - [ ] Audit typography, spacing, field heights, labels, placeholders, focus states, buttons, cards, tables, badges, alerts, modals, empty/loading/error states.
 - [ ] Make daylight and dark themes consistent and legible across every role, including profile pages and upload previews.
@@ -106,7 +106,7 @@
 **Exit gate:** a test affiliate link resolves to the correct product and attribution; commission eligibility is verified against backend rules and ledger, not frontend assumptions.
 
 ### Phase 7 — Admin and staff frontend
-**Status: NOT STARTED**
+**Status: IN PROGRESS**
 
 - [ ] Admin sign-in, 2FA visibility and staff role/permission states.
 - [ ] Dashboard overview, navigation and all admin pages.
@@ -119,7 +119,7 @@
 **Exit gate:** admin pages display backend truth, role permissions are enforced, and privileged actions are safely testable.
 
 ### Phase 8 — Shared media, imagery and content pass
-**Status: NOT STARTED**
+**Status: IN PROGRESS**
 
 - [ ] Inspect every image slot for clarity, dimensions, cropping, loading and fallback.
 - [ ] Add original, crisp SVG illustrations only where they improve comprehension or empty-state quality: local market, groceries, vegetables, tomatoes/onions, cooking/red palm oil, pantry goods, shopping bags, vendors, delivery and partner workspaces.
@@ -130,7 +130,7 @@
 **Exit gate:** all visual assets are mapped to appropriate non-category surfaces or explicitly approved slots; existing category images remain intact.
 
 ### Phase 9 — Product data, ratings, profiles and unique links (cross-role integrity)
-**Status: NOT STARTED**
+**Status: IN PROGRESS**
 
 - [ ] Trace product images, prices, stock, vendor identity, ratings and review counts from database/API to customer/vendor/admin UI.
 - [ ] Trace vendor and rider identity/profile/logo uploads from upload endpoint/storage through profile APIs to public display.
@@ -173,7 +173,7 @@
 - **Uploads:** backend upload service supports public image purposes including `vendor-logo`, `rider-photo`, `product-image` and enforces owned-upload references for vendor/rider submissions. It has a 5 MB image limit; current inspection has not yet verified product image minimum dimensions, responsive crop, compression or a customer-visible preview for every role. Keep this as an explicit media QA item.
 - **Reviews were a confirmed backend gap at baseline:** the routes returned HTTP 501 despite the reviews table and aggregate columns existing. This gap is now addressed in PR #100: customer-authorised review creation for delivered orders, target ownership validation, idempotent retries, public product/vendor/rider review listing, customer history, Admin/Moderator moderation, and transactional aggregate refresh. Backend automated tests passed. Production review submission remains unverified because the production reviews table had zero rows and no safe delivered-order fixture was available.
 - **Vendor review UI:** PR #100 adds a vendor Reviews tab backed by the new API and product detail review snippets. Admin moderation API exists, but a dedicated Admin review-management screen is still outstanding.
-- **Affiliate links:** `docs/AFFILIATE_PRODUCT_PROMOTION_PHASE_2_2026-12-01.md` confirms affiliate product links already include both the approved marketer referral code and product ID; paid/delivered settlement remains backend-authoritative. The same note says per-product click breakdown is not implemented. A separate vendor-owned share link is not yet evidenced in the inspected frontend; add one with vendor/product identity and no commission attribution.
+- **Affiliate links:** `docs/AFFILIATE_PRODUCT_PROMOTION_PHASE_2_2026-12-01.md` confirms affiliate product links already include both the approved marketer referral code and product ID; paid/delivered settlement remains backend-authoritative. PR #99 adds a separate vendor-owned product+vendor share link without an affiliate referral token. Per-product click breakdown remains not implemented.
 - **Affiliate commission boundary:** backend marketer service requires approved marketer status for the dashboard and computes earnings from commission ledger transactions; application setup initializes commission to zero until admin approval. Migration `044_referrers_zero_commission.sql` and existing terms reinforce that ordinary referrers do not earn. Preserve this distinction.
 - **Current implementation classification (after PRs #99–#100):** vendor logo upload/storage/API = Implemented; vendor logo in vendor dashboard and customer product detail = Implemented; product price and primary image = Implemented; product rating summary in cards/details = Implemented; review API/submission/listing/moderation = Implemented in code and automated tests, production write-path smoke test pending; rider dashboard rating = Implemented; rider profile photo and aggregate rating in customer order tracking = Implemented in code, runtime smoke pending; affiliate product deep link = Implemented; vendor product share link = Implemented as a product+vendor URL with no affiliate referral parameter; per-product affiliate analytics = Not implemented.
 - **Scope reminder:** PRs #92–#97 and successful deployment statuses do not close the full frontend scope. Phase acceptance requires actual UI and API checks, not deployment alone.
@@ -187,3 +187,12 @@ Append a dated entry after every audit checkpoint, code PR, deployment, test res
 - Production review table read-only check returned zero existing rows. No fake production order or review was inserted. Runtime write-path verification is therefore blocked pending a safe delivered-order test fixture or staging environment.
 - **Database migration drift warning:** the production `schema_migrations` table's recorded files currently end at `035_persist_marketplace_commission_settings.sql`, while the repository contains migrations through 051 and the live schema already has some later objects. Render backend start command is `npm start` (not the migration runner), so PR #100 did not automatically run pending migrations. Do not add or deploy a new schema migration until the migration history is reconciled against the actual live schema; this is now an explicit Phase 1/9 release gate.
 - Next implementation focus: continue the full role-by-role visual inventory, then shared design consistency and supporting original SVG artwork. Do not stop at onboarding or ratings.
+
+### 2026-12-03 — Supporting artwork, Admin moderation and shared design system
+- PR #102 merged at `4db414e2d31844df6a98c6875384cf852b54f745`: added four original scalable SVG illustrations — local market stall, fresh vegetables, red palm oil, and grocery delivery rider. Integrated them into customer empty cart, affiliate empty product catalogue, vendor product workspace inspiration and rider waiting-for-requests surfaces. The vendor product list now also shows backend-sourced rating averages/counts. Existing 22 category images and mappings remain unchanged.
+- PR #103 merged at `54579da2e00851be060f4de38e45b2242c569d97`: added Admin Reviews & ratings navigation, published/flagged/removed filters, customer feedback cards, and protected moderation actions. The backend remains the source of truth for moderation and aggregate recalculation.
+- PR #104 merged at `1b308daae97b5cfa225ca559290de0d53e3458fc`: introduced shared theme-aware surface tokens, unified profile/product/dashboard surfaces, and improved modal, vendor, rider and affiliate form contrast, field sizing, focus states and upload controls in daylight and dark mode.
+- Automated frontend release checks passed for PRs #102, #103 and #104. Vercel production had reported READY on PR #102's main commit; Render customer/admin frontends were building that commit at the last check. The later PR #104 main commit will trigger fresh Render frontend deploys. Verify current Render status before calling the latest frontend Live.
+- Phase 2, 7, 8 and 9 remain IN PROGRESS: code milestones are merged, but the entire frontend inventory, all page surfaces, visual runtime checks, admin UI smoke test, image-upload clarity tests and production review write-path checks are not yet complete.
+- **Media audit note:** the vendor product form already enforces JPG/PNG/WebP, up to 5 MB and a stated minimum 600×600 px in the UI, with a preview element. Server-side dimension validation, actual upload/preview behavior and customer-side image quality still need runtime verification.
+- Next: continue customer/vendor/rider/affiliate/admin profile and dashboard inventory; finish full-profile logo/avatar placement; audit the product upload and display pipeline; then complete unique vendor/affiliate link attribution tests and responsive/theme checks.
