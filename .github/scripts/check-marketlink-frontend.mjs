@@ -485,5 +485,5 @@ assert.match(frontendShell, /if\(vendorShare\)[\s\S]*?S\.referredAffiliateCode=n
 assert.match(premiumBundle, /async function openProduct\(id,expectedVendorId\)/, 'Product deep links must accept an expected vendor owner');
 assert.match(premiumBundle, /p\.vendor_id\|\|p\.vendorId\|\|''\)!==String\(expectedVendorId\)/, 'Vendor share links must verify the product belongs to the named vendor');
 
-assert.match(frontendShell, /ml-rider-header-avatar[\\s\\S]*?ml-rider-header-avatar-fallback/, 'Rider dashboard header must retain a stable scooter avatar when the saved profile photo is unavailable');
-assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /\\.ml-rider-header-avatar[\\s\\S]*?width:36px[\\s\\S]*?\\.ml-rider-header-avatar-fallback/, 'Rider dashboard avatar fallback must preserve the 36px header layout');
+assert.match(frontendShell, /ml-rider-header-avatar[\s\S]*?ml-rider-header-avatar-fallback/, 'Rider dashboard header must retain a stable scooter avatar when the saved profile photo is unavailable');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /\.ml-rider-header-avatar[\s\S]*?width:36px[\s\S]*?\.ml-rider-header-avatar-fallback/, 'Rider dashboard avatar fallback must preserve the 36px header layout');
