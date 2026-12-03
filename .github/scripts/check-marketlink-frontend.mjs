@@ -484,3 +484,19 @@ assert.match(frontendShell, /share=vendor|searchParams\.get\('share'\)[\s\S]{0,4
 assert.match(frontendShell, /if\(vendorShare\)[\s\S]*?S\.referredAffiliateCode=null[\s\S]*?localStorage\.removeItem\(affiliateStorageKey\(\)\)/, 'Vendor share links must clear stale affiliate attribution');
 assert.match(premiumBundle, /async function openProduct\(id,expectedVendorId\)/, 'Product deep links must accept an expected vendor owner');
 assert.match(premiumBundle, /p\.vendor_id\|\|p\.vendorId\|\|''\)!==String\(expectedVendorId\)/, 'Vendor share links must verify the product belongs to the named vendor');
+
+
+const vendorApplicationHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const vendorApplicationCss = fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8');
+assert.match(vendorApplicationHtml, /for="va-email">Business email/, 'Vendor business email must have a visible associated label');
+assert.match(vendorApplicationHtml, /for="va-regno">Business registration \/ permit number/, 'Vendor registration field must have a visible associated label');
+assert.match(vendorApplicationHtml, /for="va-description">About your business/, 'Vendor business description must have a visible associated label');
+assert.match(vendorApplicationHtml, /id="va-description"[^>]*maxlength="1200"/, 'Vendor business description must have a bounded input length');
+assert.match(vendorApplicationCss, /#app:not\(\.lm\) #vapp-body \.ml-role-field[^\n]*background:#0b1d2a!important/, 'Vendor application fields must remain readable in dark mode');
+assert.match(vendorApplicationCss, /#vapp-body \.ml-role-field-label[^\n]*font-weight:850/, 'Vendor application labels must use the strengthened shared field style');
+
+assert.match(vendorApplicationHtml, /function marketlinkUploadChoice\([\s\S]*?photoPreview[\s\S]*?ml-role-upload-preview/, 'Vendor shop image selection must show an in-form preview');
+assert.match(vendorApplicationHtml, /reader\.readAsDataURL\(file\)/, 'Vendor shop image preview must use the selected local image file');
+assert.match(vendorApplicationCss, /\.ml-role-upload-preview img\{display:block;width:76px;height:76px/, 'Vendor shop image preview must have a constrained responsive frame');
+
+assert.match(vendorApplicationCss, /#rapp-body \.ml-role-upload-card/, 'Shared upload cards must retain rider application styling');
