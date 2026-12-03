@@ -2837,7 +2837,7 @@
       var hasRole=userRoles.indexOf(role)>-1;
       var status=String(application&&application.kyc_status||'').toLowerCase();
       var roleImage=role==='vendor'?application&&application.logo_url:role==='rider'?application&&application.profile_photo_url:null;
-      var roleVisual=roleImage?'<img class="ml-upgrade-avatar" src="'+esc(roleImage)+'" alt="'+esc(title)+'" loading="lazy" onerror="this.style.display=\'none\';">':'<span class="ml-upgrade-icon">'+icon+'</span>';
+      var roleVisual=roleImage?'<span class="ml-upgrade-visual"><img class="ml-upgrade-avatar" src="'+esc(roleImage)+'" alt="'+esc(title)+'" loading="lazy" onerror="this.onerror=null;this.style.display=\\'none\\';var fallback=this.nextElementSibling;if(fallback)fallback.style.display=\\'grid\\';"><span class="ml-upgrade-icon ml-upgrade-fallback" aria-hidden="true" style="display:none;">'+icon+'</span></span>':'<span class="ml-upgrade-icon">'+icon+'</span>';
       var ratingCount=Number(application&&application.rating_count||0),ratingAvg=Number(application&&application.rating_avg||0);
       var reputation=ratingCount>0?' · ★ '+ratingAvg.toFixed(1)+' from '+ratingCount+' '+(ratingCount===1?'review':'reviews'):' · No ratings yet';
       if(hasRole&&status==='approved')return '<button type="button" onclick="window.ML_Premium.openRoleDashboard(\''+role+'\')">'+roleVisual+'<span><b>'+title+'</b><span>'+description+reputation+'</span></span><span class="arrow">›</span></button>';
