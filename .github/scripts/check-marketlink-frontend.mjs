@@ -494,3 +494,7 @@ assert.match(vendorApplicationHtml, /for="va-description">About your business/, 
 assert.match(vendorApplicationHtml, /id="va-description"[^>]*maxlength="1200"/, 'Vendor business description must have a bounded input length');
 assert.match(vendorApplicationCss, /#app:not\(\.lm\) #vapp-body \.ml-role-field[^\n]*background:#0b1d2a!important/, 'Vendor application fields must remain readable in dark mode');
 assert.match(vendorApplicationCss, /#vapp-body \.ml-role-field-label[^\n]*font-weight:850/, 'Vendor application labels must use the strengthened shared field style');
+
+assert.match(vendorApplicationHtml, /function marketlinkUploadChoice\([\s\S]*?photoPreview[\s\S]*?ml-role-upload-preview/, 'Vendor shop image selection must show an in-form preview');
+assert.match(vendorApplicationHtml, /reader\.readAsDataURL\(file\)/, 'Vendor shop image preview must use the selected local image file');
+assert.match(vendorApplicationCss, /\.ml-role-upload-preview img\{display:block;width:76px;height:76px/, 'Vendor shop image preview must have a constrained responsive frame');
