@@ -3446,8 +3446,8 @@ function renderOrders(){
     '</div>'+stepsHTML+'</div>'+
     (si>=4?
     '<div style="background:var(--sf);border-radius:15px;padding:13px;border:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:12px;margin-bottom:13px;">'+
-    '<div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#0D7377,#FF6B2B);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🧑</div>'+
-    '<div style="flex:1;"><div style="color:var(--mu);font-size:10px;">Your rider</div><div style="color:var(--tx);font-size:14px;font-weight:700;">'+(S.activeRiderName||S.order.rider_name||'Assigned rider')+'</div><div style="color:var(--mu);font-size:11px;">Live delivery updates are available when the rider shares location.</div></div>'+
+    '<div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#0D7377,#FF6B2B);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;overflow:hidden;">'+(S.order.rider_profile_photo_url?'<img src="'+sanitizeText(S.order.rider_profile_photo_url)+'" alt="Delivery rider" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\';this.parentNode.textContent=\'🛵\';">':'🛵')+'</div>'+
+    '<div style="flex:1;"><div style="color:var(--mu);font-size:10px;">Your rider</div><div style="color:var(--tx);font-size:14px;font-weight:700;">'+(S.activeRiderName||S.order.rider_name||'Assigned rider')+'</div><div style="color:var(--mu);font-size:11px;">'+(Number(S.order.rider_rating_count||0)>0?'★ '+Number(S.order.rider_rating_avg||0).toFixed(1)+' · '+Number(S.order.rider_rating_count||0)+' customer reviews':'New rider · No ratings yet')+'</div><div style="color:var(--mu);font-size:10px;margin-top:3px;">Live delivery updates are available when the rider shares location.</div></div>'+
     '<div onclick="callSupport()" style="width:38px;height:38px;border-radius:50%;background:rgba(34,197,94,0.18);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;">📞</div>'+
     '</div>':'')
     +(delivered?'<button class="btn btn-p" style="margin-bottom:9px;" onclick="openDeliveryReceipt()">🧾 View Delivery Receipt</button><button class="btn btn-s" onclick="openRatingSheet()">⭐ Rate Your Experience</button>':'');
@@ -4174,6 +4174,18 @@ async function loadVendorPromotions(){
   }catch(e){S._vendorPromotionsError=e.error||'Could not load your promotion requests.';}
   finally{S._vendorPromotionsLoading=false;if(S.vSubTab==='promo')renderVDash();}
 }
+async function loadVendorReviews(force){
+  if(S._vendorReviewsLoading||(!force&&S._vendorReviewsLoaded)||!ML_API.auth.isAuthenticated())return;
+  S._vendorReviewsLoading=true;S._vendorReviewsError=null;
+  try{
+    var response=await ML_API.reviews.vendor(S.user&&S.user.id||'',{page:1,limit:50});
+    var data=response&&response.data||{};
+    S._vendorReviews=Array.isArray(data.items)?data.items:[];
+    S._vendorReviewsTotal=Number(data.total||S._vendorReviews.length);
+    S._vendorReviewsLoaded=true;
+  }catch(e){S._vendorReviewsError=e.error||'Could not load customer reviews.';}
+  finally{S._vendorReviewsLoading=false;if(S.vSubTab==='reviews')renderVDash();}
+}
 async function vSubmitPromotion(){
   if(!ML_API.auth.isAuthenticated()){toast('Sign in to request a promotion.','error');return;}
   var titleEl=G('vpromo-title'),descEl=G('vpromo-description'),placeEl=G('vpromo-placement'),durationEl=G('vpromo-duration'),budgetEl=G('vpromo-budget'),fileEl=G('vpromo-banner');
@@ -4383,7 +4395,11 @@ function renderVDash(){
       }).join(''):'<div class="ml-empty"><b>No promotion requests yet</b><span>Your submitted requests and Admin payment updates will appear here.</span></div>'))+
       '<button class="btn btn-s" style="width:100%;margin-top:7px;" onclick="S._vendorPromotionsLoaded=false;loadVendorPromotions()">↻ Refresh requests</button>';
   } else if(S.vSubTab==='reviews'){
-    content='<div class="ml-empty" style="margin-top:4px;"><b>Reviews</b><span>Customer review management is not yet exposed by the production API. No sample reviews are displayed.</span></div>';
+    var vendorReviews=S._vendorReviews||[];
+    content='<section class="ml-vendor-reviews-panel"><div class="ml-vendor-reviews-head"><div><b>Customer feedback</b><small>'+Number(S._vendorReviewsTotal||0)+' published reviews</small></div><button type="button" class="btn btn-s btn-sm" onclick="loadVendorReviews(true)">↻ Refresh</button></div>'+
+      (S._vendorReviewsLoading?'<div class="ml-empty"><span>Loading customer reviews…</span></div>':
+       S._vendorReviewsError?'<div class="ml-empty"><b>Reviews unavailable</b><span>'+sanitizeText(S._vendorReviewsError)+'</span><button type="button" class="btn btn-s" onclick="loadVendorReviews(true)">Try again</button></div>':
+       vendorReviews.length?vendorReviews.map(function(review){return '<article class="ml-vendor-review"><div class="ml-vendor-review-top"><b>★ '+Number(review.rating||0)+'/5</b><small>'+sanitizeText(review.created_at?new Date(review.created_at).toLocaleDateString():'')+'</small></div><p>'+(review.comment?sanitizeText(review.comment):'Rating submitted without a comment.')+'</p><small>Customer review</small></article>';}).join(''):'<div class="ml-empty"><b>No customer reviews yet</b><span>Published customer feedback will appear here after completed orders are rated.</span></div>')+'</section>';
   } else if(S.vSubTab==='analytics') {
     var a=S.vAnalytics&&S.vAnalytics.summary||{};
     var top=S.vAnalytics&&S.vAnalytics.topProducts||[];
@@ -4401,8 +4417,9 @@ function renderVDash(){
   }
 
   if(S.vSubTab==='promo'&&!S._vendorPromotionsLoaded&&!S._vendorPromotionsLoading&&!S._vendorPromotionsError)loadVendorPromotions();
-  var tabs=['orders','products','pickup','analytics','wallet','promo'];
-  var tabLabels=['📋 Orders','🛍️ Products','📍 Pickup GPS','📊 Analytics','💰 Wallet','📣 Promotions'];
+  if(S.vSubTab==='reviews'&&!S._vendorReviewsLoaded&&!S._vendorReviewsLoading&&!S._vendorReviewsError)loadVendorReviews();
+  var tabs=['orders','products','pickup','reviews','analytics','wallet','promo'];
+  var tabLabels=['📋 Orders','🛍️ Products','📍 Pickup GPS','⭐ Reviews','📊 Analytics','💰 Wallet','📣 Promotions'];
   el.innerHTML=
     '<div style="background:linear-gradient(160deg,#0F1923,#0A5C60);padding:50px 16px 18px;position:relative;">'+
     '<div class="fb" style="position:absolute;top:0;left:0;right:0;"><div class="g"></div><div class="r"></div><div class="b"></div></div>'+
@@ -4693,6 +4710,7 @@ async function loadRiderLiveData(){
     S.rEarningsEntries=earnings&&earnings.entries||[];
     S.rWallet=wd&&wd.wallet||null;
     S.rWithdrawHistory=wd&&wd.withdrawals||[];
+    S.rProfile=profile||null;
     S.rOnline=!!(profile&&profile.is_online);
     S.rTotalDeliveries=Number(profile&&profile.completed_deliveries||rows.filter(function(d){return d.status==='delivered';}).length||0);
     S.rRating=Number(profile&&profile.rating_avg||0);
@@ -4874,7 +4892,7 @@ function renderRDash(){
     '<div class="fb" style="position:absolute;top:0;left:0;right:0;"><div class="g"></div><div class="r"></div><div class="b"></div></div>'+
      '<div class="ml-role-dashboard-art" aria-hidden="true">'+marketlinkRoleIllustrationSvg('rider')+'</div>'+
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">'+
-    '<div style="display:flex;align-items:center;gap:9px;">'+logoSVG(26)+
+    '<div style="display:flex;align-items:center;gap:9px;">'+(S.rProfile&&S.rProfile.profile_photo_url?'<img src="'+sanitizeText(S.rProfile.profile_photo_url)+'" alt="Rider profile" style="width:36px;height:36px;object-fit:cover;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:#fff;" onerror="this.onerror=null;this.replaceWith(document.createTextNode(\'🛵\'));">':logoSVG(26))+
     '<div><div style="color:#fff;font-size:15px;font-weight:700;">Rider Dashboard</div><div style="color:rgba(255,255,255,0.65);font-size:10px;">🛵 '+(Number(S.rRating||0)>0?Number(S.rRating).toFixed(1)+' ⭐':'New rider')+'</div></div></div>'+
     '<div style="display:flex;align-items:center;gap:9px;">'+
     '<div onclick="openRiderNotifs()" style="position:relative;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;">🔔'+
