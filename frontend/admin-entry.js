@@ -552,6 +552,53 @@
     if(!response.ok||data.success===false)throw new Error(data.error||data.message||('Request failed ('+response.status+').'));
     return data.data;
   }
+  var adminReviewFilter='published';
+  async function adminReviewsView(status){
+    var root=document.getElementById('adash-body');if(!root)return;
+    adminReviewFilter=String(status||adminReviewFilter||'published');
+    root.innerHTML='<div class="ml-premium-home"><div class="ml-eyebrow">CUSTOMER EXPERIENCE</div><h3>Reviews & ratings</h3><p>Loading published customer feedback and moderation queue…</p></div>';
+    try{
+      var params=new URLSearchParams({page:'1',limit:'100'});if(adminReviewFilter!=='all')params.set('status',adminReviewFilter);
+      var rows=await adminRequest('/reviews/admin?'+params.toString(),'GET');
+      rows=Array.isArray(rows)?rows:[];
+      var filters=[['published','Published'],['flagged','Flagged'],['removed','Removed'],['all','All']];
+      var filterHtml=filters.map(function(item){return '<button type="button" class="ml-btn '+(adminReviewFilter===item[0]?'ml-btn-primary':'ml-btn-secondary')+'" onclick="window.__ML_ADMIN_REVIEWS(\''+item[0]+'\')">'+item[1]+'</button>';}).join('');
+      var counts={published:0,flagged:0,removed:0};rows.forEach(function(row){if(counts[row.status]!=null)counts[row.status]++;});
+      var cards=rows.map(function(row){
+        var type=row.product_id?'Product':row.vendor_id?'Vendor':'Rider';
+        var targetId=row.product_id||row.vendor_id||row.rider_id;
+        var id=String(row.id||'').replace(/[^a-f0-9-]/gi,'');
+        var status=String(row.status||'published');
+        var actions=status==='published'
+          ?'<button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_REVIEW_STATUS(\''+id+'\',\'flagged\')">Flag review</button><button type="button" class="ml-btn ml-btn-danger" onclick="window.__ML_ADMIN_REVIEW_STATUS(\''+id+'\',\'removed\')">Remove</button>'
+          :status==='flagged'
+          ?'<button type="button" class="ml-btn ml-btn-primary" onclick="window.__ML_ADMIN_REVIEW_STATUS(\''+id+'\',\'published\')">Publish</button><button type="button" class="ml-btn ml-btn-danger" onclick="window.__ML_ADMIN_REVIEW_STATUS(\''+id+'\',\'removed\')">Remove</button>'
+          :'<button type="button" class="ml-btn ml-btn-primary" onclick="window.__ML_ADMIN_REVIEW_STATUS(\''+id+'\',\'published\')">Restore & publish</button>';
+        return '<article class="ml-profile-card ml-admin-review-card"><div class="ml-admin-review-top"><div><b>'+adminSafe(type)+' review</b><small>'+adminSafe(row.target_name||targetId||'Target unavailable')+'</small></div><span class="ml-status-pill">'+adminSafe(status)+'</span></div>'+
+          '<div class="ml-admin-review-rating">★ '+Number(row.rating||0)+'/5 <span>· '+adminSafe(row.customer_name||'MarketLink customer')+'</span></div>'+
+          '<p class="ml-admin-review-comment">'+adminSafe(row.comment||'Rating submitted without a comment.')+'</p>'+
+          '<div class="ml-admin-review-meta">Order '+adminSafe(row.order_id||'—')+' · '+adminSafe(adminFormatDate(row.created_at))+'</div>'+
+          '<div class="ml-admin-review-actions">'+actions+'</div></article>';
+      }).join('');
+      root.innerHTML='<div class="ml-premium-home"><div class="ml-section-head"><div><div class="ml-eyebrow">CUSTOMER EXPERIENCE</div><h3>Reviews & ratings</h3><p style="margin:5px 0;color:var(--mu)">Moderate published feedback. Product, vendor and rider averages update from published reviews only.</p></div><button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_REVIEWS()">↻ Refresh</button></div>'+
+        '<div class="ml-stat-grid"><div class="ml-stat"><div class="ml-stat-label">Published</div><div class="ml-stat-value">'+counts.published+'</div></div><div class="ml-stat"><div class="ml-stat-label">Flagged</div><div class="ml-stat-value">'+counts.flagged+'</div></div><div class="ml-stat"><div class="ml-stat-label">Removed</div><div class="ml-stat-value">'+counts.removed+'</div></div></div>'+
+        '<div class="ml-admin-review-filters">'+filterHtml+'</div>'+
+        (cards||'<div class="ml-empty"><b>No reviews in this view</b><span>Customer reviews will appear here after a completed order is rated.</span></div>')+'</div>';
+    }catch(error){
+      root.innerHTML='<div class="ml-empty"><b>Reviews & ratings unavailable</b><span>'+adminSafe(error.error||error.message||'Could not load reviews.')+'</span><button type="button" class="ml-btn ml-btn-primary" onclick="window.__ML_ADMIN_REVIEWS()">Retry</button></div>';
+    }
+  }
+  async function adminModerateReview(id,status){
+    if(status==='removed'&&!window.confirm('Remove this customer review from public display? The rating average will be recalculated.'))return;
+    try{
+      await adminRequest('/reviews/admin/'+encodeURIComponent(id)+'/status','PATCH',{status:status});
+      if(window.toast)window.toast('Review status updated.','success');
+      await adminReviewsView(adminReviewFilter);
+    }catch(error){if(window.toast)window.toast(error.error||error.message||'Could not update review status.','error');}
+  }
+  window.__ML_ADMIN_REVIEWS=adminReviewsView;
+  window.__ML_ADMIN_REVIEW_STATUS=adminModerateReview;
+
   function adminFormatDate(value){return value?new Date(value).toLocaleString():'—';}
   var adminChatSelectedId=null;
   async function adminChatView(){
@@ -1244,6 +1291,7 @@
       promotions: adminPromotionsView,
       affiliates: adminAffiliateDirectory,
       affiliateApplications: adminAffiliateMarketerQueue,
+      reviews: adminReviewsView,
       analytics: function () { if (api.refreshAdminAnalytics) api.refreshAdminAnalytics(); },
       revenue: function () { if (api.refreshAdminRevenue) api.refreshAdminRevenue(); },
       payouts: function () { if (api.refreshAdminPayouts) api.refreshAdminPayouts(); },
@@ -1312,6 +1360,7 @@
       '<button data-ml-admin-route="promotions"><span>🎯</span>Promotions</button>' +
       '<button data-ml-admin-route="affiliates"><span>🔗</span>Affiliate partners</button>' +
       '<button data-ml-admin-route="affiliateApplications"><span>🪪</span>Affiliate Marketer KYC</button>' +
+      '<button data-ml-admin-route="reviews"><span>⭐</span>Reviews & ratings</button>' +
       '<div class="ml-admin-side-label">📈 INSIGHTS & FINANCE</div>' +
       '<button data-ml-admin-route="analytics"><span>📊</span>Analytics</button>' +
       '<button data-ml-admin-route="revenue"><span>💹</span>Revenue reports</button>' +
@@ -1399,6 +1448,17 @@
       '#scr-app:has(#ml-admin-workspace),body:has(#ml-admin-workspace),html:has(#ml-admin-workspace){width:100%!important;max-width:none!important;height:auto!important;min-height:100vh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important}',
       '#scr-app:has(#ml-admin-workspace){background:#f3f6fa!important;color:#14283a!important;min-height:100vh!important;height:auto!important;overflow:visible!important}',
       '#ml-admin-workspace{--ink:#14283a;--muted:#718397;--line:#e2e9f0;--gold:#d6a43b;--teal:#147b78;display:grid;grid-template-columns:252px minmax(0,1fr);width:100vw!important;max-width:100vw!important;min-width:0!important;min-height:100vh;background:#f3f6fa;color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;box-sizing:border-box!important}',
+      '.ml-admin-review-filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}',
+      '.ml-admin-review-card{margin:0 0 12px;padding:15px}',
+      '.ml-admin-review-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}',
+      '.ml-admin-review-top>div{display:flex;flex-direction:column;gap:4px}',
+      '.ml-admin-review-top b{color:var(--tx);font-size:13px}',
+      '.ml-admin-review-top small,.ml-admin-review-meta{color:var(--mu);font-size:10px;overflow-wrap:anywhere}',
+      '.ml-admin-review-rating{color:#D99B27;font-size:12px;font-weight:850;margin-top:10px}',
+      '.ml-admin-review-rating span{color:var(--mu);font-weight:650}',
+      '.ml-admin-review-comment{color:var(--tx);font-size:12px;line-height:1.55;overflow-wrap:anywhere}',
+      '.ml-admin-review-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}',
+      '.ml-admin-review-actions button{min-height:36px}',
       '.ml-admin-sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:#102638;color:#eaf1f5;padding:24px 16px;box-sizing:border-box;display:flex;flex-direction:column;z-index:20}',
       '.ml-admin-side-brand{display:flex;align-items:center;gap:11px;padding:4px 8px 26px;border-bottom:1px solid rgba(255,255,255,.1)}.ml-admin-side-brand img{width:45px;height:45px;object-fit:contain}.ml-admin-side-brand b{display:block;font-size:14px;letter-spacing:.12em}.ml-admin-side-brand span{display:block;color:#8fa8b8;font-size:9px;letter-spacing:.16em;margin-top:4px}',
       '.ml-admin-side-label{padding:22px 10px 8px;color:#7793a5;font-size:9px;font-weight:800;letter-spacing:.16em}.ml-admin-nav{display:grid;gap:4px}.ml-admin-nav button,.ml-admin-drawer-links button{border:0;background:transparent;color:#c0cfda;border-radius:10px;padding:11px 12px;text-align:left;font-size:12px;font-weight:650;display:flex;align-items:center;gap:12px;cursor:pointer}.ml-admin-nav button span,.ml-admin-drawer-links button span{width:20px;color:#e1b75b;font-size:17px;text-align:center}.ml-admin-nav button:hover,.ml-admin-nav button.is-active,.ml-admin-drawer-links button.is-active{background:rgba(255,255,255,.1);color:#fff}.ml-admin-side-foot{margin-top:auto;padding:18px 10px 4px;border-top:1px solid rgba(255,255,255,.1);font-size:10px;color:#a9bfcd;line-height:1.8}.ml-admin-side-foot small{color:#7995a7}.ml-admin-secure-dot{display:inline-block;width:7px;height:7px;background:#2ac58c;border-radius:50%;margin-right:6px}',
