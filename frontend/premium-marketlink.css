@@ -2962,3 +2962,19 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-review-actions button{flex:1;}
 .ml-review-footnote{margin:9px 0 0;color:var(--mu);font-size:10px;line-height:1.5;text-align:center;}
 @media(max-width:420px){.ml-review-star{width:34px;height:36px;font-size:19px}.ml-review-target{padding:10px}}
+
+
+/* Public customer reviews and vendor feedback panel */
+.ml-public-reviews{margin-top:14px;padding:13px;border:1px solid var(--bd,rgba(148,163,184,.22));border-radius:13px;background:var(--sf);}
+.ml-public-reviews-head,.ml-vendor-reviews-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;}
+.ml-public-reviews-head b,.ml-vendor-reviews-head b{color:var(--tx);font-size:13px;font-weight:850;}
+.ml-public-reviews-head span,.ml-vendor-reviews-head small{color:var(--mu);font-size:10px;}
+.ml-public-review,.ml-vendor-review{padding:10px 0;border-top:1px solid var(--bd,rgba(148,163,184,.16));}
+.ml-public-review-top,.ml-vendor-review-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.ml-public-review-top b,.ml-vendor-review-top b{color:var(--tx);font-size:11px;}
+.ml-public-review-top span,.ml-vendor-review-top small{color:#F5B83D;font-size:10px;font-weight:800;}
+.ml-public-review p,.ml-vendor-review p{margin:6px 0;color:var(--tx);font-size:11px;line-height:1.5;overflow-wrap:anywhere;}
+.ml-public-review small,.ml-vendor-review>small{color:var(--mu);font-size:9px;}
+.ml-public-reviews-empty{margin-top:12px;padding:12px;border:1px dashed var(--bd,rgba(148,163,184,.25));border-radius:12px;color:var(--mu);font-size:11px;line-height:1.5;text-align:center;}
+.ml-vendor-reviews-panel{padding:13px;background:var(--sf);border:1px solid var(--bd,rgba(148,163,184,.18));border-radius:14px;}
+.ml-vendor-reviews-head>div{display:flex;flex-direction:column;gap:3px;}
