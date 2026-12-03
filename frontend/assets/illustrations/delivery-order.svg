@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" role="img" aria-labelledby="title desc">
+<title id="title">MarketLink delivery</title><desc id="desc">A delivery rider carrying a grocery order with fresh produce in a delivery bag.</desc>
+<defs><linearGradient id="bag" x2="1" y2="1"><stop stop-color="#F5B83D"/><stop offset="1" stop-color="#E78B29"/></linearGradient><linearGradient id="shirt" x2="1" y2="1"><stop stop-color="#1B6670"/><stop offset="1" stop-color="#103342"/></linearGradient></defs>
+<ellipse cx="300" cy="367" rx="200" ry="19" fill="#12313A" opacity=".10"/>
+<circle cx="274" cy="113" r="43" fill="#A96743"/><path d="M235 103q3-54 63-40 29 10 26 46-18-20-45-17-20 2-44 11z" fill="#1A2630"/><path d="M235 118q-6-18 3-32 12 26 37 25 25 1 51-17 9 27-8 52-16 24-42 24-29 0-41-26z" fill="#A96743"/>
+<path d="M219 175q55-34 111 0l35 123H184z" fill="url(#shirt)"/><path d="M254 169q22 22 44 0l19 16-29 26-31-26z" fill="#F5B83D"/>
+<path d="M209 196 162 262q-8 12 5 21l20 13q12 7 21-5l45-68" fill="#A96743"/><path d="M325 198 373 249q12 12 0 24l-17 15q-12 10-22-2l-48-56" fill="#A96743"/>
+<path d="M202 296h139l-15 45H214z" fill="#253F4B"/><path d="M229 340 206 372m106-32 19 32" stroke="#263B46" stroke-width="17" stroke-linecap="round"/>
+<path d="M364 206h117q16 0 16 16v106q0 16-16 16H364q-16 0-16-16V222q0-16 16-16z" fill="url(#bag)" stroke="#B97825" stroke-width="5"/>
+<path d="M379 207v-18q0-23 24-23h39q24 0 24 23v17" fill="none" stroke="#B97825" stroke-width="12" stroke-linecap="round"/>
+<path d="M380 242h81v58h-81z" rx="10" fill="#FFF5D8"/><path d="M396 258h49m-49 16h37" stroke="#B45C2D" stroke-width="6" stroke-linecap="round"/>
+<g><circle cx="391" cy="190" r="17" fill="#E94C3F"/><circle cx="421" cy="186" r="16" fill="#F5B83D"/><path d="M449 198q-10-29 13-36 20 18-13 36" fill="#5C9E5D"/></g>
+<path d="M147 355q33-22 67 0m264-2q26-19 52 0" fill="none" stroke="#78AA87" stroke-width="7" stroke-linecap="round"/>
+<circle cx="131" cy="103" r="24" fill="#E7F0E8"/><path d="M120 103h22m-11-11v22" stroke="#2B8060" stroke-width="4" stroke-linecap="round"/>
+</svg>

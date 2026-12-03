@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" role="img" aria-labelledby="title desc">
+<title id="title">Red palm oil</title><desc id="desc">A sealed bottle of red palm oil beside palm fruits and fresh palm leaves.</desc>
+<defs><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#F7C66A"/><stop offset=".45" stop-color="#D94B24"/><stop offset="1" stop-color="#9E281D"/></linearGradient><linearGradient id="oil" x2="0" y2="1"><stop stop-color="#F4772E"/><stop offset="1" stop-color="#B72D20"/></linearGradient><linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#83BD72"/><stop offset="1" stop-color="#286A4A"/></linearGradient></defs>
+<ellipse cx="298" cy="365" rx="198" ry="21" fill="#132E39" opacity=".11"/>
+<g fill="url(#leaf)" stroke="#2F754F" stroke-width="2"><path d="M137 228q-38-110 38-169 41 88-38 169z"/><path d="M151 224q-4-130 89-153 12 99-89 153z"/><path d="M170 227q43-112 133-104-22 91-133 104z"/><path d="M390 230q20-112 112-116 0 92-112 116z"/><path d="M397 234q71-90 147-57-47 79-147 57z"/></g>
+<g fill="none" stroke="#C5E7A0" stroke-width="4"><path d="M145 219 169 72m-18 146 79-139m-62 147 116-92m105 101 91-103m-88 109 121-53"/></g>
+<path d="M247 114h102v42h-102z" rx="12" fill="#F5B83D"/>
+<path d="M232 147q0-18 19-18h94q19 0 19 18v174q0 25-25 25h-82q-25 0-25-25z" fill="url(#glass)" stroke="#A83A22" stroke-width="5"/>
+<path d="M247 205q53-21 102 0v112q-51 19-102 0z" fill="url(#oil)" opacity=".95"/>
+<path d="M260 173h75" stroke="#FFE0A4" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+<rect x="251" y="232" width="86" height="53" rx="10" fill="#FFF1D4"/>
+<path d="M264 246h60m-60 13h60m-60 13h38" stroke="#B13D25" stroke-width="5" stroke-linecap="round"/>
+<text x="294" y="306" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#8F2D1E" text-anchor="middle">PALM OIL</text>
+<g><circle cx="178" cy="311" r="23" fill="#B83428"/><circle cx="212" cy="324" r="23" fill="#D94A2B"/><circle cx="165" cy="345" r="20" fill="#E15A2F"/><circle cx="205" cy="355" r="18" fill="#A92C25"/><path d="M176 288q-5-13 8-16 12 8-8 16m32 15q-3-13 11-14 9 10-11 14" fill="#438451"/></g>
+<g><circle cx="405" cy="326" r="24" fill="#B83428"/><circle cx="441" cy="342" r="21" fill="#E05B2D"/><circle cx="421" cy="357" r="17" fill="#9E2C24"/></g>
+<circle cx="463" cy="107" r="22" fill="#F5B83D"/><path d="M453 107h20m-10-10v20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</svg>

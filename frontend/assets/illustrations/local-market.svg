@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" role="img" aria-labelledby="title desc">
+<title id="title">Local market stall</title><desc id="desc">A welcoming local market stall with colourful produce baskets.</desc>
+<defs><linearGradient id="wall" x2="1" y2="1"><stop stop-color="#EAF3F1"/><stop offset="1" stop-color="#D7E7E1"/></linearGradient><linearGradient id="roof" x2="0" y2="1"><stop stop-color="#102B3A"/><stop offset="1" stop-color="#174B54"/></linearGradient><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#FFD66B"/><stop offset="1" stop-color="#E89B24"/></linearGradient></defs>
+<ellipse cx="300" cy="375" rx="218" ry="21" fill="#12313A" opacity=".10"/>
+<rect x="93" y="146" width="414" height="209" rx="24" fill="url(#wall)"/>
+<path d="M80 150 117 70h366l37 80z" fill="url(#roof)"/>
+<path d="M88 145h424v37H88z" fill="#F5B83D"/>
+<path d="M88 145h70v37H88zm140 0h70v37h-70zm140 0h70v37h-70z" fill="#F16B4F"/>
+<path d="M158 145v37m140-37v37m140-37v37" stroke="#FFF4D6" stroke-width="5" opacity=".9"/>
+<rect x="124" y="202" width="352" height="12" rx="6" fill="#174B54"/>
+<rect x="121" y="214" width="358" height="126" rx="14" fill="#FFFDF6"/>
+<path d="M132 268h336" stroke="#D7E2D9" stroke-width="8"/>
+<rect x="140" y="232" width="92" height="93" rx="12" fill="#D9E8DC"/>
+<rect x="250" y="232" width="92" height="93" rx="12" fill="#E8E2C9"/>
+<rect x="360" y="232" width="101" height="93" rx="12" fill="#F5E2D5"/>
+<g><circle cx="164" cy="255" r="16" fill="#E94F43"/><circle cx="194" cy="252" r="16" fill="#F5B83D"/><circle cx="218" cy="273" r="15" fill="#67A66A"/><circle cx="170" cy="293" r="17" fill="#F5B83D"/><circle cx="205" cy="300" r="15" fill="#E94F43"/></g>
+<g><path d="M265 292q-12-34 8-48 17 15 8 48z" fill="#69A86A"/><path d="M292 300q-12-39 11-57 18 20 7 57z" fill="#4E8E5C"/><path d="M315 294q-7-32 14-46 17 18 5 46z" fill="#78B36E"/><path d="M260 302h73" stroke="#A97945" stroke-width="8" stroke-linecap="round"/></g>
+<g><circle cx="382" cy="258" r="17" fill="#D84C39"/><circle cx="418" cy="254" r="17" fill="#F4A93A"/><circle cx="445" cy="282" r="17" fill="#D84C39"/><path d="M380 238q-9-19 8-22 12 12-8 22m36-2q-3-18 15-17 5 13-15 17" fill="#4C9659"/></g>
+<rect x="179" y="340" width="242" height="13" rx="6" fill="#B77D46"/>
+<path d="M207 353v18m186-18v18" stroke="#8D5E3B" stroke-width="9" stroke-linecap="round"/>
+<circle cx="485" cy="90" r="28" fill="url(#gold)" opacity=".95"/><path d="M474 90h22m-11-11v22" stroke="#FFF9E9" stroke-width="5" stroke-linecap="round"/>
+<path d="M92 372q28-20 56 0m305 0q28-20 56 0" fill="none" stroke="#7BAE8C" stroke-width="7" stroke-linecap="round"/>
+</svg>
