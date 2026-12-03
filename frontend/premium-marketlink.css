@@ -3146,3 +3146,10 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-affiliate-dashboard-art{display:flex;align-items:center;justify-content:center;min-width:0;}
 .ml-affiliate-dashboard-art svg{display:block;width:100%;max-width:190px;height:auto;max-height:145px;}
 @media(max-width:520px){.ml-affiliate-dashboard-hero{grid-template-columns:minmax(0,1fr) 112px;padding:14px 12px;gap:5px}.ml-affiliate-dashboard-copy>b{font-size:14px}.ml-affiliate-dashboard-copy>p{font-size:10px}.ml-affiliate-dashboard-art svg{max-height:112px}.ml-affiliate-dashboard-trust span{font-size:7px;padding:4px 6px}}
+
+
+/* Vendor and rider application media previews */
+.ml-role-upload-preview{margin-top:9px;color:var(--mu);font-size:10px;line-height:1.45;min-height:0;}
+.ml-role-upload-preview-row{display:flex;align-items:center;gap:10px;min-width:0;padding:8px;border:1px solid var(--ml-ui-border);border-radius:10px;background:var(--ml-ui-surface-raised);}
+.ml-role-upload-preview-row img{display:block;width:66px;height:66px;flex:0 0 66px;object-fit:contain;border:1px solid var(--ml-ui-border);border-radius:8px;background:#fff;padding:2px;}
+.ml-role-upload-preview-row span{min-width:0;overflow-wrap:anywhere;color:var(--ml-ui-text);font-size:10px;font-weight:650;}
