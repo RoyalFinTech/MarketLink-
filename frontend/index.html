@@ -2795,7 +2795,6 @@ function openCategory(cat){
   var prods=ALL_PRODS[cat.id]||[];
   var html='<div style="background:linear-gradient(135deg,'+cat.color+'dd,'+cat.color+');padding:52px 16px 22px;position:relative;">'+
     '<div class="fb" style="position:absolute;top:0;left:0;right:0;"><div class="g"></div><div class="r"></div><div class="b"></div></div>'+
-     '<div class="ml-role-dashboard-art" aria-hidden="true">'+marketlinkRoleIllustrationSvg('vendor')+'</div>'+
     '<div onclick="closeCatPage()" style="position:absolute;top:52px;left:16px;width:34px;height:34px;border-radius:10px;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:17px;">←</div>'+
     '<div style="text-align:center;margin-top:8px;"><div style="font-size:50px;margin-bottom:6px;">'+cat.emoji+'</div>'+
     '<h2 style="color:#fff;font-size:20px;font-weight:800;margin:0 0 4px;">'+cat.name+'</h2></div></div>'+
@@ -4338,6 +4337,7 @@ function renderVDash(){
   el.innerHTML=
     '<div style="background:linear-gradient(160deg,#0F1923,#0A5C60);padding:50px 16px 18px;position:relative;">'+
     '<div class="fb" style="position:absolute;top:0;left:0;right:0;"><div class="g"></div><div class="r"></div><div class="b"></div></div>'+
+    '<div class="ml-role-dashboard-art" aria-hidden="true">'+marketlinkRoleIllustrationSvg('vendor')+'</div>'+
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">'+
     '<div style="display:flex;align-items:center;gap:9px;">'+(S.vProfile&&S.vProfile.logo_url?'<img src="'+sanitizeText(S.vProfile.logo_url)+'" alt="Shop logo" style="width:34px;height:34px;object-fit:contain;border-radius:9px;background:#fff;padding:2px;border:1px solid rgba(255,255,255,.18);" onerror="this.onerror=null;this.style.display=\'none\';">'+logoSVG(26):logoSVG(26))+
     '<div><div style="color:#fff;font-size:15px;font-weight:700;">Vendor Dashboard</div><div style="color:rgba(255,255,255,0.5);font-size:10px;">🏪 My Store</div></div></div>'+
