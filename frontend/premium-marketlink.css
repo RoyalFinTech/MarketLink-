@@ -3116,6 +3116,11 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-store-identity{display:flex;align-items:center;gap:14px;min-width:0;}
 .ml-store-logo,.ml-store-logo-fallback{width:76px;height:76px;flex:0 0 76px;object-fit:contain;border:1px solid var(--ml-ui-border);border-radius:17px;background:#fff;padding:5px;box-sizing:border-box;}
 .ml-store-logo-fallback{display:grid;place-items:center;font-size:34px;background:var(--ml-ui-surface-raised);}
+.ml-store-logo-wrap{position:relative;display:block;width:76px;height:76px;flex:0 0 76px;}
+.ml-store-logo-wrap>.ml-store-logo{position:absolute;inset:0;width:100%;height:100%;}
+.ml-store-logo-wrap>.ml-store-logo-error-fallback{display:none;position:absolute;inset:0;}
+.ml-store-logo-wrap>.ml-store-logo-error-fallback.is-visible{display:grid;}
+
 .ml-store-title{min-width:0;}
 .ml-store-title h2{margin:4px 0;color:var(--ml-ui-text);font-size:clamp(18px,3vw,25px);line-height:1.15;overflow-wrap:anywhere;}
 .ml-store-category{color:var(--ml-ui-muted);font-size:11px;}
@@ -3126,7 +3131,7 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-store-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;}
 .ml-store-social-link{display:inline-flex;align-items:center;min-height:34px;padding:7px 10px;border:1px solid var(--ml-ui-border);border-radius:9px;color:var(--ml-ui-text);font-size:10px;font-weight:750;text-decoration:none;background:var(--ml-ui-surface-raised);}
 .ml-store-social-link:hover{border-color:#0D9488;color:#0D9488;}
-@media(max-width:420px){.ml-store-logo,.ml-store-logo-fallback{width:62px;height:62px;flex-basis:62px}.ml-store-hero{padding:12px}}
+@media(max-width:420px){.ml-store-logo-wrap,.ml-store-logo,.ml-store-logo-fallback{width:62px;height:62px;flex-basis:62px}.ml-store-hero{padding:12px}}
 
 
 /* Profile role cards show the uploaded store logo or rider portrait */
