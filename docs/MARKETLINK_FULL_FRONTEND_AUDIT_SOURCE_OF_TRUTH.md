@@ -58,7 +58,7 @@
 **Exit gate:** shared components pass visual and interaction checks in desktop/mobile and both themes.
 
 ### Phase 3 — Customer marketplace and account
-**Status: NOT STARTED**
+**Status: IN PROGRESS**
 
 - [ ] Marketplace home, search, filters, categories and browse screens.
 - [x] Product cards/details show clear image, real price, availability, vendor identity and backend rating/review summary where available (source/API wiring implemented; production visual/data smoke test pending).
@@ -70,19 +70,19 @@
 **Exit gate:** customer can browse a product to its vendor profile and through the existing checkout/tracking flow without frontend data fabrication or regressions.
 
 ### Phase 4 — Vendor application, profile and business dashboard
-**Status: NOT STARTED**
+**Status: IN PROGRESS**
 
 - [ ] Application form and upload field usability.
 - [x] Vendor logo/business image persistence and display in vendor dashboard and customer-visible vendor store/product detail (own-profile placement and production smoke test still need confirmation).
 - [x] Product creation image validation and preview: frontend checks JPG/PNG/WebP, 5 MB, 600×600 minimum, brightness and blur; backend validates file signature, dimensions and durable storage reference. Runtime camera/upload/preview quality and edit-image replacement still need smoke testing.
 - [ ] Inventory, price, availability, order management, promotions and analytics views.
-- [ ] Vendor product sharing links are unique and resolve to the correct product/vendor; sharing creates no affiliate commission for the vendor.
+- [x] Vendor product sharing links carry product + vendor identity, validate the owner on product open, and do not add an affiliate referral parameter; production share/open smoke test remains pending.
 - [ ] Real vendor ratings/reviews shown only where backend supports them.
 
 **Exit gate:** a vendor's approved logo and product catalogue render correctly to the vendor and customer, with verified ownership and accurate backend data.
 
 ### Phase 5 — Rider application, profile and rider dashboard
-**Status: NOT STARTED**
+**Status: IN PROGRESS**
 
 - [ ] Rider application, document/photo upload and profile presentation.
 - [ ] Rider logo/avatar or approved profile image visible on rider profile surfaces where appropriate.
@@ -94,11 +94,11 @@
 **Exit gate:** rider/customer rating and delivery states are correctly attributed and visible without changing dispatch rules.
 
 ### Phase 6 — Affiliate marketer application and workspace
-**Status: NOT STARTED**
+**Status: IN PROGRESS**
 
 - [ ] Application, identity/KYC upload and approval state.
 - [ ] Affiliate profile and dashboard visual consistency.
-- [ ] Product catalogue and unique affiliate link generation/copy/share.
+- [x] Product catalogue and unique affiliate link generation/copy/share are implemented for approved marketer accounts; end-to-end referral attribution and commission ledger acceptance remains pending.
 - [ ] Clicks, conversions, eligible commissions, earnings and payout history are sourced from backend.
 - [ ] Link attribution is tied to affiliate + product + order; no duplicate or cross-owner attribution.
 - [ ] Only approved affiliate marketers can access commission-earning functionality.
@@ -214,3 +214,9 @@ Append a dated entry after every audit checkpoint, code PR, deployment, test res
 - Read-only SQL checks against the live database confirmed the public product review list, customer review history and Admin review list queries execute against the current schema. They returned empty sets because the production reviews table currently has zero rows. No production reviews or orders were inserted.
 - **Deployment checkpoint:** Vercel production is **READY** on main commit `1308d72e3ca15d8eec1686d3963bbabe431dd2e0`. Render customer frontend and admin frontend are **LIVE** on the subsequent docs-only main commit `a324f6889d6daa188f34ab0b0421f18ad72c8917`, which includes all code through `1308d72`. Render backend is **LIVE** on `f100d54`.
 - Remaining acceptance work: inspect the new storefront and every profile role card in actual daylight/dark sessions; verify product image uploads through storage and customer rendering; verify review submission/moderation using a safe delivered-order fixture; finish the whole customer/vendor/rider/affiliate/admin dashboard and profile inventory. Do not mark these runtime checks complete based on CI or deploy status alone.
+
+### 2026-12-03 — PR #115 approved Affiliate Marketer dashboard presentation
+- PR #115 merged at commit `84ed876957d675c4d12380d8ee1c02b9a3426ff3`. Added a responsive laptop-worker illustration and partner-workspace summary hero to the approved Affiliate Marketer dashboard. It explains product-specific marketer links, backend-tracked activity and DAHA Wallet without changing eligibility, attribution, commission or payout logic.
+- Frontend syntax and frontend release-check workflows passed. Vercel production reported `READY` on commit `84ed876`. Render customer and admin frontend deployments were still `build_in_progress` at the latest check; their previous deployments on `205fa16` were `LIVE`. Do not call this commit Render Live until a fresh check confirms it.
+- Phase 3–6 statuses have been corrected to IN PROGRESS (not Not Started), reflecting merged code while preserving the outstanding full-page/runtime acceptance work.
+- Next: continue customer and vendor profile/dashboard presentation audit, ensure vendor logo and rider image placement across own/public profile contexts, verify affiliate product links vs vendor product links with safe accounts, and run responsive/daylight/dark visual checks. No production user submission or financial transaction should be fabricated for testing.
