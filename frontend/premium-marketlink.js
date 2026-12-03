@@ -1523,9 +1523,10 @@
       mlInboxPollTimer=setInterval(function(){loadInboxMessages();},5000);
     }catch(e){var list=G('ml-inbox-list');if(list)list.innerHTML='<div style="color:#FCA5A5;font-size:12px;padding:10px">'+esc(e.error||'Could not load conversations.')+'</div>';}
   }
-  async function openProduct(id){
+  async function openProduct(id,expectedVendorId){
     try{
       var res=await ML_API.products.getById(id),p=res.data;if(!p)throw new Error('Product not found');
+      if(expectedVendorId&&String(p.vendor_id||p.vendorId||'')!==String(expectedVendorId))throw new Error('This vendor share link does not match the product owner. Please ask the vendor for a fresh link.');
       var vendorProfile=null;if(p.vendor_id||p.vendorId){try{vendorProfile=(await ML_API.vendors.getById(p.vendor_id||p.vendorId)).data;}catch(vendorLookupError){}}
       var productReviews=null;try{productReviews=(await ML_API.reviews.product(id,{page:1,limit:5})).data||null;}catch(reviewLoadError){}
       var productReviewRows=productReviews&&Array.isArray(productReviews.items)?productReviews.items:[];
@@ -2088,7 +2089,15 @@
     var id=String(S.pendingAffiliateProductId||'');
     if(!id||S._affiliateProductDeepLinkHandled)return;
     S._affiliateProductDeepLinkHandled=true;
-    setTimeout(function(){openProduct(id);},180);
+    var expectedVendorId='';
+    try{
+      var shareUrl=new URL(window.location.href);
+      if(String(shareUrl.searchParams.get('share')||'').toLowerCase()==='vendor'){
+        expectedVendorId=String(shareUrl.searchParams.get('vendor')||'');
+        if(!expectedVendorId){toast('This vendor product link is incomplete. Ask the vendor to share it again.','error');return;}
+      }
+    }catch(shareUrlError){}
+    setTimeout(function(){openProduct(id,expectedVendorId);},180);
   }
 
   async function renderPremiumAffiliateMarketerPage(root){
