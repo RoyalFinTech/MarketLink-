@@ -239,3 +239,13 @@ Append a dated entry after every audit checkpoint, code PR, deployment, test res
 - PR #115 and all previous frontend work through main commit `8fed206bf02ed78f8e9f6ce691223ca51409cb99` are deployed: Vercel production **READY**, Render customer frontend **LIVE**, Render admin frontend **LIVE**. Render backend remains **LIVE** on `f100d5497c4b5b96cb4008e5af00d2ed8ba1b1db`; no backend code changed in this presentation pass.
 - Runtime upload and visual checks are still pending: a source-level profile image reference does not prove a real vendor/rider upload is successfully persisted and rendered for another customer account. Do not mark the five role experiences accepted until those checks are run with safe accounts.
 - Next implementation: continue the complete profile/account surface audit and role dashboard inventory, then prepare product-specific affiliate attribution only after the dual migration-ledger reconciliation gate is resolved. No schema changes or financial operations were performed.
+
+
+### 2026-12-03 — Vendor application form presentation pass (PR #125)
+- Opened PR #125: https://github.com/RoyalFinTech/MarketLink-/pull/125 (branch `fix/vendor-application-form-polish`, head `2c8ab4b5d0afe5298dd2715cde17d373daf9a675`).
+- Added visible, programmatically associated labels for optional business email, business registration/permit number and business description. Updated the description prompt and capped it at 1,200 characters.
+- Added a focused vendor-form CSS layer for consistent field sizing, stronger labels, visible placeholders, keyboard focus states, mobile spacing and separate daylight/dark field treatments.
+- Added frontend regression assertions for the new labels, description bound and dark-mode styling.
+- No API request payloads, category lists, upload types/size limits, storage paths, permissions, approval flow, payment/financial logic, database or migrations changed. Existing 22 category images and mappings remain untouched.
+- **Status:** PR open and mergeable. GitHub Actions workflow runs were not returned for the head commit at the time of this checkpoint. Vercel reports the known build-rate-limit failure, so no Vercel preview is available. Not merged and not production-live. Render remains on the prior main commit until an approved merge/deploy.
+- **Acceptance still pending:** inspect the actual vendor form in browser at desktop/mobile sizes in daylight and dark mode; test file selection and camera launch without submitting a real application; run with a safe vendor test account before claiming end-to-end acceptance.
