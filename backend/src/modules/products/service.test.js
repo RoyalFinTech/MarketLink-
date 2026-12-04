@@ -106,6 +106,21 @@ describe('product category filtering',()=>{
   }
  });
 
+ test('product edits reject a selling price of zero',async()=>{
+  query.mockResolvedValueOnce({rows:[{vendor_id:'vendor-1',price:'100.00',compare_at_price:null}]});
+  await expect(update('product-1','vendor-1',false,{price:0})).rejects.toMatchObject({code:'INVALID_PRODUCT_PRICE'});
+ });
+
+ test('product edits reject a compare-at price that is not higher than the selling price',async()=>{
+  query.mockResolvedValueOnce({rows:[{vendor_id:'vendor-1',price:'100.00',compare_at_price:null}]});
+  await expect(update('product-1','vendor-1',false,{price:120,compareAtPrice:110})).rejects.toMatchObject({code:'INVALID_COMPARE_AT_PRICE'});
+ });
+
+ test('product edits reject inactive categories',async()=>{
+  query.mockResolvedValueOnce({rows:[{vendor_id:'vendor-1',price:'100.00',compare_at_price:null}]}).mockResolvedValueOnce({rows:[]});
+  await expect(update('product-1','vendor-1',true,{categoryId:999})).rejects.toMatchObject({code:'INVALID_PRODUCT_CATEGORY'});
+ });
+
  test('vendor product edits return their listed price and effective customer price without Admin audit fields',async()=>{
   query.mockResolvedValueOnce({rows:[{vendor_id:'vendor-1',price:'100.00',compare_at_price:null}]}).mockResolvedValueOnce({rows:[{
    id:'product-1',vendor_id:'vendor-1',price:'100.00',admin_price_override:'125.00',
