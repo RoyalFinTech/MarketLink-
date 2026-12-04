@@ -6,6 +6,7 @@ const { authenticate, authorize } = require('../../middleware/auth');
 const ctrl = require('./controller');
 router.get('/', ctrl.list);
 router.get('/mine', authenticate, authorize('vendor'), ctrl.listMine);
+router.post('/category-suggestion', authenticate, authorize('vendor','admin','super_admin'), [body('name').trim().notEmpty().isLength({max:200}), body('description').optional().isString().isLength({max:2000})], validate, ctrl.suggestCategory);
 router.get('/:id', ctrl.getById);
 router.post('/', authenticate, authorize('vendor','admin','super_admin'), [
   body('name').trim().notEmpty().isLength({max:200}),
