@@ -377,17 +377,19 @@ async function moderatorCanReviewKycFile(file) {
   // Moderators may review vendor/rider onboarding evidence, but must never
   // receive broad access to affiliate, customer, payout, or other private files.
   const purpose=String(file && file.purpose || '').toLowerCase().replace(/_/g,'-');
-  const allowedPurposes=['vendor-document','rider-document','license-document'];
+  const allowedPurposes=['vendor-document','rider-document','license-document','vendor-logo','rider-photo'];
   if(!allowedPurposes.includes(purpose)) return false;
   const {rows:[linked]}=await query(
     `SELECT (
        EXISTS(SELECT 1 FROM vendors v WHERE
-         v.id_document_url LIKE '%' || $1 || '/content%')
+         (v.id_document_url LIKE '%' || $1 || '/content%' AND $2='vendor-document')
+         OR (v.shop_photo_url LIKE '%' || $1 || '/content%' AND $2='vendor-logo'))
        OR EXISTS(SELECT 1 FROM riders r WHERE
-         r.id_document_url LIKE '%' || $1 || '/content%'
-         OR r.license_document_url LIKE '%' || $1 || '/content%')
+         (r.id_document_url LIKE '%' || $1 || '/content%' AND $2='rider-document')
+         OR (r.license_document_url LIKE '%' || $1 || '/content%' AND $2='license-document')
+         OR (r.vehicle_photo_url LIKE '%' || $1 || '/content%' AND $2='rider-photo'))
      ) AS in_use`,
-    [String(file.id)]
+    [String(file.id),purpose]
   );
   return Boolean(linked && linked.in_use);
 }
