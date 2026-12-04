@@ -557,6 +557,7 @@ async function updateApprovalControls(input, actor) {
   }
   if (!actor || !actor.id) throw new AppError('An authenticated administrator is required.',403,'FORBIDDEN');
   return withTransaction(async client => {
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('marketlink_approval_controls'))");
     const { rows:[beforeRow] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' FOR UPDATE");
     const before = beforeRow && beforeRow.value && typeof beforeRow.value === 'object' ? beforeRow.value : {
       vendorAutoApprove:false,riderAutoApprove:false,productAutoApprove:false
