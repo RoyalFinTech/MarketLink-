@@ -7,6 +7,7 @@ const { AppError } = require('../../middleware/errorHandler');
 const logger = require('../../utils/logger');
 const { assertOwnedUploadReference } = require('../uploads/service');
 const { normalizePhone } = require('../../utils/phone');
+const { screenVendor } = require('../approvals/screening');
 function normalizeGambianContact(value, label) {
   if (value == null || String(value).trim() === '') return null;
   try {
@@ -85,7 +86,15 @@ async function register(userId, data) {
   if (existing.length) throw new AppError('A vendor profile already exists for this account.', 409, 'VENDOR_EXISTS');
 
   return withTransaction(async (client) => {
-    const { rows: [vendor] } = await client.query(
+    const { rows:[approvalSetting] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' LIMIT 1");
+    const controls = approvalSetting && approvalSetting.value && typeof approvalSetting.value === 'object' ? approvalSetting.value : {};
+    const screening = screenVendor({businessName,businessAddress,phone:normalizedBusinessPhone,nationalId,idDocumentUrl,shopPhotoUrl,businessCategory:resolvedBusinessCategory});
+    if (nationalId) {
+      const { rows:[duplicate] } = await client.query('SELECT user_id FROM vendors WHERE national_id=$1 AND user_id<>$2 LIMIT 1',[nationalId,userId]);
+      if (duplicate) { screening.checks.push({code:'duplicate_national_id',label:'National ID already used by another vendor',status:'REVIEW'}); screening.outcome='REVIEW'; screening.requiresHumanReview=true; }
+    }
+    const autoApproved = controls.vendorAutoApprove === true && screening.outcome === 'PASS';
+    let { rows: [vendor] } = await client.query(
       `INSERT INTO vendors
          (user_id, business_name, business_category, business_category_group, business_address, phone, email, whatsapp_number,
           description, services_offered, working_days, opening_time, closing_time, national_id, id_document_url, shop_photo_url, logo_url, latitude, longitude, social_links, kyc_status)
@@ -109,16 +118,32 @@ async function register(userId, data) {
     await client.query(
       `INSERT INTO wallets (user_id) VALUES ($1) ON CONFLICT DO NOTHING`, [userId]);
 
-    // Notify all admin roles so new applications appear in the admin notification center.
-    await client.query(
-      `INSERT INTO notifications (user_id, type, title, body, reference_type, reference_id)
-       SELECT DISTINCT ur.user_id, 'vendor_application_submitted', 'New vendor application', $2, 'vendor', $1
-       FROM user_roles ur JOIN roles r ON r.id = ur.role_id
-       WHERE r.name IN ('admin','super_admin','moderator')`,
-      [userId, `Vendor application from ${businessName.trim()} is awaiting review.`]
-    );
-
-    logger.info('Vendor registered', { userId, businessName });
+    if (autoApproved) {
+      const { rows:[approved] } = await client.query(
+        "UPDATE vendors SET kyc_status='approved',kyc_reviewed_at=now(),kyc_notes='Automatically approved: required-field and consistency screening passed. Document authenticity still requires independent verification.' WHERE user_id=$1 RETURNING *",
+        [userId]
+      );
+      vendor = approved;
+      await client.query(
+        `INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id)
+         VALUES ($1,'vendor_approved','Application Approved 🎉','Your vendor application passed the automatic screening checks. You can now start listing products.','vendor',$1)`,
+        [userId]
+      );
+      await client.query(
+        `INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data)
+         VALUES(NULL,'system','vendor.auto_approved','vendor',$1,$2,$3)`,
+        [String(userId),JSON.stringify({kyc_status:'pending'}),JSON.stringify({kyc_status:'approved',screeningOutcome:screening.outcome,requiresHumanVerification:true})]
+      );
+    } else {
+      await client.query(
+        `INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id)
+         SELECT DISTINCT ur.user_id,'vendor_application_submitted','New vendor application',$2,'vendor',$1
+         FROM user_roles ur JOIN roles r ON r.id=ur.role_id
+         WHERE r.name IN ('admin','super_admin','moderator')`,
+        [userId, `Vendor application from ${businessName.trim()} is awaiting review (${screening.outcome}).`]
+      );
+    }
+    logger.info('Vendor registered', { userId, businessName, approval:autoApproved?'auto-approved':screening.outcome });
     return vendor;
   });
 }
