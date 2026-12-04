@@ -1,6 +1,6 @@
 jest.mock('../../config/db',()=>({query:jest.fn(),withTransaction:jest.fn()}));
-const {query}=require('../../config/db');
-const {list,getById,update}=require('./service');
+const {query,withTransaction}=require('../../config/db');
+const {list,getById,update,create}=require('./service');
 
 describe('product category filtering',()=>{
  beforeEach(()=>jest.clearAllMocks());
@@ -134,5 +134,47 @@ describe('product category filtering',()=>{
   }
  });
 
+
+ test('auto-approves a product only when the switch is ON and the listing passes screening',async()=>{
+  const tx=jest.fn();
+  withTransaction.mockImplementation(callback=>callback({query:tx}));
+  tx
+   .mockResolvedValueOnce({rows:[]}) // shared settings lock
+   .mockResolvedValueOnce({rows:[{value:{productAutoApprove:true}}]})
+   .mockResolvedValueOnce({rows:[{id:17}]}) // active category
+   .mockResolvedValueOnce({rows:[]}) // no duplicate listing
+   .mockResolvedValueOnce({rows:[{id:'product-1',status:'active'}]})
+   .mockResolvedValueOnce({rows:[]}) // inventory
+   .mockResolvedValueOnce({rows:[]}) // primary image
+   .mockResolvedValueOnce({rows:[]}); // system audit
+  const result=await create({
+   vendorId:'22222222-2222-4222-8222-222222222222',categoryId:17,name:'Fresh tomatoes',
+   description:'Fresh local tomatoes',price:100,compareAtPrice:130,imageUrl:'https://cdn.marketlink.test/tomatoes.jpg'
+  });
+  expect(result).toMatchObject({id:'product-1',status:'active'});
+  expect(tx.mock.calls[4][1][9]).toBe('active');
+  expect(tx.mock.calls[7][0]).toContain('product.auto_approved');
+ });
+
+ test('keeps a product pending when the old price is invalid even if auto-approval is ON',async()=>{
+  const tx=jest.fn();
+  withTransaction.mockImplementation(callback=>callback({query:tx}));
+  tx
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{value:{productAutoApprove:true}}]})
+   .mockResolvedValueOnce({rows:[{id:17}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{id:'product-2',status:'pending_review'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]}) // image
+   .mockResolvedValueOnce({rows:[]}); // admin notification
+  const result=await create({
+   vendorId:'22222222-2222-4222-8222-222222222222',categoryId:17,name:'Fresh tomatoes',
+   description:'Fresh local tomatoes',price:100,compareAtPrice:80,imageUrl:'https://cdn.marketlink.test/tomatoes.jpg'
+  });
+  expect(result.status).toBe('pending_review');
+  expect(tx.mock.calls[4][1][9]).toBe('pending_review');
+  expect(tx.mock.calls[7][0]).toContain('product_pending_review');
+ });
 
 });
