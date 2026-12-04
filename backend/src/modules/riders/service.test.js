@@ -234,4 +234,52 @@ describe('rider application registration and approval',()=>{
   expect(query.mock.calls[1][1]).toEqual([adminId,'Documents reviewed',userId]);
   expect(query.mock.calls[2][0]).toContain('rider_approved');
  });
+ test('auto-approves a rider only when the switch is ON and identity, licence and vehicle checks pass',async()=>{
+  query.mockResolvedValueOnce({rows:[]});
+  clientQuery
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{value:{riderAutoApprove:true}}]})
+   .mockResolvedValueOnce({rows:[]}) // no duplicate National ID
+   .mockResolvedValueOnce({rows:[]}) // no duplicate licence
+   .mockResolvedValueOnce({rows:[]}) // no duplicate vehicle registration
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'approved'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]});
+  const result=await register(userId,{
+   vehicleType:'motorbike',plateNumber:'KM-1234',licenseNumber:'DL-12345',nationalId:'GM-ID-12345',
+   idDocumentUrl:'https://api.marketlink.test/id.pdf',licenseDocumentUrl:'https://api.marketlink.test/license.pdf',
+   vehiclePhotoUrl:'https://api.marketlink.test/bike.jpg',mobileNumber:'+220871234567',
+   address:'Bakoteh, Kanifing Municipality'
+  });
+  expect(result.kyc_status).toBe('approved');
+  expect(clientQuery.mock.calls[8][0]).toContain("SET kyc_status='approved'");
+  expect(clientQuery.mock.calls[9][0]).toContain('rider_approved');
+  expect(clientQuery.mock.calls[10][0]).toContain('rider.auto_approved');
+ });
+
+ test('keeps a rider pending when auto-approval is ON but licence evidence is missing',async()=>{
+  query.mockResolvedValueOnce({rows:[]});
+  clientQuery
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{value:{riderAutoApprove:true}}]})
+   .mockResolvedValueOnce({rows:[]}) // no duplicate National ID
+   .mockResolvedValueOnce({rows:[]}) // no duplicate licence
+   .mockResolvedValueOnce({rows:[]}) // no duplicate vehicle registration
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]});
+  const result=await register(userId,{
+   vehicleType:'motorbike',plateNumber:'KM-1234',licenseNumber:'DL-12345',nationalId:'GM-ID-12345',
+   idDocumentUrl:'https://api.marketlink.test/id.pdf',vehiclePhotoUrl:'https://api.marketlink.test/bike.jpg',
+   mobileNumber:'+220871234567',address:'Bakoteh, Kanifing Municipality'
+  });
+  expect(result.kyc_status).toBe('pending');
+  expect(clientQuery.mock.calls.some(([sql])=>/SET kyc_status='approved'/i.test(sql))).toBe(false);
+  expect(clientQuery.mock.calls[8][0]).toContain('rider_application_submitted');
+ });
+
 });
