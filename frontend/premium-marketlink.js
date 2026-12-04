@@ -3194,6 +3194,28 @@
     finally{select.dataset.loading='';}
   };
 
+  window.marketlinkSuggestProductCategory=async function(){
+    var name=G('vp-name'),description=G('vp-description'),select=G('vp-category'),box=G('vp-category-suggestion');
+    if(!name||!box||name.value.trim().length<2){if(box){box.style.display='none';box.textContent='';}return;}
+    if(!apiOk()){box.style.display='block';box.textContent='Sign in to receive a category suggestion.';return;}
+    box.style.display='block';box.textContent='Checking for a possible category…';
+    try{
+      var base=String(window.ML_API_URL||'https://marketlink-gambia.onrender.com/api/v1').replace(/\\/+$/,'');
+      if(!/\\/api\\/v1$/.test(base))base+='/api/v1';
+      var response=await fetch(base+'/products/category-suggestion',{method:'POST',headers:{Authorization:'Bearer '+ML_API.getAccessToken(),'Content-Type':'application/json'},body:JSON.stringify({name:name.value.trim(),description:description&&description.value.trim()||''})});
+      var payload=await response.json();if(!response.ok||payload.success===false)throw new Error(payload.error||'Suggestion service is unavailable.');
+      var suggestion=payload.data||{};
+      if(!suggestion.suggested||!suggestion.category){box.textContent=suggestion.reason||'No confident match. Please choose the category manually.';return;}
+      var category=suggestion.category;
+      box.innerHTML='<b>Suggested category: '+esc(category.name)+'</b><div style="margin-top:3px">'+esc(suggestion.reason||'Please confirm this suggestion.')+'</div><button type="button" class="btn btn-s" style="margin-top:7px;padding:7px 11px;" id="vp-category-suggestion-apply">Use this category</button><span style="display:block;margin-top:4px;">Your category is not changed until you confirm.</span>';
+      var apply=G('vp-category-suggestion-apply');
+      if(apply)apply.onclick=async function(){
+        await window.marketlinkLoadProductCategories();
+        if(select){var option=Array.from(select.options).find(function(o){return String(o.value)===String(category.id);});if(option){select.value=String(category.id);box.textContent='Category confirmed: '+category.name+'. You can still change it manually.';}else{box.textContent='Suggested category is not in the active list. Please choose manually.';}}
+      };
+    }catch(e){box.textContent=e.message||'Could not suggest a category. Please choose manually.';}
+  };
+
   window.marketlinkProductImageSelected=async function(input){
     var preview=G('vp-photo-preview'),file=input&&input.files&&input.files[0];
     if(!preview)return;
