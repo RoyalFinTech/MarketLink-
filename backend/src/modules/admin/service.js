@@ -537,6 +537,52 @@ async function updateSmartRiderDispatchSettings(input, actor) {
   });
 }
 
+async function getApprovalControls() {
+  const { rows:[row] } = await query("SELECT value,updated_at,updated_by FROM system_settings WHERE key='approval_controls' LIMIT 1");
+  const saved = row && row.value && typeof row.value === 'object' ? row.value : {};
+  return {
+    vendorAutoApprove: saved.vendorAutoApprove === true,
+    riderAutoApprove: saved.riderAutoApprove === true,
+    productAutoApprove: saved.productAutoApprove === true,
+    affiliateAutoApprove: false,
+    updatedAt: row ? row.updated_at : null,
+    updatedBy: row ? row.updated_by : null,
+  };
+}
+
+async function updateApprovalControls(input, actor) {
+  const AppError = require('../../middleware/errorHandler').AppError;
+  for (const key of ['vendorAutoApprove','riderAutoApprove','productAutoApprove']) {
+    if (typeof input[key] !== 'boolean') throw new AppError('All three approval switches must be supplied as true or false.',400,'INVALID_APPROVAL_CONTROLS');
+  }
+  if (!actor || !actor.id) throw new AppError('An authenticated administrator is required.',403,'FORBIDDEN');
+  return withTransaction(async client => {
+    const { rows:[beforeRow] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' FOR UPDATE");
+    const before = beforeRow && beforeRow.value && typeof beforeRow.value === 'object' ? beforeRow.value : {
+      vendorAutoApprove:false,riderAutoApprove:false,productAutoApprove:false
+    };
+    const next = {
+      vendorAutoApprove:input.vendorAutoApprove,
+      riderAutoApprove:input.riderAutoApprove,
+      productAutoApprove:input.productAutoApprove,
+      affiliateAutoApprove:false,
+    };
+    const { rows:[saved] } = await client.query(
+      `INSERT INTO system_settings(key,value,category,updated_by)
+       VALUES('approval_controls',$1::jsonb,'approval',$2)
+       ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,category='approval',updated_by=EXCLUDED.updated_by,updated_at=now()
+       RETURNING updated_at,updated_by`,
+      [JSON.stringify(next),actor.id]
+    );
+    await client.query(
+      `INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data)
+       VALUES($1,$2,'approval_controls.updated','system_setting','approval_controls',$3,$4)`,
+      [actor.id,actor.role || 'admin',JSON.stringify(before),JSON.stringify(next)]
+    );
+    return {...next,updatedAt:saved.updated_at,updatedBy:saved.updated_by};
+  });
+}
+
 async function getSystemSettings() {
   const { rows } = await query('SELECT * FROM system_settings ORDER BY category, key');
   // Redact on the server. Hiding a secret in the browser UI is not protection:
@@ -959,4 +1005,4 @@ async function sendAdminConversationMessage(conversationId,body,actor) {
   });
 }
 
-module.exports = { getDashboard, getUsers, grantAdminRole, suspendUser, reinstateUser, getAnalytics, getMarketplaceCommissionSettings, updateMarketplaceCommissionSettings, getDeliveryPricingSettings, updateDeliveryPricingSettings, listAdminRiderPricing, updateAdminRiderPricingOverride, listVendorProductPricing, updateVendorProductPriceOverride, getPaymentReadiness, getWithdrawalFeeReport, getSmartRiderDispatchOverview, updateSmartRiderDispatchSettings, searchSmartRiderDispatch, reassignSmartRiderDispatch, getSystemSettings, updateSystemSetting, getAuditLogs, getReports, getAffiliateDirectory, getAdminTransactions, getFailedPayments, retryFinancialSettlement, listSupportTickets, getSupportTicket, updateSupportTicket, replySupportTicket, getCrmProfile, addCrmNote, listAdminConversations, startAdminConversation, getAdminConversationMessages, sendAdminConversationMessage };
+module.exports = { getDashboard, getUsers, grantAdminRole, suspendUser, reinstateUser, getAnalytics, getMarketplaceCommissionSettings, updateMarketplaceCommissionSettings, getDeliveryPricingSettings, updateDeliveryPricingSettings, listAdminRiderPricing, updateAdminRiderPricingOverride, listVendorProductPricing, updateVendorProductPriceOverride, getPaymentReadiness, getWithdrawalFeeReport, getSmartRiderDispatchOverview, updateSmartRiderDispatchSettings, searchSmartRiderDispatch, reassignSmartRiderDispatch, getSystemSettings, updateSystemSetting, getApprovalControls, updateApprovalControls, getAuditLogs, getReports, getAffiliateDirectory, getAdminTransactions, getFailedPayments, retryFinancialSettlement, listSupportTickets, getSupportTicket, updateSupportTicket, replySupportTicket, getCrmProfile, addCrmNote, listAdminConversations, startAdminConversation, getAdminConversationMessages, sendAdminConversationMessage };
