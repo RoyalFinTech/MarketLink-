@@ -487,3 +487,6 @@ assert.match(premiumBundle, /p\.vendor_id\|\|p\.vendorId\|\|''\)!==String\(expec
 
 assert.match(premiumJs, /ml-public-vendor-logo-wrap[\s\S]*?ml-public-vendor-logo-fallback/, 'Product details must show a vendor identity fallback when the saved shop logo is missing or fails to load');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /\.ml-public-vendor-logo-fallback[\\s\\S]*?\.is-visible/, 'Product detail vendor identity fallback must preserve its 52px visual slot');
+assert.match(premiumJs, /ml-public-vendor-meta-title[\s\S]*?Store location/, 'Product detail vendor metadata must use theme-aware semantic classes');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#app\.lm \.ml-public-vendor-identity b[\s\S]*?#172B38/, 'Public vendor identity must use readable daylight-mode text colors');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#app\.lm \.ml-public-vendor-identity small[\s\S]*?#526975/, 'Public vendor secondary text must remain readable in daylight mode');
