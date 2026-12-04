@@ -187,6 +187,10 @@ describe('rider application registration and approval',()=>{
  test('stores the rider application as pending, assigns the role, creates a wallet and alerts admins',async()=>{
   query.mockResolvedValueOnce({rows:[]});
   clientQuery
+   .mockResolvedValueOnce({rows:[]}) // shared approval-settings lock
+   .mockResolvedValueOnce({rows:[]}) // central controls default OFF
+   .mockResolvedValueOnce({rows:[]}) // no duplicate licence
+   .mockResolvedValueOnce({rows:[]}) // no duplicate vehicle registration
    .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
    .mockResolvedValueOnce({rows:[]})
    .mockResolvedValueOnce({rows:[]})
@@ -201,14 +205,14 @@ describe('rider application registration and approval',()=>{
   expect(result).toMatchObject({user_id:userId,kyc_status:'pending'});
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/id.pdf',userId,'rider-document','document','Rider identity document');
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/license.pdf',userId,'license-document','document','Rider driving licence');
-  expect(clientQuery.mock.calls[0][0]).toContain("VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,'pending',FALSE)");
+  expect(clientQuery.mock.calls[4][0]).toContain("VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,'pending',FALSE)");
   expect(clientQuery.mock.calls[0][1]).toContain('+220871234567');
   expect(clientQuery.mock.calls[0][1]).toContain('+220831234567');
   expect(JSON.parse(clientQuery.mock.calls[0][1][16])).toEqual({instagram:'https://instagram.com/gambia.rider',whatsapp:'https://wa.me/220831234567'});
-  expect(clientQuery.mock.calls[1][0]).toContain("name = 'rider'");
-  expect(clientQuery.mock.calls[2][0]).toContain('INSERT INTO wallets');
-  expect(clientQuery.mock.calls[3][0]).toContain('rider_application_submitted');
-  expect(clientQuery.mock.calls[3][0]).toContain("r.name IN ('admin','super_admin','moderator')");
+  expect(clientQuery.mock.calls[5][0]).toContain("name = 'rider'");
+  expect(clientQuery.mock.calls[6][0]).toContain('INSERT INTO wallets');
+  expect(clientQuery.mock.calls[7][0]).toContain('rider_application_submitted');
+  expect(clientQuery.mock.calls[7][0]).toContain("r.name IN ('admin','super_admin','moderator')");
  });
  test('rejects a non-migrated or invalid Gambian rider mobile number before creating a record',async()=>{
   await expect(register(userId,{mobileNumber:'+2201234567',whatsappNumber:'+220871234567'}))
