@@ -354,6 +354,23 @@ async function reject(vendorId, actor, reason) {
   return updated;
 }
 
+async function requestCorrection(vendorId, actor, message) {
+  const note=String(message||'').trim();
+  if(!note) throw new AppError('Please explain what the vendor must correct.',400,'VALIDATION_ERROR');
+  const {rows:[before]}=await query('SELECT * FROM vendors WHERE user_id=$1',[vendorId]);
+  if(!before) throw new AppError('Vendor not found.',404,'VENDOR_NOT_FOUND');
+  const {rows:[updated]}=await query(
+    "UPDATE vendors SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 RETURNING *",
+    [actor.id,note,vendorId]
+  );
+  await query(
+    "INSERT INTO notifications(user_id,type,title,body,reference_type,reference_id) VALUES($1,'vendor_correction_requested','More information needed for your vendor application',$2,'vendor',$1)",
+    [vendorId,note]
+  );
+  await actorLog(actor,'vendor.correction_requested',vendorId,before,updated);
+  return updated;
+}
+
 async function suspend(vendorId, actor, reason) {
   if (!reason?.trim()) throw new AppError('Suspension reason is required.', 400, 'VALIDATION_ERROR');
   const { rows } = await query('SELECT * FROM vendors WHERE user_id = $1', [vendorId]);
@@ -457,4 +474,4 @@ async function getAnalytics(vendorId, { period = '30d' } = {}) {
   };
 }
 
-module.exports = { register, getById, list, updateProfile, approve, reject, suspend, reinstate, getAnalytics };
+module.exports = { register, getById, list, updateProfile, approve, reject, requestCorrection, suspend, reinstate, getAnalytics };
