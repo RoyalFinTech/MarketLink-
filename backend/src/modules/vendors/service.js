@@ -264,8 +264,11 @@ async function list({ page = 1, limit = 20, search, kycStatus, category, isOpen,
 async function updateProfile(userId, data) {
   if (data.logoUrl !== undefined) await assertOwnedUploadReference(data.logoUrl,userId,'vendor-logo','image','Vendor logo');
   if (data.bannerUrl !== undefined) await assertOwnedUploadReference(data.bannerUrl,userId,'banner','image','Vendor banner');
+  if (data.idDocumentUrl !== undefined && data.idDocumentUrl) await assertOwnedUploadReference(data.idDocumentUrl,userId,'vendor-document','document','Vendor identity document');
+  if (data.shopPhotoUrl !== undefined && data.shopPhotoUrl) await assertOwnedUploadReference(data.shopPhotoUrl,userId,'vendor-logo','image','Vendor shop photo');
   const allowed = {
-    businessName: 'business_name', businessCategory: 'business_category',
+    businessName: 'business_name', businessCategory: 'business_category', nationalId:'national_id',
+    idDocumentUrl:'id_document_url', shopPhotoUrl:'shop_photo_url',
     businessCategoryGroup: 'business_category_group', whatsappNumber: 'whatsapp_number',
     businessAddress: 'business_address', phone: 'phone', email: 'email',
     description: 'description', servicesOffered: 'services_offered', workingDays: 'working_days', openingTime: 'opening_time', closingTime: 'closing_time', logoUrl: 'logo_url', bannerUrl: 'banner_url',
