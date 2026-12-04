@@ -107,7 +107,7 @@ describe('product category filtering',()=>{
  });
 
  test('vendor product edits return their listed price and effective customer price without Admin audit fields',async()=>{
-  query.mockResolvedValueOnce({rows:[{vendor_id:'vendor-1'}]}).mockResolvedValueOnce({rows:[{
+  query.mockResolvedValueOnce({rows:[{vendor_id:'vendor-1',price:'100.00',compare_at_price:null}]}).mockResolvedValueOnce({rows:[{
    id:'product-1',vendor_id:'vendor-1',price:'100.00',admin_price_override:'125.00',
    admin_price_override_enabled:true,admin_price_override_by:'admin-id',
    admin_price_override_at:'2026-11-23T16:00:00.000Z',admin_price_override_note:'Private reason'
