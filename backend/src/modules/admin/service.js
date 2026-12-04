@@ -570,7 +570,7 @@ async function updateApprovalControls(input, actor) {
     };
     const { rows:[saved] } = await client.query(
       `INSERT INTO system_settings(key,value,category,updated_by)
-       VALUES('approval_controls',$1::jsonb,'approval',$2)
+       VALUES('approval_controls',$1::jsonb,'approval',(SELECT user_id FROM admins WHERE user_id=$2))
        ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,category='approval',updated_by=EXCLUDED.updated_by,updated_at=now()
        RETURNING updated_at,updated_by`,
       [JSON.stringify(next),actor.id]
