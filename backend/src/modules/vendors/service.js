@@ -86,6 +86,7 @@ async function register(userId, data) {
   if (existing.length) throw new AppError('A vendor profile already exists for this account.', 409, 'VENDOR_EXISTS');
 
   return withTransaction(async (client) => {
+    await client.query("SELECT pg_advisory_xact_lock_shared(hashtext('marketlink_approval_controls'))");
     const { rows:[approvalSetting] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' LIMIT 1");
     const controls = approvalSetting && approvalSetting.value && typeof approvalSetting.value === 'object' ? approvalSetting.value : {};
     const screening = screenVendor({businessName,businessAddress,phone:normalizedBusinessPhone,nationalId,idDocumentUrl,shopPhotoUrl,businessCategory:resolvedBusinessCategory});
