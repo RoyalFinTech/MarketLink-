@@ -78,4 +78,46 @@ describe('vendor application registration and approval',()=>{
   expect(query.mock.calls[2][0]).toContain('vendor_approved');
   expect(query.mock.calls[3][1][2]).toBe('vendor.approved');
  });
+ test('auto-approves a vendor only when the switch is ON and every screening check passes',async()=>{
+  query.mockResolvedValueOnce({rows:[{name:'Groceries',parent_name:'Food'}]}).mockResolvedValueOnce({rows:[]});
+  clientQuery
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{value:{vendorAutoApprove:true}}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'approved'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]});
+  const result=await register(userId,{
+   businessName:'Bakoteh Fresh Shop',businessCategory:'Groceries',businessAddress:'Bakoteh, Kanifing Municipality',
+   phone:'+220871234567',nationalId:'GM-ID-12345',
+   idDocumentUrl:'https://api.marketlink.test/id.pdf',shopPhotoUrl:'https://api.marketlink.test/shop.jpg'
+  });
+  expect(result.kyc_status).toBe('approved');
+  expect(clientQuery.mock.calls[6][0]).toContain("SET kyc_status='approved'");
+  expect(clientQuery.mock.calls[7][0]).toContain('vendor_approved');
+  expect(clientQuery.mock.calls[8][0]).toContain('vendor.auto_approved');
+ });
+
+ test('keeps a vendor pending when auto-approval is ON but identity evidence is missing',async()=>{
+  query.mockResolvedValueOnce({rows:[{name:'Groceries',parent_name:'Food'}]}).mockResolvedValueOnce({rows:[]});
+  clientQuery
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{value:{vendorAutoApprove:true}}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]});
+  const result=await register(userId,{
+   businessName:'Bakoteh Fresh Shop',businessCategory:'Groceries',businessAddress:'Bakoteh, Kanifing Municipality',
+   phone:'+220871234567',nationalId:'GM-ID-12345',shopPhotoUrl:'https://api.marketlink.test/shop.jpg'
+  });
+  expect(result.kyc_status).toBe('pending');
+  expect(clientQuery.mock.calls.some(([sql])=>/SET kyc_status='approved'/i.test(sql))).toBe(false);
+  expect(clientQuery.mock.calls[6][0]).toContain('vendor_application_submitted');
+ });
+
 });
