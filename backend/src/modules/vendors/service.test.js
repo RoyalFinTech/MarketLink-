@@ -20,6 +20,8 @@ describe('vendor application registration and approval',()=>{
    .mockResolvedValueOnce({rows:[{name:'Groceries',parent_name:'Food'}]})
    .mockResolvedValueOnce({rows:[]});
   clientQuery
+   .mockResolvedValueOnce({rows:[]}) // shared approval-settings lock
+   .mockResolvedValueOnce({rows:[]}) // central controls default OFF
    .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
    .mockResolvedValueOnce({rows:[]})
    .mockResolvedValueOnce({rows:[]})
@@ -34,15 +36,15 @@ describe('vendor application registration and approval',()=>{
   expect(result).toMatchObject({user_id:userId,kyc_status:'pending'});
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/id.pdf',userId,'vendor-document','document','Vendor identity document');
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/shop.jpg',userId,'vendor-logo','image','Vendor shop photo');
-  expect(clientQuery.mock.calls[0][0]).toContain("VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,'pending')");
+  expect(clientQuery.mock.calls[2][0]).toContain("VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,'pending')");
   expect(clientQuery.mock.calls[0][1]).toContain('+220871234567');
   expect(clientQuery.mock.calls[0][1]).toContain('+220831234567');
   expect(clientQuery.mock.calls[0][1]).toContain(13.43313);
   expect(JSON.parse(clientQuery.mock.calls[0][1][19])).toEqual({facebook:'https://facebook.com/bakotehshop',whatsapp:'https://wa.me/220831234567'});
-  expect(clientQuery.mock.calls[1][0]).toContain("name = 'vendor'");
-  expect(clientQuery.mock.calls[2][0]).toContain('INSERT INTO wallets');
-  expect(clientQuery.mock.calls[3][0]).toContain('vendor_application_submitted');
-  expect(clientQuery.mock.calls[3][0]).toContain("r.name IN ('admin','super_admin','moderator')");
+  expect(clientQuery.mock.calls[3][0]).toContain("name = 'vendor'");
+  expect(clientQuery.mock.calls[4][0]).toContain('INSERT INTO wallets');
+  expect(clientQuery.mock.calls[5][0]).toContain('vendor_application_submitted');
+  expect(clientQuery.mock.calls[5][0]).toContain("r.name IN ('admin','super_admin','moderator')");
  });
  test('blocks duplicate vendor applications for the same account',async()=>{
   query.mockResolvedValueOnce({rows:[{user_id:userId}]});
