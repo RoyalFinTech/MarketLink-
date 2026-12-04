@@ -270,6 +270,12 @@ router.post('/:id/reject',
  *     tags: [Vendors]
  *     security: [{ bearerAuth: [] }]
  */
+router.post('/:id/request-correction',
+  authenticate, authorize(...ADMIN),
+  [param('id').isUUID(),body('message').trim().notEmpty().isLength({max:1000})],
+  validate, ctrl.requestCorrection
+);
+
 router.post('/:id/suspend',
   authenticate, authorize('admin', 'super_admin'),
   [
