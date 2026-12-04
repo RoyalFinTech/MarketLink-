@@ -222,6 +222,33 @@ describe('scoped moderator access to private KYC files',()=>{
    .resolves.toMatchObject({contentType:'application/pdf'});
  });
 
+ test.each([
+  ['vendor-logo','FROM vendors v WHERE'],
+  ['rider-photo','FROM riders r WHERE']
+ ])('allows moderator to view only an attached %s application photo',async(purpose,expectedSql)=>{
+  const photoFile={...file,purpose,content_bytes:Buffer.from('image-bytes'),content_type:'image/jpeg',file_type:'image'};
+  query.mockImplementation(async(sql)=>{
+   if(sql.startsWith('SELECT * FROM file_uploads'))return{rows:[photoFile]};
+   if(sql.includes(expectedSql))return{rows:[{in_use:true}]};
+   return{rows:[]};
+  });
+  await expect(getFile(fileId,'moderator-user',['moderator']))
+   .resolves.toMatchObject({contentType:'image/jpeg'});
+ });
+ test.each([
+  ['vendor-logo','FROM vendors v WHERE'],
+  ['rider-photo','FROM riders r WHERE']
+ ])('denies moderator access to an unattached %s photo',async(purpose,expectedSql)=>{
+  const photoFile={...file,purpose,content_bytes:Buffer.from('image-bytes'),content_type:'image/jpeg',file_type:'image'};
+  query.mockImplementation(async(sql)=>{
+   if(sql.startsWith('SELECT * FROM file_uploads'))return{rows:[photoFile]};
+   if(sql.includes(expectedSql))return{rows:[{in_use:false}]};
+   return{rows:[]};
+  });
+  await expect(getFile(fileId,'moderator-user',['moderator']))
+   .rejects.toMatchObject({statusCode:403,code:'FORBIDDEN'});
+ });
+
  test('denies moderator access to affiliate marketer KYC documents',async()=>{
   const affiliateFile={...file,purpose:'affiliate-document',content_bytes:Buffer.from('%PDF-test')};
   query.mockImplementation(async(sql)=>{
