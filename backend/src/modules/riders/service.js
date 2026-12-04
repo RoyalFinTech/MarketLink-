@@ -653,6 +653,23 @@ async function reject(riderId, actor, reason) {
   return updated;
 }
 
+async function requestCorrection(riderId, actor, message) {
+  const note=String(message||'').trim();
+  if(!note) throw new AppError('Please explain what the rider must correct.',400,'VALIDATION_ERROR');
+  const {rows:[before]}=await query('SELECT * FROM riders WHERE user_id=$1',[riderId]);
+  if(!before) throw new AppError('Rider not found.',404,'RIDER_NOT_FOUND');
+  const {rows:[updated]}=await query(
+    "UPDATE riders SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 RETURNING *",
+    [actor.id,note,riderId]
+  );
+  await query(
+    "INSERT INTO notifications(user_id,type,title,body,reference_type,reference_id) VALUES($1,'rider_correction_requested','More information needed for your rider application',$2,'rider',$1)",
+    [riderId,note]
+  );
+  await auditLog(actor,'rider.correction_requested',riderId,before,updated);
+  return updated;
+}
+
 async function suspend(riderId, actor, reason) {
   if (!reason?.trim()) throw new AppError('Reason required.', 400, 'VALIDATION_ERROR');
   const { rows } = await query('SELECT * FROM riders WHERE user_id = $1', [riderId]);
@@ -687,5 +704,5 @@ async function reinstate(riderId, actor) {
 module.exports = {
   register, getById, list, updateProfile, setAvailability, updateLocation,
   getDeliveryPricing, updateDeliveryPricing,
-  getDeliveryHistory, getEarnings, approve, reject, suspend, reinstate,
+  getDeliveryHistory, getEarnings, approve, reject, requestCorrection, suspend, reinstate,
 };
