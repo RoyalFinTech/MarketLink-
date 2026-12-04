@@ -3200,8 +3200,8 @@
     if(!apiOk()){box.style.display='block';box.textContent='Sign in to receive a category suggestion.';return;}
     box.style.display='block';box.textContent='Checking for a possible category…';
     try{
-      var base=String(window.ML_API_URL||'https://marketlink-gambia.onrender.com/api/v1').replace(/\\/+$/,'');
-      if(!/\\/api\\/v1$/.test(base))base+='/api/v1';
+      var base=String(window.ML_API_URL||'https://marketlink-gambia.onrender.com/api/v1').replace(/\/+$/,'');
+      if(base.slice(-7)!=='/api/v1')base+='/api/v1';
       var response=await fetch(base+'/products/category-suggestion',{method:'POST',headers:{Authorization:'Bearer '+ML_API.getAccessToken(),'Content-Type':'application/json'},body:JSON.stringify({name:name.value.trim(),description:description&&description.value.trim()||''})});
       var payload=await response.json();if(!response.ok||payload.success===false)throw new Error(payload.error||'Suggestion service is unavailable.');
       var suggestion=payload.data||{};
