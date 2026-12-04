@@ -87,9 +87,20 @@ async function create({ vendorId, categoryId, brandId, name, description, price,
   });
 }
 async function update(id, vendorId, isAdmin, fields) {
-  const { rows } = await query('SELECT vendor_id FROM products WHERE id=$1', [id]);
+  const { rows } = await query('SELECT vendor_id,price,compare_at_price FROM products WHERE id=$1', [id]);
   if (!rows.length) throw new AppError('Product not found.',404,'PRODUCT_NOT_FOUND');
   if (!isAdmin && rows[0].vendor_id !== vendorId) throw new AppError('Forbidden.',403,'FORBIDDEN');
+  const nextPrice=fields.price===undefined?Number(rows[0].price):Number(fields.price);
+  const nextCompare=fields.compareAtPrice===undefined&&fields.compare_at_price===undefined
+    ? (rows[0].compare_at_price==null?null:Number(rows[0].compare_at_price))
+    : Number(fields.compareAtPrice===undefined?fields.compare_at_price:fields.compareAtPrice);
+  if(!Number.isFinite(nextPrice)||nextPrice<=0)throw new AppError('Product selling price must be greater than zero.',400,'INVALID_PRODUCT_PRICE');
+  if(nextCompare!==null&&(!Number.isFinite(nextCompare)||nextCompare<=nextPrice))throw new AppError('Compare-at price must be higher than the selling price.',400,'INVALID_COMPARE_AT_PRICE');
+  const nextCategory=fields.categoryId===undefined&&fields.category_id===undefined?null:Number(fields.categoryId===undefined?fields.category_id:fields.categoryId);
+  if(nextCategory!==null){
+    const {rows:[category]}=await query('SELECT id FROM categories WHERE id=$1 AND is_active=TRUE AND deleted_at IS NULL',[nextCategory]);
+    if(!category)throw new AppError('Choose an active MarketLink category.',400,'INVALID_PRODUCT_CATEGORY');
+  }
   const allowed = ['name','description','price','compare_at_price','category_id','brand_id','sku'];
   const sets=[], params=[]; let pi=1;
   for (const [k,v] of Object.entries(fields)) { const col=k.replace(/([A-Z])/g,'_$1').toLowerCase(); if(allowed.includes(col)){sets.push(`${col}=$${pi++}`);params.push(v);} }
