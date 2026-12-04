@@ -37,10 +37,10 @@ describe('vendor application registration and approval',()=>{
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/id.pdf',userId,'vendor-document','document','Vendor identity document');
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/shop.jpg',userId,'vendor-logo','image','Vendor shop photo');
   expect(clientQuery.mock.calls[2][0]).toContain("VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,'pending')");
-  expect(clientQuery.mock.calls[0][1]).toContain('+220871234567');
-  expect(clientQuery.mock.calls[0][1]).toContain('+220831234567');
-  expect(clientQuery.mock.calls[0][1]).toContain(13.43313);
-  expect(JSON.parse(clientQuery.mock.calls[0][1][19])).toEqual({facebook:'https://facebook.com/bakotehshop',whatsapp:'https://wa.me/220831234567'});
+  expect(clientQuery.mock.calls[2][1]).toContain('+220871234567');
+  expect(clientQuery.mock.calls[2][1]).toContain('+220831234567');
+  expect(clientQuery.mock.calls[2][1]).toContain(13.43313);
+  expect(JSON.parse(clientQuery.mock.calls[2][1][19])).toEqual({facebook:'https://facebook.com/bakotehshop',whatsapp:'https://wa.me/220831234567'});
   expect(clientQuery.mock.calls[3][0]).toContain("name = 'vendor'");
   expect(clientQuery.mock.calls[4][0]).toContain('INSERT INTO wallets');
   expect(clientQuery.mock.calls[5][0]).toContain('vendor_application_submitted');
