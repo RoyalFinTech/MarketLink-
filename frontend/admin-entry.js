@@ -397,7 +397,12 @@
       var riderQueue=await adminRequest('/riders/admin/applications?page=1&limit=50&kycStatus=pending','GET')||{};
       var pendingVendors=Array.isArray(vendorQueue.items)?vendorQueue.items:[];
       var pendingRiders=Array.isArray(riderQueue.items)?riderQueue.items:[];
-      function docLink(url,label){url=String(url||'');return /^https:\/\//i.test(url)?'<a href="'+adminSafe(url)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'<span>'+label+': Not supplied</span>';}
+      function docLink(url,label){
+        url=String(url||'');
+        var match=url.match(/\\/uploads\\/([0-9a-f-]{36})\\/content(?:$|[?#])/i);
+        if(!match)return '<span>'+label+': Not supplied or unavailable</span>';
+        return '<button type="button" class="ml-btn ml-btn-secondary" data-file-id="'+match[1]+'" onclick="window.__ML_ADMIN_OPEN_KYC_FILE(this.dataset.fileId)">'+label+'</button>';
+      }
       function switchCard(id,title,description){return '<label class="ml-profile-card" style="display:flex;gap:13px;align-items:flex-start;padding:16px;margin:10px 0;cursor:pointer"><input type="checkbox" id="ml-approval-'+id+'" '+(p[id]===true?'checked':'')+' style="width:20px;height:20px;flex:0 0 auto;margin-top:2px"><span style="display:block"><b>'+title+'</b><small style="display:block;color:var(--mu);margin-top:5px;line-height:1.5">'+description+'</small></span></label>';}
       root.innerHTML='<div class="ml-premium-home">'+
         '<div class="ml-eyebrow">MARKETPLACE GOVERNANCE</div><div class="ml-section-head"><div><h3>Application & product approvals</h3><p style="color:var(--mu);margin:5px 0">Each switch controls the automatic decision path. It never bypasses the screening checks.</p></div><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_APPROVAL_CONTROLS()">↻ Refresh</button></div>'+
@@ -419,6 +424,22 @@
     }catch(e){root.innerHTML='<div class="ml-empty"><b>Approval controls unavailable</b><span>'+adminSafe(e.message||'Could not load approval settings.')+'</span><button class="ml-btn ml-btn-primary" style="margin-top:10px" onclick="window.__ML_ADMIN_APPROVAL_CONTROLS()">Retry</button></div>';}
   }
   window.__ML_ADMIN_APPROVAL_CONTROLS=adminApprovalControlsView;
+  window.__ML_ADMIN_OPEN_KYC_FILE=async function(fileId){
+    var popup=window.open('about:blank','_blank');
+    if(!popup){if(window.toast)window.toast('Allow pop-ups to securely view this application document.','error');return;}
+    try{
+      var token=window.ML_API&&typeof ML_API.getAccessToken==='function'?ML_API.getAccessToken():null;
+      if(!token)throw new Error('Your Admin session has expired. Sign in again.');
+      var base=String(window.ML_API_URL||'https://marketlink-gambia.onrender.com/api/v1').replace(/\\/+$/,'');
+      if(base.slice(-7)!=='/api/v1')base+='/api/v1';
+      var response=await fetch(base+'/uploads/'+encodeURIComponent(fileId)+'/content',{headers:{Authorization:'Bearer '+token}});
+      if(!response.ok)throw new Error(response.status===403?'You are not authorised to view this document.':'The document could not be opened.');
+      var blob=await response.blob(),objectUrl=URL.createObjectURL(blob);
+      popup.document.title='MarketLink application document';
+      popup.location.replace(objectUrl);
+      window.setTimeout(function(){URL.revokeObjectURL(objectUrl);},60000);
+    }catch(e){try{popup.close();}catch(_){}if(window.toast)window.toast(e.message||'Secure document viewing failed.','error');}
+  };
   window.__ML_ADMIN_KYC_ACTION=async function(type,id,action){
     var base=type==='vendor'?'/vendors/':'/riders/';
     var message='';
