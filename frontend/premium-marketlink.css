@@ -2937,6 +2937,11 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-product-detail-rating{color:#F5B83D;font-size:12px;font-weight:850;margin:3px 0 8px;}
 .ml-public-vendor-identity{display:flex;align-items:center;gap:11px;min-width:0;padding:2px 0 8px;}
 .ml-public-vendor-identity img{width:52px;height:52px;flex:0 0 52px;object-fit:contain;background:#fff;border:1px solid rgba(148,163,184,.28);border-radius:13px;padding:4px;box-sizing:border-box;}
+.ml-public-vendor-logo-wrap{position:relative;display:block;width:52px;height:52px;flex:0 0 52px;}
+.ml-public-vendor-logo-wrap>img{display:block;width:100%;height:100%;object-fit:contain;background:#fff;border:1px solid rgba(148,163,184,.28);border-radius:13px;padding:4px;box-sizing:border-box;}
+.ml-public-vendor-logo-fallback{display:none;width:52px;height:52px;flex:0 0 52px;align-items:center;justify-content:center;border:1px solid rgba(148,163,184,.28);border-radius:13px;background:var(--sfl,rgba(148,163,184,.10));font-size:25px;box-sizing:border-box;}
+.ml-public-vendor-logo-fallback.is-visible{display:flex;}
+
 .ml-public-vendor-identity span{min-width:0;display:block;}
 .ml-public-vendor-identity b{display:block;color:#F8FAFC;font-size:13px;overflow-wrap:anywhere;}
 .ml-public-vendor-identity small{display:block;color:#91A4B4;font-size:10px;margin-top:3px;}
@@ -3146,3 +3151,12 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-affiliate-dashboard-art{display:flex;align-items:center;justify-content:center;min-width:0;}
 .ml-affiliate-dashboard-art svg{display:block;width:100%;max-width:190px;height:auto;max-height:145px;}
 @media(max-width:520px){.ml-affiliate-dashboard-hero{grid-template-columns:minmax(0,1fr) 112px;padding:14px 12px;gap:5px}.ml-affiliate-dashboard-copy>b{font-size:14px}.ml-affiliate-dashboard-copy>p{font-size:10px}.ml-affiliate-dashboard-art svg{max-height:112px}.ml-affiliate-dashboard-trust span{font-size:7px;padding:4px 6px}}
+
+
+/* Product-detail vendor identity follows the selected MarketLink theme. */
+.ml-public-vendor-meta{display:flex;gap:9px;align-items:flex-start;color:var(--ml-ui-text,var(--tx));font-size:11px;line-height:1.55;}
+.ml-public-vendor-meta-title{color:var(--ml-ui-text,var(--tx));font-weight:800;}
+.ml-public-vendor-identity b{color:var(--ml-ui-text,var(--tx));}
+.ml-public-vendor-identity small,.ml-public-vendor-rating span{color:var(--ml-ui-muted,var(--mu));}
+#app.lm .ml-public-vendor-meta,#app.lm .ml-public-vendor-meta-title,#app.lm .ml-public-vendor-identity b{color:#172B38!important;}
+#app.lm .ml-public-vendor-identity small,#app.lm .ml-public-vendor-rating span{color:#526975!important;}
