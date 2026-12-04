@@ -206,9 +206,9 @@ describe('rider application registration and approval',()=>{
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/id.pdf',userId,'rider-document','document','Rider identity document');
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/license.pdf',userId,'license-document','document','Rider driving licence');
   expect(clientQuery.mock.calls[4][0]).toContain("VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,'pending',FALSE)");
-  expect(clientQuery.mock.calls[0][1]).toContain('+220871234567');
-  expect(clientQuery.mock.calls[0][1]).toContain('+220831234567');
-  expect(JSON.parse(clientQuery.mock.calls[0][1][16])).toEqual({instagram:'https://instagram.com/gambia.rider',whatsapp:'https://wa.me/220831234567'});
+  expect(clientQuery.mock.calls[4][1]).toContain('+220871234567');
+  expect(clientQuery.mock.calls[4][1]).toContain('+220831234567');
+  expect(JSON.parse(clientQuery.mock.calls[4][1][16])).toEqual({instagram:'https://instagram.com/gambia.rider',whatsapp:'https://wa.me/220831234567'});
   expect(clientQuery.mock.calls[5][0]).toContain("name = 'rider'");
   expect(clientQuery.mock.calls[6][0]).toContain('INSERT INTO wallets');
   expect(clientQuery.mock.calls[7][0]).toContain('rider_application_submitted');
