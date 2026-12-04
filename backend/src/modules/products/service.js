@@ -54,6 +54,7 @@ async function create({ vendorId, categoryId, brandId, name, description, price,
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Date.now().toString(36);
   // Keep the product, inventory row, and primary photo atomic.
   return withTransaction(async (client) => {
+    await client.query("SELECT pg_advisory_xact_lock_shared(hashtext('marketlink_approval_controls'))");
     const { rows:[approvalSetting] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' LIMIT 1");
     const approvalControls = approvalSetting && approvalSetting.value && typeof approvalSetting.value === 'object' ? approvalSetting.value : {};
     const { rows:[category] } = await client.query('SELECT id FROM categories WHERE id=$1 AND is_active=TRUE AND deleted_at IS NULL',[categoryId]);
