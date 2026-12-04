@@ -224,9 +224,13 @@ async function list({ page = 1, limit = 20, search, kycStatus, isOnline, zone, i
 // ── UPDATE PROFILE ───────────────────────────────────────────────────
 async function updateProfile(userId, data) {
   if (data.profilePhotoUrl !== undefined) await assertOwnedUploadReference(data.profilePhotoUrl,userId,'profile-photo','image','Rider profile photo');
+  if (data.idDocumentUrl !== undefined && data.idDocumentUrl) await assertOwnedUploadReference(data.idDocumentUrl,userId,'rider-document','document','Rider identity document');
+  if (data.licenseDocumentUrl !== undefined && data.licenseDocumentUrl) await assertOwnedUploadReference(data.licenseDocumentUrl,userId,'license-document','document','Rider driving licence');
+  if (data.vehiclePhotoUrl !== undefined && data.vehiclePhotoUrl) await assertOwnedUploadReference(data.vehiclePhotoUrl,userId,'rider-photo','image','Rider vehicle photo');
   const allowed = {
     vehicleType: 'vehicle_type', plateNumber: 'plate_number',
-    licenseNumber: 'license_number', emergencyContact: 'emergency_contact',
+    licenseNumber: 'license_number', nationalId:'national_id', idDocumentUrl:'id_document_url',
+    licenseDocumentUrl:'license_document_url', vehiclePhotoUrl:'vehicle_photo_url', emergencyContact: 'emergency_contact',
     address: 'address', deliveryZone: 'delivery_zone', mobileNumber: 'mobile_number', whatsappNumber: 'whatsapp_number',
     profilePhotoUrl: 'profile_photo_url', socialLinks: 'social_links',
   };
