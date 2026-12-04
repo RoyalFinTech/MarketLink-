@@ -4330,9 +4330,10 @@ function renderVDash(){
   } else if(S.vSubTab==='products'){
     content='<div style="background:var(--sf);border-radius:13px;padding:13px;border:1px solid rgba(255,255,255,0.07);margin-bottom:13px;">'+
       '<div style="color:var(--tx);font-size:12px;font-weight:800;margin-bottom:10px;">➕ Add a product to your shop</div>'+
-      '<input class="inp" placeholder="Product name customers will recognise" id="vp-name" maxlength="200" style="margin-bottom:8px;">'+
+      '<input class="inp" placeholder="Product name customers will recognise" id="vp-name" maxlength="200" onblur="window.marketlinkSuggestProductCategory&&window.marketlinkSuggestProductCategory()" style="margin-bottom:8px;">'+
       '<label style="display:block;color:var(--mu);font-size:10px;font-weight:750;margin:2px 0 5px;">Product category</label>'+
       '<select class="inp" id="vp-category" onfocus="window.marketlinkLoadProductCategories&&window.marketlinkLoadProductCategories()" style="width:100%;box-sizing:border-box;margin-bottom:8px;"><option value="">Choose a category</option></select>'+
+      '<div id="vp-category-suggestion" role="status" aria-live="polite" style="display:none;font-size:11px;line-height:1.5;padding:9px 10px;border-radius:9px;background:var(--sf);border:1px solid var(--bd);margin:-2px 0 9px;color:var(--mu);"></div>'+
       '<textarea class="inp" placeholder="Describe the product, size, freshness or key details" id="vp-description" rows="3" maxlength="2000" style="display:block;width:100%;box-sizing:border-box;min-height:76px;max-height:125px;resize:vertical;line-height:1.45;margin-bottom:8px;"></textarea>'+
       '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;">'+
       '<input class="inp" placeholder="Selling price (D)" id="vp-price" type="number" min="0" step="0.01" inputmode="decimal" style="flex:1 1 120px;min-width:0;margin-bottom:0;">'+
