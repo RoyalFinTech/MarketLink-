@@ -2850,7 +2850,7 @@ function openCategory(cat){
         '<div style="flex:1;">'+
         '<div style="color:var(--tx);font-size:13px;font-weight:600;">'+p.name+'</div>'+
         '<div style="color:var(--mu);font-size:11px;margin-top:2px;line-height:1.3;">'+p.desc+'</div>'+
-        '<div style="color:#0D7377;font-size:13px;font-weight:700;margin-top:4px;">D '+p.price+'</div>'+
+        '<div style="color:#0D7377;font-size:13px;font-weight:700;margin-top:4px;">D '+p.price+(Number(p.compare_at_price)>Number(p.price)?' <s style="color:var(--mu);font-size:11px;font-weight:500;">D '+p.compare_at_price+'</s>':'')+'</div>'+
         '</div>'+
         '<div id="cprod-ctrl-'+p.id+'" onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:7px;flex-shrink:0;"></div>'+
         '</div>';
@@ -2922,7 +2922,7 @@ function openStore(id){
       '<div style="flex:1;">'+
       '<div style="color:var(--tx);font-size:13px;font-weight:600;">'+p.name+'</div>'+
       '<div style="color:var(--mu);font-size:11px;margin-top:2px;line-height:1.3;">'+p.desc+'</div>'+
-      '<div style="color:#0D7377;font-size:13px;font-weight:700;margin-top:4px;">D '+p.price+'</div>'+
+      '<div style="color:#0D7377;font-size:13px;font-weight:700;margin-top:4px;">D '+p.price+(Number(p.compare_at_price)>Number(p.price)?' <s style="color:var(--mu);font-size:11px;font-weight:500;">D '+p.compare_at_price+'</s>':'')+'</div>'+
       '</div>'+
       '<div id="sp-ctrl-'+p.id+'" onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:7px;flex-shrink:0;"></div>'+
       '</div>';
