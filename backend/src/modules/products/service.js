@@ -91,9 +91,11 @@ async function update(id, vendorId, isAdmin, fields) {
   if (!rows.length) throw new AppError('Product not found.',404,'PRODUCT_NOT_FOUND');
   if (!isAdmin && rows[0].vendor_id !== vendorId) throw new AppError('Forbidden.',403,'FORBIDDEN');
   const nextPrice=fields.price===undefined?Number(rows[0].price):Number(fields.price);
-  const nextCompare=fields.compareAtPrice===undefined&&fields.compare_at_price===undefined
+  const compareProvided=fields.compareAtPrice!==undefined||fields.compare_at_price!==undefined;
+  const compareInput=fields.compareAtPrice===undefined?fields.compare_at_price:fields.compareAtPrice;
+  const nextCompare=!compareProvided
     ? (rows[0].compare_at_price==null?null:Number(rows[0].compare_at_price))
-    : Number(fields.compareAtPrice===undefined?fields.compare_at_price:fields.compareAtPrice);
+    : (compareInput===null||compareInput===''?null:Number(compareInput));
   if(!Number.isFinite(nextPrice)||nextPrice<=0)throw new AppError('Product selling price must be greater than zero.',400,'INVALID_PRODUCT_PRICE');
   if(nextCompare!==null&&(!Number.isFinite(nextCompare)||nextCompare<=nextPrice))throw new AppError('Compare-at price must be higher than the selling price.',400,'INVALID_COMPARE_AT_PRICE');
   const nextCategory=fields.categoryId===undefined&&fields.category_id===undefined?null:Number(fields.categoryId===undefined?fields.category_id:fields.categoryId);
