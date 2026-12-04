@@ -262,6 +262,12 @@ async function list({ page = 1, limit = 20, search, kycStatus, category, isOpen,
 
 // ── UPDATE STORE PROFILE ─────────────────────────────────────────────
 async function updateProfile(userId, data) {
+  const kycUpdate=['nationalId','idDocumentUrl','shopPhotoUrl'].some(key=>data[key]!==undefined);
+  if(kycUpdate){
+    const {rows:[application]}=await query('SELECT kyc_status FROM vendors WHERE user_id=$1',[userId]);
+    if(!application)throw new AppError('Vendor application not found.',404,'VENDOR_NOT_FOUND');
+    if(application.kyc_status!=='pending')throw new AppError('KYC documents can only be changed while your application is pending Admin review.',403,'KYC_UPDATE_NOT_ALLOWED');
+  }
   if (data.logoUrl !== undefined) await assertOwnedUploadReference(data.logoUrl,userId,'vendor-logo','image','Vendor logo');
   if (data.bannerUrl !== undefined) await assertOwnedUploadReference(data.bannerUrl,userId,'banner','image','Vendor banner');
   if (data.idDocumentUrl !== undefined && data.idDocumentUrl) await assertOwnedUploadReference(data.idDocumentUrl,userId,'vendor-document','document','Vendor identity document');
@@ -362,6 +368,7 @@ async function requestCorrection(vendorId, actor, message) {
   if(!note) throw new AppError('Please explain what the vendor must correct.',400,'VALIDATION_ERROR');
   const {rows:[before]}=await query('SELECT * FROM vendors WHERE user_id=$1',[vendorId]);
   if(!before) throw new AppError('Vendor not found.',404,'VENDOR_NOT_FOUND');
+  if(before.kyc_status==='approved')throw new AppError('Approved vendor credentials must be reviewed through the suspension and compliance process.',409,'KYC_ALREADY_APPROVED');
   const {rows:[updated]}=await query(
     "UPDATE vendors SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 RETURNING *",
     [actor.id,note,vendorId]
