@@ -384,6 +384,37 @@
       (rows.length?'<div class="ml-profile-card">'+rows.map(function(x){return '<div class="ml-profile-row"><div class="ico">🛡️</div><div class="copy"><b>'+adminSafe(x.action||'Admin action')+'</b><span>'+adminSafe(x.actor_name||x.actor_id||'Administrator')+' · '+adminSafe(x.entity_type||'system')+'</span><small>'+adminSafe(x.created_at?new Date(x.created_at).toLocaleString():'')+'</small></div></div>';}).join('')+'</div>':'<div class="ml-empty"><b>No audit entries</b><span>No administrative activity was returned.</span></div>')+'</div>';
     }catch(e){root.innerHTML='<div class="ml-empty"><b>Audit trail unavailable</b><span>'+adminSafe(e.error||e.message||'Could not load audit records.')+'</span></div>';}
   }
+  async function adminApprovalControlsView(){
+    var root=document.getElementById('adash-body');if(!root)return;
+    root.innerHTML='<div class="ml-premium-home"><h3>Application & product approvals</h3><p>Loading approval controls…</p></div>';
+    try{
+      var p=await adminRequest('/admin/approval-controls','GET')||{};
+      function switchCard(id,title,description){return '<label class="ml-profile-card" style="display:flex;gap:13px;align-items:flex-start;padding:16px;margin:10px 0;cursor:pointer"><input type="checkbox" id="ml-approval-'+id+'" '+(p[id]===true?'checked':'')+' style="width:20px;height:20px;flex:0 0 auto;margin-top:2px"><span style="display:block"><b>'+title+'</b><small style="display:block;color:var(--mu);margin-top:5px;line-height:1.5">'+description+'</small></span></label>';}
+      root.innerHTML='<div class="ml-premium-home">'+
+        '<div class="ml-eyebrow">MARKETPLACE GOVERNANCE</div><div class="ml-section-head"><div><h3>Application & product approvals</h3><p style="color:var(--mu);margin:5px 0">Each switch controls the automatic decision path. It never bypasses the screening checks.</p></div><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_APPROVAL_CONTROLS()">↻ Refresh</button></div>'+
+        '<div class="ml-stat-grid"><div class="ml-stat"><div class="ml-stat-label">Vendor auto-approval</div><div class="ml-stat-value">'+(p.vendorAutoApprove?'ON':'OFF')+'</div></div><div class="ml-stat"><div class="ml-stat-label">Rider auto-approval</div><div class="ml-stat-value">'+(p.riderAutoApprove?'ON':'OFF')+'</div></div><div class="ml-stat"><div class="ml-stat-label">Product auto-approval</div><div class="ml-stat-value">'+(p.productAutoApprove?'ON':'OFF')+'</div></div></div>'+
+        '<div class="ml-profile-card" style="padding:16px;margin-top:14px"><h4 style="margin:0 0 5px">Vendor & rider applications</h4><p style="color:var(--mu);margin:0">Only complete submissions that pass required-field and consistency screening can be auto-approved. Missing or uncertain documents remain pending for Admin inspection.</p>'+
+        switchCard('vendorAutoApprove','Vendor auto-approval','When enabled, a vendor application is approved automatically only when all required checks pass. Possible duplicate identity records remain in the review queue.')+
+        switchCard('riderAutoApprove','Rider auto-approval','When enabled, a rider application is approved automatically only when identity/licence document fields, vehicle details and contact checks pass. Possible duplicate records remain pending.')+
+        '</div><div class="ml-profile-card" style="padding:16px;margin-top:14px"><h4 style="margin:0 0 5px">Product listings</h4><p style="color:var(--mu);margin:0">Auto-approval requires an active category, product image, valid name and price, sensible old-price relationship and description. Possible duplicates remain pending.</p>'+
+        switchCard('productAutoApprove','Product auto-approval','Approve only product listings that pass all automated screening checks. Admin review remains available for pending listings.')+
+        '</div><div class="ml-profile-card" style="padding:16px;margin-top:14px;border-color:rgba(217,154,42,.55)"><h4 style="margin:0 0 5px">Affiliate marketer applications</h4><p style="margin:0;color:var(--mu)">Manual approval only. This rule is enforced by the backend and cannot be enabled from this screen.</p><div style="margin-top:9px;font-weight:800;color:var(--tx)">Auto-approval: OFF · Locked</div></div>'+
+        '<div class="ml-profile-card" style="padding:14px;margin-top:14px"><p style="margin:0 0 12px;color:var(--mu)">Important: automated checks do not prove that government IDs, driving licences, business documents or vehicle documents are genuine. Admin verification is still required where authenticity is uncertain.</p><button class="ml-btn ml-btn-primary" id="ml-approval-controls-save" onclick="window.__ML_ADMIN_APPROVAL_CONTROLS_SAVE()">Save approval controls</button></div>'+
+        '<small style="display:block;color:var(--mu);margin-top:10px">Last updated: '+adminSafe(p.updatedAt?new Date(p.updatedAt).toLocaleString():'Not yet changed')+'</small></div>';
+    }catch(e){root.innerHTML='<div class="ml-empty"><b>Approval controls unavailable</b><span>'+adminSafe(e.message||'Could not load approval settings.')+'</span><button class="ml-btn ml-btn-primary" style="margin-top:10px" onclick="window.__ML_ADMIN_APPROVAL_CONTROLS()">Retry</button></div>';}
+  }
+  window.__ML_ADMIN_APPROVAL_CONTROLS=adminApprovalControlsView;
+  window.__ML_ADMIN_APPROVAL_CONTROLS_SAVE=async function(){
+    var ids=['vendorAutoApprove','riderAutoApprove','productAutoApprove'];
+    var payload={};ids.forEach(function(id){var el=document.getElementById('ml-approval-'+id);payload[id]=!!(el&&el.checked);});
+    var button=document.getElementById('ml-approval-controls-save');if(button){button.disabled=true;button.textContent='Saving…';}
+    try{
+      await adminRequest('/admin/approval-controls','PUT',payload);
+      if(window.toast)window.toast('Approval controls saved. Screening requirements remain enforced.','success');
+      await adminApprovalControlsView();
+    }catch(e){if(window.toast)window.toast(e.message||'Could not save approval controls.','error');if(button){button.disabled=false;button.textContent='Save approval controls';}}
+  };
+
   async function adminCommissionSettingsView(){
     var root=document.getElementById('adash-body');if(!root)return;
     root.innerHTML='<div class="ml-premium-home"><h3>Commission control</h3><p>Loading protected finance settings…</p></div>';
@@ -1285,6 +1316,7 @@
     var routes = {
       overview: function () { if (api.adminRefresh) api.adminRefresh(); },
       dispatch: adminSmartRiderDispatchView,
+      approvals: adminApprovalControlsView,
       audit: adminAuditView,
       support: adminSupportQueue,
       chat: adminChatView,
@@ -1363,6 +1395,7 @@
       '<button data-ml-admin-route="overview" class="is-active"><span>🏠</span>Overview</button>' +
       '<button data-ml-admin-route="vendors"><span>🏪</span>Vendor approvals</button>' +
       '<button data-ml-admin-route="riders"><span>🛵</span>Rider approvals</button>' +
+      '<button data-ml-admin-route="approvals"><span>🛡️</span>Approval controls</button>' +
       '<button data-ml-admin-route="dispatch"><span>⏱️</span>Smart Rider Dispatcher</button>' +
       '<button data-ml-admin-route="promotions"><span>🎯</span>Promotions</button>' +
       '<button data-ml-admin-route="affiliates"><span>🔗</span>Affiliate partners</button>' +
