@@ -8,6 +8,7 @@ const logger = require('../../utils/logger');
 const { assertOwnedUploadReference } = require('../uploads/service');
 const notificationsService = require('../notifications/service');
 const { normalizePhone } = require('../../utils/phone');
+const { screenRider } = require('../approvals/screening');
 const { normaliseDeliveryPricingPolicy, resolveRiderDeliveryTariff } = require('../../utils/deliveryPricingPolicy');
 function normalizeGambianContact(value, label) {
   if (value == null || String(value).trim() === '') return null;
@@ -67,7 +68,16 @@ async function register(userId, data) {
   if (existing.length) throw new AppError('A rider profile already exists for this account.', 409, 'RIDER_EXISTS');
 
   return withTransaction(async (client) => {
-    const { rows: [rider] } = await client.query(
+    const { rows:[approvalSetting] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' LIMIT 1");
+    const controls = approvalSetting && approvalSetting.value && typeof approvalSetting.value === 'object' ? approvalSetting.value : {};
+    const screening = screenRider({vehicleType,plateNumber,licenseNumber,nationalId,idDocumentUrl,licenseDocumentUrl,vehiclePhotoUrl,mobileNumber:normalizedMobileNumber,address});
+    for (const [code,value,column] of [['national_id',nationalId,'national_id'],['licence_number',licenseNumber,'license_number'],['vehicle_registration',plateNumber,'plate_number']]) {
+      if (!value) continue;
+      const { rows:[duplicate] } = await client.query(`SELECT user_id FROM riders WHERE lower(${column})=lower($1) AND user_id<>$2 LIMIT 1`,[value,userId]);
+      if (duplicate) { screening.checks.push({code:'duplicate_'+code,label:'Possible duplicate '+code.replace(/_/g,' '),status:'REVIEW'}); screening.outcome='REVIEW'; screening.requiresHumanReview=true; }
+    }
+    const autoApproved = controls.riderAutoApprove === true && screening.outcome === 'PASS';
+    let { rows: [rider] } = await client.query(
       `INSERT INTO riders
          (user_id, vehicle_type, plate_number, license_number, national_id,
           id_document_url, license_document_url, vehicle_photo_url, profile_photo_url,
@@ -89,16 +99,32 @@ async function register(userId, data) {
     await client.query(
       `INSERT INTO wallets (user_id) VALUES ($1) ON CONFLICT DO NOTHING`, [userId]);
 
-    // Notify administrators that a new rider application needs review.
-    await client.query(
-      `INSERT INTO notifications (user_id, type, title, body, reference_type, reference_id)
-       SELECT DISTINCT ur.user_id, 'rider_application_submitted', 'New rider application', $2, 'rider', $1
-       FROM user_roles ur JOIN roles r ON r.id = ur.role_id
-       WHERE r.name IN ('admin','super_admin','moderator')`,
-      [userId, `Rider application from user ${userId} is awaiting review.`]
-    );
-
-    logger.info('Rider registered', { userId, vehicleType });
+    if (autoApproved) {
+      const { rows:[approved] } = await client.query(
+        "UPDATE riders SET kyc_status='approved',kyc_reviewed_at=now(),kyc_notes='Automatically approved: required-field and consistency screening passed. Identity and licence authenticity still require independent verification.' WHERE user_id=$1 RETURNING *",
+        [userId]
+      );
+      rider = approved;
+      await client.query(
+        `INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id)
+         VALUES ($1,'rider_approved','Rider application approved','Your rider application passed the automatic screening checks. You can now access rider services.','rider',$1)`,
+        [userId]
+      );
+      await client.query(
+        `INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data)
+         VALUES(NULL,'system','rider.auto_approved','rider',$1,$2,$3)`,
+        [String(userId),JSON.stringify({kyc_status:'pending'}),JSON.stringify({kyc_status:'approved',screeningOutcome:screening.outcome,requiresHumanVerification:true})]
+      );
+    } else {
+      await client.query(
+        `INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id)
+         SELECT DISTINCT ur.user_id,'rider_application_submitted','New rider application',$2,'rider',$1
+         FROM user_roles ur JOIN roles r ON r.id=ur.role_id
+         WHERE r.name IN ('admin','super_admin','moderator')`,
+        [userId, `Rider application from user ${userId} is awaiting review (${screening.outcome}).`]
+      );
+    }
+    logger.info('Rider registered', { userId, vehicleType, approval:autoApproved?'auto-approved':screening.outcome });
     return rider;
   });
 }
