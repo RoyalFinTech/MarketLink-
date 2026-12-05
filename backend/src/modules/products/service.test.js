@@ -219,7 +219,7 @@ describe('product category filtering',()=>{
     compare_at_price:'130.00',category_id:17,approved_at:'2026-12-05T21:00:00.000Z'
    }]})
    .mockResolvedValueOnce({rows:[]});
-  const result=await require('./service').updateStatus('product-review-1','admin-1',{status:'active'});
+  const result=await require('./service').updateStatus('product-review-1',{id:'admin-1',role:'super_admin'},{status:'active'});
   expect(result.status).toBe('active');
   expect(tx.mock.calls[1][0]).toContain("CASE WHEN $1='active' THEN now() ELSE NULL END");
   expect(tx.mock.calls[2][0]).toContain('product.status_changed');
@@ -232,7 +232,7 @@ describe('product category filtering',()=>{
     id:'product-review-2',status:'pending_review',name:'Rice',price:'100.00',
     compare_at_price:null,category_id:17,active_category_id:17,primary_image_url:null
   }]});
-  await expect(require('./service').updateStatus('product-review-2','admin-1',{status:'active'}))
+  await expect(require('./service').updateStatus('product-review-2',{id:'admin-1',role:'admin'},{status:'active'}))
    .rejects.toMatchObject({statusCode:409,code:'PRODUCT_IMAGE_REQUIRED'});
   expect(tx).toHaveBeenCalledTimes(1);
  });
@@ -245,9 +245,15 @@ describe('product category filtering',()=>{
     compare_at_price:null,category_id:17,active_category_id:null,
     primary_image_url:'https://cdn.marketlink.test/rice.jpg'
   }]});
-  await expect(require('./service').updateStatus('product-review-3','admin-1',{status:'active'}))
+  await expect(require('./service').updateStatus('product-review-3',{id:'admin-1',role:'admin'},{status:'active'}))
    .rejects.toMatchObject({statusCode:409,code:'PRODUCT_CATEGORY_NOT_APPROVABLE'});
   expect(tx).toHaveBeenCalledTimes(1);
+ });
+
+ test('product status review rejects non-Admin actors at the service boundary',async()=>{
+  await expect(require('./service').updateStatus('product-review-4',{id:'moderator-1',role:'moderator'},{status:'active'}))
+   .rejects.toMatchObject({statusCode:403,code:'PRODUCT_REVIEW_FORBIDDEN'});
+  expect(withTransaction).not.toHaveBeenCalled();
  });
 
 });
