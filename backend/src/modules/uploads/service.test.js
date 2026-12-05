@@ -257,7 +257,7 @@ describe('scoped moderator access to private KYC files',()=>{
  });
 
  test.each([
-  ['vendor-logo','FROM vendors v WHERE'],
+  ['vendor-shop-photo','FROM vendors v WHERE'],
   ['rider-photo','FROM riders r WHERE']
  ])('allows moderator to view only an attached %s application photo',async(purpose,expectedSql)=>{
   const photoFile={...file,purpose,content_bytes:Buffer.from('image-bytes'),content_type:'image/jpeg',file_type:'image'};
