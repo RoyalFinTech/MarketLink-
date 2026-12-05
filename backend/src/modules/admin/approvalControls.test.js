@@ -107,7 +107,7 @@ describe('post-auto-approval credential verification',()=>{
     expect(result).toMatchObject({kind:'vendor',verified:true,kycStatus:'approved'});
     expect(verificationTx.mock.calls[3][0]).toContain('vendor.credentials_verified');
     expect(verificationTx.mock.calls[3][1][0]).toBe(admin.id);
-    expect(JSON.parse(tx.mock.calls[3][1][6])).toMatchObject({verified:true,kycStatusRemains:'approved'});
+    expect(JSON.parse(verificationTx.mock.calls[3][1][6])).toMatchObject({verified:true,kycStatusRemains:'approved'});
   });
 
   test('rejects moderators and blank verification notes',async()=>{
