@@ -423,6 +423,41 @@
         '<small style="display:block;color:var(--mu);margin-top:10px">Last updated: '+adminSafe(p.updatedAt?new Date(p.updatedAt).toLocaleString():'Not yet changed')+'</small></div>';
     }catch(e){root.innerHTML='<div class="ml-empty"><b>Approval controls unavailable</b><span>'+adminSafe(e.message||'Could not load approval settings.')+'</span><button class="ml-btn ml-btn-primary" style="margin-top:10px" onclick="window.__ML_ADMIN_APPROVAL_CONTROLS()">Retry</button></div>';}
   }
+
+  async function adminCredentialVerificationView(){
+    var root=document.getElementById('adash-body');if(!root)return;
+    root.innerHTML='<div class="ml-premium-home"><h3>Credential verification</h3><p>Loading auto-approved vendor and rider credentials…</p></div>';
+    try{
+      var result=await adminRequest('/admin/credential-verifications?page=1&limit=100','GET')||{};
+      var rows=Array.isArray(result.items)?result.items:[];
+      function secureDoc(url,label){
+        var match=String(url||'').match(/\\/uploads\\/([0-9a-f-]{36})\\/content(?:$|[?#])/i);
+        if(!match)return '<span style="color:var(--mu);font-size:11px">'+adminSafe(label)+': unavailable</span>';
+        return '<button type="button" class="ml-btn ml-btn-secondary" style="margin:3px" onclick="window.ML_Premium.viewApplicationDocument(\''+match[1]+'\',\''+adminSafe(label)+'\')">'+adminSafe(label)+'</button>';
+      }
+      root.innerHTML='<div class="ml-premium-home"><div class="ml-eyebrow">HUMAN CREDENTIAL CHECK</div><div class="ml-section-head"><div><h3>Auto-approved credentials</h3><p style="color:var(--mu);margin:5px 0">These vendors and riders passed basic screening and were auto-approved. Their identity, licence, business and vehicle documents still require an independent human check.</p></div><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CREDENTIAL_QUEUE()">↻ Refresh</button></div>'+
+        '<div class="ml-stat-grid"><div class="ml-stat"><div class="ml-stat-label">Awaiting verification</div><div class="ml-stat-value">'+rows.length+'</div></div><div class="ml-stat"><div class="ml-stat-label">Verification authority</div><div class="ml-stat-value">Admin</div></div></div>'+
+        (rows.length?rows.map(function(a){
+          var docs=secureDoc(a.id_document_url,'Identity document')+(a.kind==='vendor'?secureDoc(a.shop_photo_url,'Shop verification photo'):secureDoc(a.license_document_url,'Driving licence')+secureDoc(a.vehicle_photo_url,'Vehicle verification photo'));
+          var action=adminIsModeratorOnly()?'<span style="color:var(--mu);font-size:11px">Read-only: Admin records final verification</span>':'<button class="ml-btn ml-btn-primary" onclick="window.__ML_ADMIN_CREDENTIAL_VERIFY(\''+a.kind+'\',\''+a.applicant_id+'\')">Record human verification</button>';
+          return '<article class="ml-profile-card" style="padding:15px;margin:12px 0"><div class="ml-section-head"><div><b>'+adminSafe(a.business_or_vehicle||a.full_name||'Applicant')+'</b><p style="margin:4px 0;color:var(--mu);font-size:11px">'+(a.kind==='vendor'?'Vendor':'Rider')+' · '+adminSafe(a.full_name||'')+' · '+adminSafe(a.phone||'No phone')+'</p></div><span class="ml-access-assigned">Auto-approved</span></div>'+
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0;font-size:11px;color:var(--mu)"><span>Email: '+adminSafe(a.email||'Not supplied')+'</span><span>National ID: '+adminSafe(a.national_id||'Not supplied')+'</span><span>Address: '+adminSafe(a.address||'Not supplied')+'</span><span>Auto-approved: '+adminSafe(a.auto_approved_at?new Date(a.auto_approved_at).toLocaleString():'Date unavailable')+'</span></div>'+
+            '<div style="margin:10px 0">'+docs+'</div><div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">'+action+'</div></article>';
+        }).join(''):'<div class="ml-empty"><b>No credentials awaiting verification</b><span>New auto-approved vendor and rider applications that require a human check will appear here.</span></div>')+'</div>';
+    }catch(e){root.innerHTML='<div class="ml-empty"><b>Credential verification queue unavailable</b><span>'+adminSafe(e.message||'Could not load credential checks.')+'</span><button class="ml-btn ml-btn-primary" style="margin-top:10px" onclick="window.__ML_ADMIN_CREDENTIAL_QUEUE()">Retry</button></div>';}
+  }
+  window.__ML_ADMIN_CREDENTIAL_QUEUE=adminCredentialVerificationView;
+  window.__ML_ADMIN_CREDENTIAL_VERIFY=async function(kind,id){
+    if(adminIsModeratorOnly())return;
+    var notes=window.prompt('Describe the identity, licence, business or vehicle checks you completed (minimum 5 characters):');
+    if(notes===null)return;
+    if(String(notes).trim().length<5){if(window.toast)window.toast('Add meaningful verification notes before completing this action.','error');return;}
+    try{
+      await adminRequest('/admin/credential-verifications/'+encodeURIComponent(kind)+'/'+encodeURIComponent(id)+'/complete','POST',{notes:String(notes).trim()});
+      if(window.toast)window.toast('Human credential verification recorded. KYC approval status was not changed.','success');
+      await adminCredentialVerificationView();
+    }catch(e){if(window.toast)window.toast(e.message||'Could not record credential verification.','error');}
+  };
   window.__ML_ADMIN_APPROVAL_CONTROLS=adminApprovalControlsView;
   window.__ML_ADMIN_KYC_ACTION=async function(type,id,action){
     var base=type==='vendor'?'/vendors/':'/riders/';
@@ -1452,10 +1487,10 @@
     var nav = shell.querySelector('.ml-admin-nav');
     var drawer = shell.querySelector('.ml-admin-drawer-links');
     var mobile = shell.querySelector('.ml-admin-mobilebar');
-    var links = '<button data-ml-admin-route="moderatorVendors" class="is-active"><span>🏪</span>Vendor credential review</button><button data-ml-admin-route="moderatorRiders"><span>🛵</span>Rider credential review</button>';
+    var links = '<button data-ml-admin-route="moderatorVendors" class="is-active"><span>🏪</span>Vendor credential review</button><button data-ml-admin-route="moderatorRiders"><span>🛵</span>Rider credential review</button><button data-ml-admin-route="credentialVerification"><span>🪪</span>Auto-approved credential checks</button>';
     if (nav) nav.innerHTML = '<div class="ml-admin-side-label">REVIEW WORKSPACE</div>' + links;
     if (drawer) drawer.innerHTML = links;
-    if (mobile) mobile.innerHTML = '<button data-ml-admin-route="moderatorVendors" class="is-active"><b>🏪</b><span>Vendors</span></button><button data-ml-admin-route="moderatorRiders"><b>🛵</b><span>Riders</span></button><button id="ml-admin-more"><b>🧭</b><span>Menu</span></button>';
+    if (mobile) mobile.innerHTML = '<button data-ml-admin-route="moderatorVendors" class="is-active"><b>🏪</b><span>Vendors</span></button><button data-ml-admin-route="moderatorRiders"><b>🛵</b><span>Riders</span></button><button data-ml-admin-route="credentialVerification"><b>🪪</b><span>Credentials</span></button><button id="ml-admin-more"><b>🧭</b><span>Menu</span></button>';
     var title = shell.querySelector('.ml-admin-pagehead h1');
     var subtitle = shell.querySelector('.ml-admin-pagehead p');
     var crumb = shell.querySelector('.ml-admin-crumb b');
@@ -1476,6 +1511,7 @@
       moderatorRiders: function () { return adminModeratorReviewView('rider'); },
       dispatch: adminSmartRiderDispatchView,
       approvals: adminApprovalControlsView,
+      credentialVerification: adminCredentialVerificationView,
       audit: adminAuditView,
       support: adminSupportQueue,
       chat: adminChatView,
@@ -1556,6 +1592,7 @@
       '<button data-ml-admin-route="vendors"><span>🏪</span>Vendor approvals</button>' +
       '<button data-ml-admin-route="riders"><span>🛵</span>Rider approvals</button>' +
       '<button data-ml-admin-route="approvals"><span>🛡️</span>Approval controls</button>' +
+      '<button data-ml-admin-route="credentialVerification"><span>🪪</span>Credential verification</button>' +
       '<button data-ml-admin-route="dispatch"><span>⏱️</span>Smart Rider Dispatcher</button>' +
       '<button data-ml-admin-route="promotions"><span>🎯</span>Promotions</button>' +
       '<button data-ml-admin-route="affiliates"><span>🔗</span>Affiliate partners</button>' +
