@@ -116,6 +116,13 @@ describe('product category filtering',()=>{
   await expect(update('product-1','vendor-1',false,{price:120,compareAtPrice:110})).rejects.toMatchObject({code:'INVALID_COMPARE_AT_PRICE'});
  });
 
+ test('vendor category changes on existing listings require Admin review',async()=>{
+  query.mockResolvedValueOnce({rows:[{vendor_id:'vendor-1',category_id:17,price:'100.00',compare_at_price:null}]})
+    .mockResolvedValueOnce({rows:[{id:18}]});
+  await expect(update('product-1','vendor-1',false,{categoryId:18})).rejects.toMatchObject({statusCode:409,code:'CATEGORY_CHANGE_REQUIRES_ADMIN_REVIEW'});
+  expect(query).toHaveBeenCalledTimes(2);
+ });
+
  test('product edits reject inactive categories',async()=>{
   query.mockResolvedValueOnce({rows:[{vendor_id:'vendor-1',price:'100.00',compare_at_price:null}]}).mockResolvedValueOnce({rows:[]});
   await expect(update('product-1','vendor-1',true,{categoryId:999})).rejects.toMatchObject({code:'INVALID_PRODUCT_CATEGORY'});
