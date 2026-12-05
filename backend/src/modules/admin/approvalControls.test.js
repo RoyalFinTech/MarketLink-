@@ -105,7 +105,7 @@ describe('post-auto-approval credential verification',()=>{
       .mockResolvedValueOnce({rows:[{id:'audit-verified',created_at:'2026-12-05T11:00:00.000Z'}]});
     const result=await require('./service').completeCredentialVerification('vendor','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','National ID and shop details checked against submitted records.',admin);
     expect(result).toMatchObject({kind:'vendor',verified:true,kycStatus:'approved'});
-    expect(verificationTx.mock.calls[3][0]).toContain('vendor.credentials_verified');
+    expect(verificationTx.mock.calls[3][1][2]).toBe('vendor.credentials_verified');
     expect(verificationTx.mock.calls[3][1][0]).toBe(admin.id);
     expect(JSON.parse(verificationTx.mock.calls[3][1][6])).toMatchObject({verified:true,kycStatusRemains:'approved'});
   });
