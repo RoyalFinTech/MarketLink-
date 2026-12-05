@@ -320,64 +320,44 @@ async function updateProfile(userId, data) {
 
 // ── KYC APPROVAL WORKFLOW ────────────────────────────────────────────
 async function approve(vendorId, actor, notes) {
-  const { rows } = await query('SELECT * FROM vendors WHERE user_id = $1', [vendorId]);
-  if (!rows.length) throw new AppError('Vendor not found.', 404, 'VENDOR_NOT_FOUND');
-  const before = rows[0];
-
-  if (before.kyc_status === 'approved') {
-    throw new AppError('Vendor is already approved.', 400, 'ALREADY_APPROVED');
-  }
-  const {rows:[latestKycAction]}=await query(
-    "SELECT action FROM admin_action_logs WHERE entity_type='vendor' AND entity_id=$1 AND action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",
-    [String(vendorId)]
-  );
-  if(latestKycAction?.action==='vendor.correction_requested'){
-    throw new AppError('The applicant must resubmit the requested documents before approval.',409,'KYC_CORRECTION_NOT_RESUBMITTED');
-  }
-
-  const { rows: [updated] } = await query(
-    `UPDATE vendors
-     SET kyc_status = 'approved', kyc_reviewed_by = $1, kyc_reviewed_at = now(), kyc_notes = $2
-     WHERE user_id = $3 RETURNING *`,
-    [actor.id, notes || null, vendorId]
-  );
-
-  // Notify vendor
-  await query(
-    `INSERT INTO notifications (user_id, type, title, body, reference_type, reference_id)
-     VALUES ($1,'vendor_approved','Application Approved 🎉',
-             'Congratulations! Your vendor application has been approved. You can now start listing products.',
-             'vendor',$1)`,
-    [vendorId]
-  );
-
-  await actorLog(actor, 'vendor.approved', vendorId, before, updated);
-  logger.info('Vendor approved', { vendorId, actor: actor.id });
-  return updated;
-}
-
-async function reject(vendorId, actor, reason) {
-  if (!reason?.trim()) throw new AppError('Rejection reason is required.', 400, 'VALIDATION_ERROR');
-  const { rows } = await query('SELECT * FROM vendors WHERE user_id = $1', [vendorId]);
-  if (!rows.length) throw new AppError('Vendor not found.', 404, 'VENDOR_NOT_FOUND');
-  const before = rows[0];
-
-  const { rows: [updated] } = await query(
-    `UPDATE vendors
-     SET kyc_status = 'rejected', kyc_reviewed_by = $1, kyc_reviewed_at = now(), kyc_notes = $2
-     WHERE user_id = $3 RETURNING *`,
-    [actor.id, reason.trim(), vendorId]
-  );
-
-  await query(
-    `INSERT INTO notifications (user_id, type, title, body, reference_type, reference_id)
-     VALUES ($1,'vendor_rejected','Application Update',
-             $2,'vendor',$1)`,
-    [vendorId, `Your vendor application was not approved. Reason: ${reason.trim()}`]
-  );
-
-  await actorLog(actor, 'vendor.rejected', vendorId, before, updated);
-  return updated;
+  // Serialize approval with correction requests and resubmissions. The row
+  // lock is held until status change, notification and audit all commit.
+  return withTransaction(async client => {
+    const { rows:[before] } = await client.query(
+      'SELECT * FROM vendors WHERE user_id = $1 FOR UPDATE', [vendorId]
+    );
+    if (!before) throw new AppError('Vendor not found.',404,'VENDOR_NOT_FOUND');
+    if (before.kyc_status === 'approved') {
+      throw new AppError('Vendor is already approved.',400,'ALREADY_APPROVED');
+    }
+    const { rows:[latestKycAction] } = await client.query(
+      "SELECT action FROM admin_action_logs WHERE entity_type='vendor' AND entity_id=$1 AND action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",
+      [String(vendorId)]
+    );
+    if (latestKycAction?.action === 'vendor.correction_requested') {
+      throw new AppError('The applicant must resubmit the requested documents before approval.',409,'KYC_CORRECTION_NOT_RESUBMITTED');
+    }
+    const { rows:[updated] } = await client.query(
+      `UPDATE vendors SET kyc_status='approved',kyc_reviewed_by=$1,
+         kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 AND kyc_status='pending'
+       RETURNING *`,
+      [actor.id,notes||null,vendorId]
+    );
+    if (!updated) throw new AppError('Application status changed. Refresh the review queue before trying again.',409,'KYC_STATUS_CHANGED');
+    await client.query(
+      `INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id)
+       VALUES ($1,'vendor_approved','Application Approved 🎉',$2,'vendor',$1)`,
+      [vendorId,'Congratulations! Your vendor application has been approved. You can now start listing products.']
+    );
+    await client.query(
+      `INSERT INTO admin_action_logs
+       (actor_id,actor_role,action,entity_type,entity_id,before_data,after_data,ip_address,user_agent)
+       VALUES ($1,$2,'vendor.approved','vendor',$3,$4,$5,$6,$7)`,
+      [actor.id,actor.role||'admin',String(vendorId),JSON.stringify(before),JSON.stringify(updated),actor.meta?.ip||null,actor.meta?.ua||null]
+    );
+    logger.info('Vendor approved',{vendorId,actor:actor.id});
+    return updated;
+  });
 }
 
 async function requestCorrection(vendorId, actor, message) {
