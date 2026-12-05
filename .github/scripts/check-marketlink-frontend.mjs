@@ -335,6 +335,21 @@ assert.match(premiumJs, /function checkCustomerArrivalNotification\(/, 'Customer
 assert.match(premiumJs, /ml-customer-tracking-map-host/, 'The customer order page must include the persistent live map container');
 assert.match(html, /style-src 'self' 'unsafe-inline' https:\/\/cdnjs\.cloudflare\.com/, 'Content security policy must permit the Leaflet map stylesheet');
 
+// Moderator KYC review must be a distinct read-only workspace, not the full Admin console.
+assert.match(adminEntry, /function adminIsModeratorOnly\(\)/, 'Admin entry must identify Moderator-only sessions from authenticated server roles');
+assert.match(adminEntry, /moderatorVendors:\s*function\s*\(\)\s*\{\s*return adminModeratorReviewView\('vendor'\)/, 'Moderator vendor navigation must open the dedicated review view');
+assert.match(adminEntry, /moderatorRiders:\s*function\s*\(\)\s*\{\s*return adminModeratorReviewView\('rider'\)/, 'Moderator rider navigation must open the dedicated review view');
+assert.match(adminEntry, /function applyAdminRoleWorkspace\(shell\)[\s\S]*?if \(!shell \|\| !adminIsModeratorOnly\(\)\) return/, 'Moderator sessions must receive a role-specific workspace navigation');
+assert.match(adminEntry, /tabName === 'admindash' && adminIsModeratorOnly\(\)/, 'Moderator login must bypass the full Admin dashboard loader');
+const moderatorViewStart = adminEntry.indexOf('async function adminModeratorReviewView');
+const moderatorViewEnd = adminEntry.indexOf('window.__ML_MODERATOR_REFRESH', moderatorViewStart);
+assert.ok(moderatorViewStart >= 0 && moderatorViewEnd > moderatorViewStart, 'Dedicated Moderator application view must exist');
+const moderatorViewSource = adminEntry.slice(moderatorViewStart, moderatorViewEnd);
+assert.match(moderatorViewSource, /\/admin\/applications\?page=1&limit=50&kycStatus=pending/, 'Moderator review must load only the protected vendor/rider application queues');
+assert.match(moderatorViewSource, /request-correction/, 'Moderator review must support requesting document corrections');
+assert.doesNotMatch(moderatorViewSource, /\/approve|\/reject|__ML_ADMIN_KYC_ACTION|Approve application|Reject application/i, 'Moderator review must not expose application approval or rejection actions');
+assert.match(adminEntry, /window\.__ML_MODERATOR_OPEN_DOC[\s\S]*?viewApplicationDocument/, 'Moderator document viewing must reuse the authenticated application document viewer');
+
 // Admin two-factor security must be reachable from the hamburger drawer and resolve to its live view.
 assert.match(adminEntry, /data-ml-admin-route="security"[\s\S]*?Two-Factor Authenticator/, 'Admin navigation must expose Two-Factor Authenticator');
 assert.match(adminEntry, /security:\s*adminTwoFactorView/, 'The Two-Factor Authenticator menu entry must open its own settings view');
