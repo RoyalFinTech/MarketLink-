@@ -543,7 +543,7 @@ async function listCredentialVerificationQueue({page=1,limit=50}={}) {
   const offset=(page_-1)*limit_;
   // Count independently of the requested page so an out-of-range page
   // cannot incorrectly report zero queued applicants.
-  const queueCte=\`
+  const queueCte=`
     WITH auto_approvals AS (
       SELECT DISTINCT ON (entity_type,entity_id)
         id,entity_type,entity_id,created_at
@@ -587,7 +587,7 @@ async function listCredentialVerificationQueue({page=1,limit=50}={}) {
       JOIN users u ON u.id=r.user_id
       WHERE unverified.entity_type='rider' AND r.kyc_status='approved'
     )
-  \`;
+  `;
   const {rows:[countRow]}=await query(queueCte+' SELECT count(*)::int AS total FROM queue');
   const total=Number(countRow?.total||0);
   const {rows}=await query(
@@ -624,20 +624,20 @@ async function completeCredentialVerification(kind,applicantId,notes,checks,acto
     // Validate the actual upload records inside the audit transaction. A
     // completed checklist alone must not certify missing or misowned files.
     const evidenceSql=kind==='vendor'
-      ? \`SELECT
+      ? `SELECT
           (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(v.id_document_url from '/uploads/([0-9a-f-]{36})/')
             AND f.uploaded_by=v.user_id AND f.purpose='vendor-document' AND f.file_type='document' AND f.deleted_at IS NULL LIMIT 1) AS identity_document,
           (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(v.shop_photo_url from '/uploads/([0-9a-f-]{36})/')
             AND f.uploaded_by=v.user_id AND f.purpose='vendor-shop-photo' AND f.file_type='image' AND f.deleted_at IS NULL LIMIT 1) AS shop_evidence
-         FROM vendors v WHERE v.user_id=$1\`
-      : \`SELECT
+         FROM vendors v WHERE v.user_id=$1`
+      : `SELECT
           (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(r.id_document_url from '/uploads/([0-9a-f-]{36})/')
             AND f.uploaded_by=r.user_id AND f.purpose='rider-document' AND f.file_type='document' AND f.deleted_at IS NULL LIMIT 1) AS identity_document,
           (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(r.license_document_url from '/uploads/([0-9a-f-]{36})/')
             AND f.uploaded_by=r.user_id AND f.purpose='license-document' AND f.file_type='document' AND f.deleted_at IS NULL LIMIT 1) AS licence_document,
           (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(r.vehicle_photo_url from '/uploads/([0-9a-f-]{36})/')
             AND f.uploaded_by=r.user_id AND f.purpose='rider-photo' AND f.file_type='image' AND f.deleted_at IS NULL LIMIT 1) AS vehicle_evidence
-         FROM riders r WHERE r.user_id=$1\`;
+         FROM riders r WHERE r.user_id=$1`;
     const {rows:[evidence]}=await client.query(evidenceSql,[applicantId]);
     if(!evidence||Object.values(evidence).some(fileId=>!fileId)) {
       throw new AppError('One or more submitted credential files are missing, inactive, or do not belong to this applicant. Request a fresh upload before completing verification.',409,'CREDENTIAL_EVIDENCE_UNAVAILABLE');
