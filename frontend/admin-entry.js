@@ -1487,10 +1487,10 @@
     var nav = shell.querySelector('.ml-admin-nav');
     var drawer = shell.querySelector('.ml-admin-drawer-links');
     var mobile = shell.querySelector('.ml-admin-mobilebar');
-    var links = '<button data-ml-admin-route="moderatorVendors" class="is-active"><span>🏪</span>Vendor credential review</button><button data-ml-admin-route="moderatorRiders"><span>🛵</span>Rider credential review</button><button data-ml-admin-route="credentialVerification"><span>🪪</span>Auto-approved credential checks</button>';
+    var links = '<button data-ml-admin-route="moderatorVendors" class="is-active"><span>🏪</span>Vendor credential review</button><button data-ml-admin-route="moderatorRiders"><span>🛵</span>Rider credential review</button>';
     if (nav) nav.innerHTML = '<div class="ml-admin-side-label">REVIEW WORKSPACE</div>' + links;
     if (drawer) drawer.innerHTML = links;
-    if (mobile) mobile.innerHTML = '<button data-ml-admin-route="moderatorVendors" class="is-active"><b>🏪</b><span>Vendors</span></button><button data-ml-admin-route="moderatorRiders"><b>🛵</b><span>Riders</span></button><button data-ml-admin-route="credentialVerification"><b>🪪</b><span>Credentials</span></button><button id="ml-admin-more"><b>🧭</b><span>Menu</span></button>';
+    if (mobile) mobile.innerHTML = '<button data-ml-admin-route="moderatorVendors" class="is-active"><b>🏪</b><span>Vendors</span></button><button data-ml-admin-route="moderatorRiders"><b>🛵</b><span>Riders</span></button><button id="ml-admin-more"><b>🧭</b><span>Menu</span></button>';
     var title = shell.querySelector('.ml-admin-pagehead h1');
     var subtitle = shell.querySelector('.ml-admin-pagehead p');
     var crumb = shell.querySelector('.ml-admin-crumb b');
