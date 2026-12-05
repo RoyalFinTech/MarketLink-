@@ -160,6 +160,7 @@ assert.match(fs.readFileSync(path.join(root, 'MarketLink (7).html'), 'utf8'), /m
 assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v70/, 'PWA shell cache must be invalidated for the current release');
 assert.doesNotMatch(premiumJs, /ml-global-refresh|installDesktopRefresh/, 'Desktop app-wide floating refresh button must be removed');
 assert.match(premiumJs, /if\(floatingAction\)\{[\s\S]*?window\.matchMedia&&window\.matchMedia\('\(min-width: 721px\)'\)\.matches[\s\S]*?floatingAction\.classList\.add\('fab-visible'\)/, 'Admin desktop workspace must keep floating AI and contact actions visible');
+assert.match(premiumJs, /var dahaBalanceVisible=false;/, 'DAHA wallet balances must be masked by default until the user reveals them');
 assert.match(premiumJs, /ml-daha-top-refresh/, 'Wallet refresh action must remain in the wallet header');
 assert.ok(premiumJs.includes("if(tab==='vendordash')") && premiumJs.includes('return loadVendorLiveData()'), 'Vendor refresh must reload backend data');
 assert.ok(premiumJs.includes("if(tab==='riderdash')") && premiumJs.includes('return loadRiderLiveData()'), 'Rider refresh must reload backend data');
