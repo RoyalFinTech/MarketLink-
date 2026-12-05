@@ -35,6 +35,33 @@ describe('COD receipt retention',()=>{
   expect(query).not.toHaveBeenCalledWith(expect.stringContaining('UPDATE file_uploads'),expect.anything());
  });
 
+ test('prevents deletion of images still referenced by product listings or vendor banners',async()=>{
+  query.mockImplementation(async(sql)=>{
+   if(sql.startsWith('SELECT * FROM file_uploads'))return{rows:[file]};
+   if(sql.includes('FROM cod_cash_remittances'))return{rows:[{in_use:false}]};
+   if(sql.includes('FROM customers WHERE profile_photo_url'))return{rows:[{in_use:true}]};
+   return{rows:[]};
+  });
+  await expect(deleteFile(fileId,riderId,['rider'])).rejects.toMatchObject({statusCode:409,code:'FILE_IN_USE'});
+  const attachedSql=query.mock.calls.find(([sql])=>sql.includes('FROM customers WHERE profile_photo_url'))[0];
+  expect(attachedSql).toContain('FROM product_images WHERE image_url=$2');
+  expect(attachedSql).toContain('banner_url=$2');
+  expect(query).not.toHaveBeenCalledWith(expect.stringContaining('UPDATE file_uploads'),expect.anything());
+ });
+
+ test('prevents URL-based cleanup of images still attached to product listings',async()=>{
+  query.mockImplementation(async(sql)=>{
+   if(sql.startsWith('SELECT * FROM file_uploads'))return{rows:[file]};
+   if(sql.includes('FROM cod_cash_remittances'))return{rows:[{in_use:false}]};
+   if(sql.includes('AS product_ref'))return{rows:[{product_ref:true}]};
+   return{rows:[]};
+  });
+  await expect(deleteFileByUrl(file.file_url,riderId)).resolves.toMatchObject({deleted:false,reason:'STILL_IN_USE'});
+  const refsSql=query.mock.calls.find(([sql])=>sql.includes('AS product_ref'))[0];
+  expect(refsSql).toContain('EXISTS(SELECT 1 FROM product_images WHERE image_url=$1)');
+  expect(query).not.toHaveBeenCalledWith(expect.stringContaining('UPDATE file_uploads'),expect.anything());
+ });
+
  test('allows deletion of an unreferenced database-backed file',async()=>{
   query.mockImplementation(async(sql)=>{
    if(sql.startsWith('SELECT * FROM file_uploads'))return{rows:[file]};
