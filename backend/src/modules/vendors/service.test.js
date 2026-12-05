@@ -60,7 +60,7 @@ describe('vendor application registration and approval',()=>{
   expect(result.whatsapp_number).toBe('+220831234567');
   expect(withTransaction).toHaveBeenCalledTimes(1);
   expect(clientQuery.mock.calls[0][0]).toContain('FOR UPDATE');
-  expect(clientQuery.mock.calls[2][0]).toContain('whatsapp_number = $1 WHERE user_id = $2 RETURNING *');
+  expect(clientQuery.mock.calls[2][0]).toContain('whatsapp_number = $1 WHERE user_id=$2 RETURNING *');
   expect(clientQuery.mock.calls[2][1]).toEqual(['+220831234567',userId]);
  });
  test('vendor self-service cannot change the global marketplace commission',async()=>{
