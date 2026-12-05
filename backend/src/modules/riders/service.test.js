@@ -6,7 +6,7 @@ jest.mock('../uploads/service',()=>({assertOwnedUploadReference:jest.fn().mockRe
 const {query,withTransaction}=require('../../config/db');
 const notificationsService=require('../notifications/service');
 const {assertOwnedUploadReference}=require('../uploads/service');
-const {getDeliveryHistory,getEarnings,updateLocation,register,approve,updateProfile,setAvailability,updateDeliveryPricing}=require('./service');
+const {getDeliveryHistory,getEarnings,updateLocation,register,approve,updateProfile,requestCorrection,setAvailability,updateDeliveryPricing}=require('./service');
 
 describe('rider profile updates',()=>{
  const userId='33333333-3333-4333-8333-333333333333';
@@ -235,6 +235,16 @@ describe('rider application registration and approval',()=>{
   expect(query.mock.calls[2][0]).toContain("SET kyc_status = 'approved'");
   expect(query.mock.calls[2][1]).toEqual([adminId,'Documents reviewed',userId]);
   expect(query.mock.calls[3][0]).toContain('rider_approved');
+ });
+ test('records rider correction request, notification and audit atomically',async()=>{
+  const clientQuery=jest.fn();withTransaction.mockImplementation(callback=>callback({query:clientQuery}));
+  const before={user_id:userId,kyc_status:'pending'};const updated={...before,kyc_notes:'Upload a clearer driving licence'};
+  clientQuery.mockResolvedValueOnce({rows:[before]}).mockResolvedValueOnce({rows:[updated]}).mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[]});
+  const result=await requestCorrection(userId,{id:adminId,role:'admin',meta:{ip:'127.0.0.1',ua:'test'}},'Upload a clearer driving licence');
+  expect(result).toEqual(updated);expect(withTransaction).toHaveBeenCalledTimes(1);
+  expect(clientQuery.mock.calls[0][0]).toContain('FOR UPDATE');
+  expect(clientQuery.mock.calls[2][0]).toContain('rider_correction_requested');
+  expect(clientQuery.mock.calls[3][0]).toContain('rider.correction_requested');
  });
  test('blocks Admin approval until a requested rider correction is resubmitted',async()=>{
   query.mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]}).mockResolvedValueOnce({rows:[{action:'rider.correction_requested'}]});
