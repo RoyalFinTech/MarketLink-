@@ -63,7 +63,7 @@ describe('vendor application registration and approval',()=>{
   await expect(updateProfile(userId,{commissionPct:3.5})).rejects.toMatchObject({statusCode:400,code:'VALIDATION_ERROR'});
   expect(query).not.toHaveBeenCalled();
  });
- test('admin approval changes KYC state and serializes the KYC decision',async()=>{
+ test('admin approval changes KYC state, notifies the vendor and writes an audit entry',async()=>{
   const before={user_id:userId,kyc_status:'pending'};
   const updated={user_id:userId,kyc_status:'approved'};
   clientQuery.mockResolvedValueOnce({rows:[before]})
