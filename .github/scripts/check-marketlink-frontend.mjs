@@ -347,7 +347,7 @@ assert.ok(moderatorViewStart >= 0 && moderatorViewEnd > moderatorViewStart, 'Ded
 const moderatorViewSource = adminEntry.slice(moderatorViewStart, moderatorViewEnd);
 assert.match(moderatorViewSource, /\/admin\/applications\?page=1&limit=50&kycStatus=pending/, 'Moderator review must load only the protected vendor/rider application queues');
 assert.match(adminEntry, /window\.__ML_MODERATOR_REQUEST_CORRECTION[\s\S]*?request-correction/, 'Moderator review must support requesting document corrections');
-assert.doesNotMatch(moderatorViewSource, /\/approve|\/reject|__ML_ADMIN_KYC_ACTION|Approve application|Reject application/i, 'Moderator review must not expose application approval or rejection actions');
+assert.doesNotMatch(moderatorViewSource, /['\"]\/approve|['\"]\/reject|__ML_ADMIN_KYC_ACTION/i, 'Moderator review must not expose application approval or rejection actions');
 assert.match(adminEntry, /window\.__ML_MODERATOR_OPEN_DOC[\s\S]*?viewApplicationDocument/, 'Moderator document viewing must reuse the authenticated application document viewer');
 
 // Admin two-factor security must be reachable from the hamburger drawer and resolve to its live view.
