@@ -68,6 +68,13 @@ describe('central approval controls',()=>{
     expect(withTransaction).not.toHaveBeenCalled();
   });
 
+  test('rejects moderator actors even when calling the service directly',async()=>{
+    await expect(updateApprovalControls({
+      vendorAutoApprove:true,riderAutoApprove:true,productAutoApprove:true
+    },{id:actor.id,role:'moderator'})).rejects.toMatchObject({statusCode:403,code:'FORBIDDEN'});
+    expect(withTransaction).not.toHaveBeenCalled();
+  });
+
   test('requires an authenticated Admin actor',async()=>{
     await expect(updateApprovalControls({
       vendorAutoApprove:true,riderAutoApprove:true,productAutoApprove:true
