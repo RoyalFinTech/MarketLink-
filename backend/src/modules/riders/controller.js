@@ -105,7 +105,7 @@ exports.reject = wrap(async (req, res) => {
 });
 
 exports.requestCorrection = wrap(async (req,res) => {
-  const rider=await svc.requestCorrection(req.params.id,actor(req),req.body.message);
+  const rider=await svc.requestCorrection(req.params.id,actor(req),req.body.message,req.body.requiredDocuments);
   res.json({success:true,message:'Correction request sent to rider.',data:rider});
 });
 
