@@ -358,6 +358,18 @@ describe('role image clarity validation',()=>{
     expect(()=>validateFile(png(1200,320),'vendor-logo')).not.toThrow();
     expectCode(()=>validateFile(png(1200,220),'vendor-logo'),'IMAGE_DIMENSIONS_TOO_SMALL');
   });
+  test('fails closed instead of placing private vendor shop photos in public local storage',async()=>{
+    const previous={storage:process.env.STORAGE_PROVIDER,node:process.env.NODE_ENV,render:process.env.RENDER};
+    process.env.STORAGE_PROVIDER='local';process.env.NODE_ENV='test';delete process.env.RENDER;
+    try{
+      const photo=png(512,512);
+      await expect(upload(photo,'vendor-shop-photo',riderId)).rejects.toMatchObject({statusCode:503,code:'PRIVATE_STORAGE_NOT_CONFIGURED'});
+    }finally{
+      if(previous.storage===undefined)delete process.env.STORAGE_PROVIDER;else process.env.STORAGE_PROVIDER=previous.storage;
+      if(previous.node===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=previous.node;
+      if(previous.render===undefined)delete process.env.RENDER;else process.env.RENDER=previous.render;
+    }
+  });
   test('requires private vendor shop photos to be at least 512 by 512 pixels',()=>{
     expect(()=>validateFile(png(512,512),'vendor-shop-photo')).not.toThrow();
     expectCode(()=>validateFile(png(400,600),'vendor-shop-photo'),'IMAGE_DIMENSIONS_TOO_SMALL');
