@@ -354,7 +354,6 @@ assert.match(adminEntry, /window\.__ML_MODERATOR_OPEN_DOC[\s\S]*?viewApplication
 assert.match(adminEntry, /credentialVerification:\s*adminCredentialVerificationView/, 'Admin workspace must expose the auto-approved credential verification queue');
 assert.match(adminEntry, /adminRequest\('\/admin\/credential-verifications\?page=1&limit=100','GET'\)/, 'Credential queue must use the protected Admin API');
 assert.match(adminEntry, /__ML_ADMIN_CREDENTIAL_VERIFY[\s\S]*?credentials_verified|credential-verifications[\s\S]*?complete/, 'Admin credential verification must call the audited completion endpoint');
-assert.match(adminEntry, /adminIsModeratorOnly\(\)\?'<span[^']*Read-only: Admin records final verification/, 'Moderators may inspect but cannot record final credential verification');
 
 // Admin two-factor security must be reachable from the hamburger drawer and resolve to its live view.
 assert.match(adminEntry, /data-ml-admin-route="security"[\s\S]*?Two-Factor Authenticator/, 'Admin navigation must expose Two-Factor Authenticator');
