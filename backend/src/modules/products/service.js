@@ -2,6 +2,7 @@
 const { query, withTransaction } = require('../../config/db');
 const { AppError } = require('../../middleware/errorHandler');
 const { screenProduct } = require('../approvals/screening');
+const { assertOwnedUploadReference } = require('../uploads/service');
 async function list({ page=1, limit=20, search, categoryId, vendorId, minPrice, maxPrice, sort='newest', includeAllStatuses=false }) {
   const safePage=Math.max(1,Number.parseInt(page,10)||1),safeLimit=Math.min(100,Math.max(1,Number.parseInt(limit,10)||20));
   const off=(safePage-1)*safeLimit, conds = includeAllStatuses ? [] : ["p.status='active'", "v.kyc_status='approved'"], params = []; let pi = 1;
@@ -51,6 +52,9 @@ async function getById(id) {
   return product;
 }
 async function create({ vendorId, categoryId, suggestedCategoryId, brandId, name, description, price, compareAtPrice, sku, imageUrl }) {
+  // Product photos must be uploaded through MarketLink and belong to the
+  // authenticated vendor; an arbitrary HTTPS URL is not proof of ownership.
+  if (imageUrl) await assertOwnedUploadReference(imageUrl, vendorId, 'product-image', 'image', 'Product photo');
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Date.now().toString(36);
   // Keep the product, inventory row, and primary photo atomic.
   return withTransaction(async (client) => {
@@ -140,7 +144,13 @@ async function updateStatus(id, actor, { status }) {
   return withTransaction(async client => {
     const {rows:[before]}=await client.query(
       `SELECT p.*,c.id AS active_category_id,
-        (SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id AND pi.is_primary=TRUE ORDER BY pi.sort_order ASC LIMIT 1) AS primary_image_url
+        (SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id AND pi.is_primary=TRUE ORDER BY pi.sort_order ASC LIMIT 1) AS primary_image_url,
+        (SELECT fu.id FROM product_images pi
+          JOIN file_uploads fu ON (fu.file_url=pi.image_url OR pi.image_url LIKE '%' || fu.id::text || '/profile-content')
+          WHERE pi.product_id=p.id AND pi.is_primary=TRUE AND fu.deleted_at IS NULL
+            AND fu.uploaded_by=p.vendor_id
+            AND lower(replace(fu.purpose,'_','-'))='product-image' AND fu.file_type='image'
+          ORDER BY pi.sort_order ASC LIMIT 1) AS owned_primary_image_id
        FROM products p
        LEFT JOIN categories c ON c.id=p.category_id AND c.is_active=TRUE AND c.deleted_at IS NULL
        WHERE p.id=$1 FOR UPDATE OF p`,[id]);
@@ -148,6 +158,7 @@ async function updateStatus(id, actor, { status }) {
     if(status==='active') {
       if(!before.active_category_id) throw new AppError('A product must have an active MarketLink category before approval.',409,'PRODUCT_CATEGORY_NOT_APPROVABLE');
       if(!before.primary_image_url || !/^https:\/\//i.test(String(before.primary_image_url))) throw new AppError('A valid product photo is required before approval.',409,'PRODUCT_IMAGE_REQUIRED');
+      if(!before.owned_primary_image_id) throw new AppError('The primary product photo must be an active MarketLink upload owned by this vendor.',409,'PRODUCT_IMAGE_NOT_OWNED');
       const price=Number(before.price);
       const compare=before.compare_at_price==null?null:Number(before.compare_at_price);
       if(!String(before.name||'').trim()||!Number.isFinite(price)||price<=0) throw new AppError('A valid product name and selling price are required before approval.',409,'PRODUCT_DETAILS_INCOMPLETE');
