@@ -596,11 +596,11 @@ async function listCredentialVerificationQueue({page=1,limit=50}={}) {
 async function completeCredentialVerification(kind,applicantId,notes,checks,actor) {
   const AppError=require('../../middleware/errorHandler').AppError;
   if(!['vendor','rider'].includes(kind)) throw new AppError('Choose a valid credential type.',400,'INVALID_CREDENTIAL_TYPE');
+  if(!actor||!actor.id||!['admin','super_admin'].includes(actor.role)) throw new AppError('Only an Admin or Super Admin can complete credential verification.',403,'CREDENTIAL_VERIFICATION_FORBIDDEN');
   const note=String(notes||'').trim();
   if(note.length<20||note.length>1000) throw new AppError('Enter verification notes (20–1000 characters) describing the evidence inspected and the result.',400,'VERIFICATION_NOTES_REQUIRED');
   const requiredChecks=kind==='vendor'?['identityDocument','businessDetails','shopEvidence']:['identityDocument','licenceDocument','vehicleEvidence'];
   if(!checks||typeof checks!=='object'||Array.isArray(checks)||requiredChecks.some(key=>checks[key]!==true)) throw new AppError('Complete every required document and detail check before recording verification.',400,'CREDENTIAL_CHECKLIST_INCOMPLETE');
-  if(!actor||!actor.id||!['admin','super_admin'].includes(actor.role)) throw new AppError('Only an Admin or Super Admin can complete credential verification.',403,'CREDENTIAL_VERIFICATION_FORBIDDEN');
   return withTransaction(async client=>{
     const table=kind==='vendor'?'vendors':'riders';
     const {rows:[applicant]}=await client.query('SELECT user_id,kyc_status FROM '+table+' WHERE user_id=$1 FOR UPDATE',[applicantId]);
