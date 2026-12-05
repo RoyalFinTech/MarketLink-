@@ -2391,7 +2391,7 @@
       }
       root.innerHTML='<div class="ml-profile-shell ml-daha-shell">'+
         '<div class="ml-daha-topbar"><button type="button" class="ml-btn ml-btn-secondary" onclick="window.ML_Premium.openProfilePage(null)">← Profile</button><div class="ml-daha-brand"><div><span>SECURE DIGITAL WALLET</span><h3>DAHA Wallet</h3><small>Powered by Royal FinTech</small></div><img src="./assets/daha-wallet-eagle.webp" alt="DAHA Wallet eagle logo" loading="eager"></div><button type="button" class="ml-btn ml-btn-secondary ml-daha-top-refresh" aria-label="Refresh DAHA Wallet" title="Refresh wallet balance and activity" onclick="window.ML_Premium.refreshWallet()">↻ <span>Refresh</span></button></div>'+
-        '<section class="ml-wallet-hero ml-daha-balance"><span>Available to spend</span><div class="ml-daha-balance-row" style="display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap"><strong id="ml-daha-balance-value">'+(dahaBalanceVisible?money(available):'********')+'</strong><button type="button" id="ml-daha-balance-toggle" class="ml-daha-balance-toggle" style="display:inline-flex!important;align-items:center;justify-content:center;visibility:visible!important;opacity:1!important;min-width:46px;min-height:42px;padding:8px 12px;border:1px solid rgba(16,42,58,.22);border-radius:12px;background:rgba(255,255,255,.82);color:#102a3a;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(16,42,58,.10)" aria-label="'+(dahaBalanceVisible?'Hide balance':'Show balance')+'" aria-pressed="'+String(dahaBalanceVisible)+'" title="'+(dahaBalanceVisible?'Hide balance':'Show balance')+'">'+(dahaBalanceVisible?'◉':'⊘')+'</button></div><small>Your available DAHA Wallet balance</small><span class="ml-daha-ledger-note">Live balance from the secure MarketLink wallet ledger · GMD</span></section>'+
+        '<section class="ml-wallet-hero ml-daha-balance"><span>Available to spend</span><div class="ml-daha-balance-row" style="display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap"><strong id="ml-daha-balance-value">'+(dahaBalanceVisible?money(available):'********')+'</strong><button type="button" id="ml-daha-balance-toggle" class="ml-daha-balance-toggle" style="display:inline-flex!important;align-items:center;justify-content:center;visibility:visible!important;opacity:1!important;min-width:46px;min-height:42px;padding:8px 12px;border:1px solid rgba(16,42,58,.22);border-radius:12px;background:rgba(255,255,255,.82);color:#102a3a;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(16,42,58,.10)" aria-label="'+(dahaBalanceVisible?'Hide balance':'Show balance')+'" aria-pressed="'+String(dahaBalanceVisible)+'" title="'+(dahaBalanceVisible?'Hide balance':'Show balance')+'">'+(dahaBalanceVisible?'👁':'🙈')+'</button></div><small>Your available DAHA Wallet balance</small><span class="ml-daha-ledger-note">Live balance from the secure MarketLink wallet ledger · GMD</span></section>'+
         '<section class="ml-daha-summary-grid" aria-label="DAHA Wallet overview">'+
           '<div><span>Total wallet balance</span><b id="ml-daha-total-balance-value">'+(dahaBalanceVisible?money(balance):'********')+'</b><small>Before pending reserves</small></div>'+
           '<div><span>Reserved balance</span><b id="ml-daha-reserved-balance-value">'+(dahaBalanceVisible?money(Number(wallet.reserved_balance||0)):'********')+'</b><small>Pending payout requests</small></div>'+
@@ -2437,7 +2437,7 @@
         this.setAttribute('aria-pressed',String(dahaBalanceVisible));
         this.setAttribute('aria-label',dahaBalanceVisible?'Hide balance':'Show balance');
         this.title=dahaBalanceVisible?'Hide balance':'Show balance';
-        this.textContent=dahaBalanceVisible?'◉':'⊘';
+        this.textContent=dahaBalanceVisible?'👁':'🙈';
       });
     }catch(e){
       root.innerHTML='<div class="ml-profile-shell"><div class="ml-section-head"><button type="button" class="ml-btn ml-btn-secondary" onclick="window.ML_Premium.openProfilePage(null)">← Profile</button><h3>DAHA Wallet</h3></div><div class="ml-empty"><b>Wallet data unavailable</b><span>'+esc(e.error||'The live DAHA Wallet service could not be reached.')+'</span><button type="button" class="ml-btn ml-btn-primary" style="margin-top:14px" onclick="window.ML_Premium.refreshWallet()">Retry</button></div></div>';
@@ -4445,51 +4445,7 @@
   else installPremiumPullToRefresh();
 
   window.ML_Premium.refreshCurrentView=refreshCurrentView;
-  function installDesktopRefresh(){
-    if(window.__marketLinkDesktopRefreshInstalled||!document.body)return;
-    window.__marketLinkDesktopRefreshInstalled=true;
-    var app=G('scr-app');
-    var button=G('ml-global-refresh');
-    if(!button){
-      button=document.createElement('button');
-      button.type='button';
-      button.id='ml-global-refresh';
-      button.className='ml-global-refresh';
-      button.setAttribute('aria-label','Refresh current MarketLink view');
-      button.title='Refresh current MarketLink view';
-      button.innerHTML='<span aria-hidden="true">↻</span><span class="ml-global-refresh-label">Refresh</span>';
-      document.body.appendChild(button);
-    }
-    button.addEventListener('click',async function(){
-      if(button.disabled)return;
-      var label=button.querySelector('.ml-global-refresh-label');
-      button.disabled=true;
-      button.classList.add('is-refreshing');
-      if(label)label.textContent='Refreshing…';
-      try{await refreshCurrentView();}
-      catch(error){toast(error&&error.error||'Could not refresh this MarketLink view.','error');}
-      finally{
-        button.disabled=false;
-        button.classList.remove('is-refreshing');
-        if(label)label.textContent='Refresh';
-      }
-    });
-    function syncVisibility(){
-      var active=!!app&&app.classList.contains('active');
-      var tab=String(S.curTab||'home');
-      var homeHasOwnRefresh=tab==='home'&&!!document.querySelector('.ml-home-refresh');
-      button.hidden=!(active&&window.innerWidth>820&&!homeHasOwnRefresh);
-    }
-    if(app&&typeof MutationObserver==='function'){
-      var observer=new MutationObserver(syncVisibility);
-      observer.observe(app,{attributes:true,attributeFilter:['class'],subtree:true});
-      window.__marketLinkDesktopRefreshObserver=observer;
-    }
-    window.addEventListener('resize',syncVisibility,{passive:true});
-    syncVisibility();
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installDesktopRefresh,{once:true});
-  else installDesktopRefresh();
+  window.ML_Premium.refreshCurrentView=refreshCurrentView;
 
   // Session restoration may call goApp() before this deferred premium bundle runs.
   // Reconcile that boot order so returning users cannot remain on legacy markup.
