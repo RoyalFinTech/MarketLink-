@@ -142,6 +142,15 @@ describe('product category filtering',()=>{
  });
 
 
+ test('rejects arbitrary external product image URLs that are not registered MarketLink uploads',async()=>{
+  query.mockResolvedValueOnce({rows:[]});
+  await expect(create({
+   vendorId:'22222222-2222-4222-8222-222222222222',categoryId:17,
+   name:'Fresh tomatoes',price:100,imageUrl:'https://images.example.test/tomatoes.jpg'
+  })).rejects.toMatchObject({statusCode:400,code:'UPLOAD_NOT_FOUND'});
+  expect(withTransaction).not.toHaveBeenCalled();
+ });
+
  test('auto-approves a product only when the switch is ON and the listing passes screening',async()=>{
   query.mockResolvedValueOnce({rows:[{id:'66666666-6666-4666-8666-666666666666',uploaded_by:'22222222-2222-4222-8222-222222222222',purpose:'product-image',file_type:'image'}]});
   const tx=jest.fn();
