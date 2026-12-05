@@ -325,6 +325,13 @@ async function approve(vendorId, actor, notes) {
   if (before.kyc_status === 'approved') {
     throw new AppError('Vendor is already approved.', 400, 'ALREADY_APPROVED');
   }
+  const {rows:[latestKycAction]}=await query(
+    "SELECT action FROM admin_action_logs WHERE entity_type='vendor' AND entity_id=$1 AND action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",
+    [String(vendorId)]
+  );
+  if(latestKycAction?.action==='vendor.correction_requested'){
+    throw new AppError('The applicant must resubmit the requested documents before approval.',409,'KYC_CORRECTION_NOT_RESUBMITTED');
+  }
 
   const { rows: [updated] } = await query(
     `UPDATE vendors
