@@ -40,7 +40,7 @@ async function register(userId, data) {
   if (!businessName?.trim()) throw new AppError('Business name is required.', 400, 'VALIDATION_ERROR');
   const vendorFiles = [
     [idDocumentUrl, 'vendor-document', 'document', 'Vendor identity document'],
-    [shopPhotoUrl, 'vendor-logo', 'image', 'Vendor shop photo'],
+    [shopPhotoUrl, 'vendor-shop-photo', 'image', 'Vendor shop photo'],
     [logoUrl, 'vendor-logo', 'image', 'Vendor logo'],
   ];
   const checkedVendorUrls = new Set();
@@ -270,7 +270,7 @@ async function updateProfile(userId, data) {
   if (data.logoUrl !== undefined) await assertOwnedUploadReference(data.logoUrl,userId,'vendor-logo','image','Vendor logo');
   if (data.bannerUrl !== undefined) await assertOwnedUploadReference(data.bannerUrl,userId,'banner','image','Vendor banner');
   if (data.idDocumentUrl !== undefined && data.idDocumentUrl) await assertOwnedUploadReference(data.idDocumentUrl,userId,'vendor-document','document','Vendor identity document');
-  if (data.shopPhotoUrl !== undefined && data.shopPhotoUrl) await assertOwnedUploadReference(data.shopPhotoUrl,userId,'vendor-logo','image','Vendor shop photo');
+  if (data.shopPhotoUrl !== undefined && data.shopPhotoUrl) await assertOwnedUploadReference(data.shopPhotoUrl,userId,'vendor-shop-photo','image','Vendor shop photo');
   const allowed = {
     businessName:'business_name',businessCategory:'business_category',nationalId:'national_id',
     idDocumentUrl:'id_document_url',shopPhotoUrl:'shop_photo_url',businessCategoryGroup:'business_category_group',
