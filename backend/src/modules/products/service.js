@@ -87,7 +87,7 @@ async function create({ vendorId, categoryId, suggestedCategoryId, brandId, name
   });
 }
 async function update(id, vendorId, isAdmin, fields) {
-  const { rows } = await query('SELECT vendor_id,price,compare_at_price FROM products WHERE id=$1', [id]);
+  const { rows } = await query('SELECT vendor_id,category_id,price,compare_at_price FROM products WHERE id=$1', [id]);
   if (!rows.length) throw new AppError('Product not found.',404,'PRODUCT_NOT_FOUND');
   if (!isAdmin && rows[0].vendor_id !== vendorId) throw new AppError('Forbidden.',403,'FORBIDDEN');
   const nextPrice=fields.price===undefined?Number(rows[0].price):Number(fields.price);
@@ -102,6 +102,7 @@ async function update(id, vendorId, isAdmin, fields) {
   if(nextCategory!==null){
     const {rows:[category]}=await query('SELECT id FROM categories WHERE id=$1 AND is_active=TRUE AND deleted_at IS NULL',[nextCategory]);
     if(!category)throw new AppError('Choose an active MarketLink category.',400,'INVALID_PRODUCT_CATEGORY');
+    if(!isAdmin&&String(nextCategory)!==String(rows[0].category_id))throw new AppError('Category changes to an existing listing must be reviewed by MarketLink Admin. Contact Admin to request a category correction.',409,'CATEGORY_CHANGE_REQUIRES_ADMIN_REVIEW');
   }
   const allowed = ['name','description','price','compare_at_price','category_id','brand_id','sku'];
   const sets=[], params=[]; let pi=1;
