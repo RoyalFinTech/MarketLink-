@@ -202,7 +202,7 @@ async function list({ page = 1, limit = 20, search, kycStatus, isOnline, zone, i
               u.full_name
               ${isAdmin ? `, r.plate_number, r.total_earnings, r.current_lat, r.current_lng, r.last_location_at,
                 u.phone, r.address, r.emergency_contact, r.license_number, r.national_id,
-                r.id_document_url, r.license_document_url, r.vehicle_photo_url, r.mobile_number, r.whatsapp_number, r.social_links, u.email` : ''}
+                r.id_document_url, r.license_document_url, r.vehicle_photo_url, r.mobile_number, r.whatsapp_number, r.social_links, r.kyc_notes, r.kyc_correction_state, r.kyc_resubmitted_at, r.kyc_reviewed_at, u.email` : ''}
        FROM riders r
        JOIN users u ON u.id = r.user_id
        ${where}
@@ -225,7 +225,7 @@ async function list({ page = 1, limit = 20, search, kycStatus, isOnline, zone, i
 async function updateProfile(userId, data) {
   const kycUpdate=['nationalId','idDocumentUrl','licenseDocumentUrl','vehiclePhotoUrl','licenseNumber'].some(key=>data[key]!==undefined);
   if(kycUpdate){
-    const {rows:[application]}=await query('SELECT kyc_status FROM riders WHERE user_id=$1',[userId]);
+    const {rows:[application]}=await query('SELECT kyc_status,kyc_correction_state FROM riders WHERE user_id=$1',[userId]);
     if(!application)throw new AppError('Rider application not found.',404,'RIDER_NOT_FOUND');
     if(application.kyc_status!=='pending')throw new AppError('KYC documents can only be changed while your application is pending Admin review.',403,'KYC_UPDATE_NOT_ALLOWED');
   }
@@ -251,6 +251,10 @@ async function updateProfile(userId, data) {
           : data[jsKey];
       params.push(jsKey === 'socialLinks' ? JSON.stringify(value) : value);
     }
+  }
+  if (kycUpdate) {
+    sets.push("kyc_correction_state = CASE WHEN kyc_correction_state = 'requested' THEN 'resubmitted' ELSE kyc_correction_state END");
+    sets.push("kyc_resubmitted_at = CASE WHEN kyc_correction_state = 'requested' THEN now() ELSE kyc_resubmitted_at END");
   }
   if (!sets.length) throw new AppError('No valid fields to update.', 400, 'VALIDATION_ERROR');
   params.push(userId);
@@ -670,7 +674,7 @@ async function requestCorrection(riderId, actor, message) {
   if(!before) throw new AppError('Rider not found.',404,'RIDER_NOT_FOUND');
   if(before.kyc_status==='approved')throw new AppError('Approved rider credentials must be reviewed through the suspension and compliance process.',409,'KYC_ALREADY_APPROVED');
   const {rows:[updated]}=await query(
-    "UPDATE riders SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 RETURNING *",
+    "UPDATE riders SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2,kyc_correction_state='requested',kyc_resubmitted_at=NULL WHERE user_id=$3 RETURNING *",
     [actor.id,note,riderId]
   );
   await query(
