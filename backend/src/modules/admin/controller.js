@@ -15,6 +15,8 @@ exports.reinstate  = wrap(async (req,res) => res.json({ success:true, data: awai
 exports.analytics  = wrap(async (req,res) => res.json({ success:true, data: await svc.getAnalytics(req.query) }));
 exports.settings   = wrap(async (req,res) => res.json({ success:true, data: await svc.getSystemSettings() }));
 exports.approvalControls = wrap(async (req,res) => res.json({success:true,data:await svc.getApprovalControls()}));
+exports.credentialVerificationQueue = wrap(async (req,res) => res.json({success:true,data:await svc.listCredentialVerificationQueue(req.query)}));
+exports.completeCredentialVerification = wrap(async (req,res) => res.json({success:true,data:await svc.completeCredentialVerification(req.params.kind,req.params.id,req.body.notes,actor(req))}));
 exports.updateApprovalControls = wrap(async (req,res) => res.json({success:true,data:await svc.updateApprovalControls(req.body,{id:req.user.id,role:(req.user.roles||[]).includes('super_admin')?'super_admin':'admin'})}));
 const dispatchActor = req => ({id:req.user.id,role:(req.user.roles||[]).includes('super_admin')?'super_admin':'admin',roles:req.user.roles||[]});
 exports.smartRiderDispatch = wrap(async (req,res) => res.json({success:true,data:await svc.getSmartRiderDispatchOverview()}));
