@@ -31,7 +31,7 @@ function screenVendor(v = {}) {
     check('national_id','National ID number',present(v.nationalId)),
     check('identity_document','Identity document URL',urlLike(v.idDocumentUrl)),
     check('shop_photo','Shop photo URL',urlLike(v.shopPhotoUrl),'REVIEW'),
-    check('business_category','Business category',present(v.businessCategory)),
+    check('business_category','Business category',present(v.businessCategory) && v.businessCategoryIsActive !== false),
   ]);
 }
 function screenRider(r = {}) {
