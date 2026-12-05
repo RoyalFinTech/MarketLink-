@@ -220,7 +220,7 @@ describe('rider application registration and approval',()=>{
   expect(query).not.toHaveBeenCalled();
   expect(withTransaction).not.toHaveBeenCalled();
  });
- test('admin approval changes KYC state and serializes the KYC decision',async()=>{
+ test('admin approval changes KYC state and sends the rider an approval notification',async()=>{
   const before={user_id:userId,kyc_status:'pending'};
   const updated={user_id:userId,kyc_status:'approved'};
   clientQuery.mockResolvedValueOnce({rows:[before]})
