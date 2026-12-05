@@ -2331,7 +2331,7 @@
   }
 
   var dahaWithdrawalServiceFeePct=2;
-  var dahaBalanceVisible=true;
+  var dahaBalanceVisible=false;
   async function renderPremiumWalletPage(root){
     if(!root)return;
     root.innerHTML='<div class="ml-profile-shell"><div class="ml-loading">Loading DAHA Wallet…</div></div>';
