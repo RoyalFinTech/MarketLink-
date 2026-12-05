@@ -75,3 +75,53 @@ describe('central approval controls',()=>{
     expect(withTransaction).not.toHaveBeenCalled();
   });
 });
+
+
+describe('post-auto-approval credential verification',()=>{
+  const admin={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',role:'admin'};
+  beforeEach(()=>{
+    jest.clearAllMocks();
+    withTransaction.mockImplementation(callback=>callback({query:tx}));
+  });
+
+  test('lists only auto-approved applicants still awaiting human verification',async()=>{
+    query.mockResolvedValueOnce({rows:[{
+      kind:'vendor',applicant_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+      business_or_vehicle:'Bakoteh Shop',total:1,auto_approved_at:'2026-12-05T10:00:00.000Z'
+    }]});
+    const result=await require('./service').listCredentialVerificationQueue({page:1,limit:20});
+    expect(result.total).toBe(1);
+    expect(result.items[0]).toMatchObject({kind:'vendor',business_or_vehicle:'Bakoteh Shop'});
+    expect(query.mock.calls[0][0]).toContain("vendor.auto_approved");
+    expect(query.mock.calls[0][0]).toContain("credentials_verified");
+  });
+
+  test('records a human verification audit without changing approved KYC status',async()=>{
+    tx.mockResolvedValueOnce({rows:[{user_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',kyc_status:'approved'}]})
+      .mockResolvedValueOnce({rows:[{id:'audit-auto',created_at:'2026-12-05T10:00:00.000Z'}]})
+      .mockResolvedValueOnce({rows:[]})
+      .mockResolvedValueOnce({rows:[{id:'audit-verified',created_at:'2026-12-05T11:00:00.000Z'}]});
+    const result=await require('./service').completeCredentialVerification('vendor','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','National ID and shop details checked against submitted records.',admin);
+    expect(result).toMatchObject({kind:'vendor',verified:true,kycStatus:'approved'});
+    expect(tx.mock.calls[3][0]).toContain('vendor.credentials_verified');
+    expect(tx.mock.calls[3][1][0]).toBe(admin.id);
+    expect(JSON.parse(tx.mock.calls[3][1][6])).toMatchObject({verified:true,kycStatusRemains:'approved'});
+  });
+
+  test('rejects moderators and blank verification notes',async()=>{
+    await expect(require('./service').completeCredentialVerification('rider','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Checked',{id:admin.id,role:'moderator'}))
+      .rejects.toMatchObject({statusCode:403,code:'CREDENTIAL_VERIFICATION_FORBIDDEN'});
+    await expect(require('./service').completeCredentialVerification('rider','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',' ',admin))
+      .rejects.toMatchObject({statusCode:400,code:'VERIFICATION_NOTES_REQUIRED'});
+    expect(withTransaction).not.toHaveBeenCalled();
+  });
+
+  test('prevents completing the same verification twice',async()=>{
+    tx.mockResolvedValueOnce({rows:[{user_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',kyc_status:'approved'}]})
+      .mockResolvedValueOnce({rows:[{id:'audit-auto',created_at:'2026-12-05T10:00:00.000Z'}]})
+      .mockResolvedValueOnce({rows:[{id:'audit-verified'}]});
+    await expect(require('./service').completeCredentialVerification('rider','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Licence and vehicle details checked.',admin))
+      .rejects.toMatchObject({statusCode:409,code:'CREDENTIALS_ALREADY_VERIFIED'});
+    expect(tx).toHaveBeenCalledTimes(3);
+  });
+});
