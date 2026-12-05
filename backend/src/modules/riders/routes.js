@@ -159,7 +159,7 @@ router.get('/:id',
 
 // ── Admin workflow ────────────────────────────────────────────────────
 router.post('/:id/approve',
-  authenticate, authorize(...ADMIN),
+  authenticate, authorize('admin','super_admin'),
   [
     param('id').isUUID().withMessage('Invalid rider ID.'),
     body('notes').optional().trim().isLength({ max: 1000 }),
@@ -168,7 +168,7 @@ router.post('/:id/approve',
 );
 
 router.post('/:id/reject',
-  authenticate, authorize(...ADMIN),
+  authenticate, authorize('admin','super_admin'),
   [
     param('id').isUUID().withMessage('Invalid rider ID.'),
     body('reason').trim().notEmpty().withMessage('Reason is required.')
