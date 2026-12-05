@@ -82,9 +82,10 @@ function validateFile(file, purpose) {
   const normalizedPurpose=p.replace(/_/g,'-');
   const productImage=normalizedPurpose==='product-image';
   const vendorLogo=normalizedPurpose==='vendor-logo';
+  const vendorShopPhoto=normalizedPurpose==='vendor-shop-photo';
   const riderPhoto=normalizedPurpose==='rider-photo';
   const isDoc=p.includes('document')||p.includes('doc')||file.mimetype==='application/pdf';
-  const roleImage=productImage||vendorLogo||riderPhoto;
+  const roleImage=productImage||vendorLogo||vendorShopPhoto||riderPhoto;
   const allowed=profilePhoto?['image/jpeg','image/png']:(roleImage?['image/jpeg','image/png','image/webp']:(isDoc?ALLOWED_DOC_TYPES:ALLOWED_IMAGE_TYPES));
   const maxSize=isDoc?MAX_DOC_SIZE:MAX_IMAGE_SIZE;
   if(!allowed.includes(file.mimetype)) throw new AppError(profilePhoto?'Profile photos must be JPG/JPEG or PNG.':'This file type is not supported for this upload.',400,'INVALID_FILE_TYPE');
@@ -211,7 +212,7 @@ async function uploadSupabase(file, purpose) {
   const config = supabaseConfig();
   if (!config.url || !config.key) throw new AppError('Supabase Storage credentials are missing on the backend.', 503, 'STORAGE_NOT_CONFIGURED');
   const purposeKey=safePurpose(purpose);
-  const privateFile = purposeKey==='affiliate-selfie' || purposeKey==='rider-photo' || purposeKey.includes('document') || purposeKey.includes('doc') || file.mimetype === 'application/pdf';
+  const privateFile = purposeKey==='affiliate-selfie' || purposeKey==='rider-photo' || purposeKey==='vendor-shop-photo' || purposeKey.includes('document') || purposeKey.includes('doc') || file.mimetype === 'application/pdf';
   const bucket = privateFile ? config.privateBucket : config.bucket;
   await ensureBucket(config, bucket, !privateFile);
   const key = safePurpose(purpose) + '/' + Date.now() + '-' + crypto.randomUUID() + (EXT_BY_MIME[file.mimetype] || '.bin');
@@ -244,7 +245,7 @@ async function upload(file, purpose, uploaderId) {
   let stored;
   if(provider==='database') {
     const publicBanner=['banner','vendor-logo','product-image'].includes(safePurpose(purpose));
-    const privateOnboardingDoc=['vendor-document','rider-document','license-document','rider-photo','cod-remittance-document','affiliate-document','affiliate-selfie'].includes(safePurpose(purpose));
+    const privateOnboardingDoc=['vendor-document','rider-document','license-document','rider-photo','vendor-shop-photo','cod-remittance-document','affiliate-document','affiliate-selfie'].includes(safePurpose(purpose));
     if(!isProfilePhoto(purpose)&&!publicBanner&&!privateOnboardingDoc) {
       throw new AppError('Secure cloud storage is not configured for this type of file. Please contact MarketLink support.',503,'STORAGE_NOT_CONFIGURED');
     }
@@ -401,13 +402,13 @@ async function moderatorCanReviewKycFile(file) {
   // Moderators may review vendor/rider onboarding evidence, but must never
   // receive broad access to affiliate, customer, payout, or other private files.
   const purpose=String(file && file.purpose || '').toLowerCase().replace(/_/g,'-');
-  const allowedPurposes=['vendor-document','rider-document','license-document','vendor-logo','rider-photo'];
+  const allowedPurposes=['vendor-document','rider-document','license-document','vendor-logo','vendor-shop-photo','rider-photo'];
   if(!allowedPurposes.includes(purpose)) return false;
   const {rows:[linked]}=await query(
     `SELECT (
        EXISTS(SELECT 1 FROM vendors v WHERE
          (v.id_document_url LIKE '%' || $1 || '/content%' AND $2='vendor-document')
-         OR (v.shop_photo_url LIKE '%' || $1 || '/content%' AND $2='vendor-logo'))
+         OR (v.shop_photo_url LIKE '%' || $1 || '/content%' AND $2='vendor-shop-photo'))
        OR EXISTS(SELECT 1 FROM riders r WHERE
          (r.id_document_url LIKE '%' || $1 || '/content%' AND $2='rider-document')
          OR (r.license_document_url LIKE '%' || $1 || '/content%' AND $2='license-document')
