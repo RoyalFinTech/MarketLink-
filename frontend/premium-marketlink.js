@@ -3199,6 +3199,8 @@
 
   window.marketlinkSuggestProductCategory=async function(){
     var name=G('vp-name'),description=G('vp-description'),select=G('vp-category'),box=G('vp-category-suggestion');
+    if(box)box.dataset.suggestedCategoryId='';
+    if(select)select.dataset.suggestedCategoryId='';
     if(!name||!box||name.value.trim().length<2){if(box){box.style.display='none';box.textContent='';}return;}
     if(!apiOk()){box.style.display='block';box.textContent='Sign in to receive a category suggestion.';return;}
     box.style.display='block';box.textContent='Checking for a possible category…';
