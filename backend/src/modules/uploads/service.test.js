@@ -66,7 +66,7 @@ describe('vendor and rider onboarding uploads',()=>{
   logo.write('IHDR',12,'ascii');logo.writeUInt32BE(512,16);logo.writeUInt32BE(512,20);
   query.mockImplementation(async(sql,params)=>{
    if(sql.includes('INSERT INTO file_uploads'))return{rows:[{id:params[0],uploaded_by:params[1],file_url:params[2],file_type:params[3],purpose:params[4],content_bytes:params[6],content_type:params[7],storage_backend:params[8]}]};
-   if(sql.includes('SELECT content_bytes'))return{rows:[{content_bytes:logo,content_type:'image/png',purpose:'vendor-logo',file_type:'image'}]};
+   if(sql.includes('SELECT f.content_bytes'))return{rows:[{content_bytes:logo,content_type:'image/png',purpose:'vendor-logo',file_type:'image',public_linked:true}]};
    return{rows:[]};
   });
   const file={mimetype:'image/png',size:logo.length,buffer:logo,originalname:'shop-logo.png'};
@@ -166,7 +166,7 @@ describe('customer profile photo upload',()=>{
   query.mockImplementation(async(sql,params=[])=>{
    if(sql.includes('INSERT INTO file_uploads'))return{rows:[{id:params[0],uploaded_by:params[1],file_url:params[2],file_type:params[3],purpose:params[4],content_bytes:params[6],content_type:params[7],storage_backend:params[8]}]};
    if(sql.includes('UPDATE customers SET profile_photo_url'))return{rows:[{user_id:customerId}]};
-   if(sql.includes('SELECT content_bytes'))return{rows:[{content_bytes:png,content_type:'image/png',purpose:'profile-photo',file_type:'image'}]};
+   if(sql.includes('SELECT f.content_bytes'))return{rows:[{content_bytes:png,content_type:'image/png',purpose:'profile-photo',file_type:'image',public_linked:true}]};
    return{rows:[]};
   });
   const result=await uploadProfilePhoto({mimetype:'image/png',size:png.length,buffer:png,originalname:'profile.png'},customerId);
@@ -278,6 +278,20 @@ describe('scoped moderator access to private KYC files',()=>{
   });
   await expect(deleteFile(fileId,'moderator-user',['moderator']))
    .rejects.toMatchObject({statusCode:403,code:'FORBIDDEN'});
+ });
+});
+
+
+describe('public image URL linkage enforcement',()=>{
+ beforeEach(()=>jest.clearAllMocks());
+ test.each(['vendor-logo','banner','profile-photo','product-image','rider-photo','vendor-document'])(
+  'rejects an image with purpose %s when it is not attached to a public record',async purpose=>{
+   query.mockResolvedValueOnce({rows:[{content_bytes:Buffer.from('image'),content_type:'image/jpeg',purpose,file_type:'image',public_linked:false}]});
+   await expect(getPublicProfileContent(fileId)).rejects.toMatchObject({statusCode:404,code:'FILE_NOT_FOUND'});
+  });
+ test('rejects a pending vendor shop photo even though it uses the vendor-logo upload purpose',async()=>{
+  query.mockResolvedValueOnce({rows:[{content_bytes:Buffer.from('private'),content_type:'image/jpeg',purpose:'vendor-logo',file_type:'image',public_linked:false}]});
+  await expect(getPublicProfileContent(fileId)).rejects.toMatchObject({statusCode:404,code:'FILE_NOT_FOUND'});
  });
 });
 
