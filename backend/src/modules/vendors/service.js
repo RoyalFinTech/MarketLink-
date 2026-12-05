@@ -240,7 +240,7 @@ async function list({ page = 1, limit = 20, search, kycStatus, category, isOpen,
               u.full_name AS owner_name
               ${isAdmin ? `, v.phone AS business_phone, v.email AS business_email,
                 v.id_document_url, v.shop_photo_url, v.kyc_notes, v.kyc_reviewed_at,
-                COALESCE((SELECT CASE WHEN log.action='vendor.correction_requested' THEN 'requested' WHEN log.action='vendor.correction_resubmitted' THEN 'resubmitted' ELSE 'none' END FROM admin_action_logs log WHERE log.entity_type='vendor' AND log.entity_id=v.user_id::text AND log.action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY log.created_at DESC LIMIT 1),'none') AS kyc_correction_state,
+                COALESCE((SELECT CASE WHEN log.action='vendor.correction_requested' THEN 'requested' WHEN log.action='vendor.correction_resubmitted' THEN 'resubmitted' ELSE 'none' END FROM admin_action_logs log WHERE log.entity_type='vendor' AND log.entity_id=v.user_id::text AND log.action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY log.created_at DESC,log.id DESC LIMIT 1),'none') AS kyc_correction_state,
                 u.phone AS owner_phone, u.email AS owner_email` : ''}
               , (SELECT count(*) FROM products p
                WHERE p.vendor_id = v.user_id AND p.status = 'active') AS active_products
@@ -272,7 +272,7 @@ async function updateProfile(userId, data) {
   }
   let correctionResubmission=false;
   if(kycUpdate){
-    const {rows:[lastCorrection]}=await query("SELECT action FROM admin_action_logs WHERE entity_type='vendor' AND entity_id=$1 AND action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY created_at DESC LIMIT 1",[String(userId)]);
+    const {rows:[lastCorrection]}=await query("SELECT action FROM admin_action_logs WHERE entity_type='vendor' AND entity_id=$1 AND action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",[String(userId)]);
     correctionResubmission=lastCorrection?.action==='vendor.correction_requested';
   }
   if (data.logoUrl !== undefined) await assertOwnedUploadReference(data.logoUrl,userId,'vendor-logo','image','Vendor logo');
