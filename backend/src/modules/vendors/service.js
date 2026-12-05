@@ -301,7 +301,9 @@ async function updateProfile(userId, data) {
     if(!updated) throw new AppError('Vendor not found.',404,'VENDOR_NOT_FOUND');
     if(kycUpdate && correction?.action==='vendor.correction_requested') {
       const baseline=typeof correction.before_data==='string'?JSON.parse(correction.before_data||'{}'):(correction.before_data||{});
-      const required=['id_document_url','shop_photo_url'];
+      const allRequired=['id_document_url','shop_photo_url'];
+      const required=Array.isArray(baseline._correction_required_documents)&&baseline._correction_required_documents.length
+        ?baseline._correction_required_documents.filter(field=>allRequired.includes(field)):allRequired;
       const complete=required.every(field=>updated[field] && String(updated[field])!==String(baseline[field]||''));
       if(complete) await client.query(
         "INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,after_data) VALUES($1,'vendor','vendor.correction_resubmitted','vendor',$2,$3)",
@@ -378,7 +380,7 @@ async function reject(vendorId, actor, reason) {
   return updated;
 }
 
-async function requestCorrection(vendorId, actor, message) {
+async function requestCorrection(vendorId, actor, message, requiredDocuments) {
   const note=String(message||'').trim();
   if(!note) throw new AppError('Please explain what the vendor must correct.',400,'VALIDATION_ERROR');
   return withTransaction(async client=>{
@@ -389,13 +391,17 @@ async function requestCorrection(vendorId, actor, message) {
       "UPDATE vendors SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 RETURNING *",
       [actor.id,note,vendorId]
     );
+    const allowedDocuments=['id_document_url','shop_photo_url'];
+    const requested=Array.isArray(requiredDocuments)&&requiredDocuments.length?requiredDocuments:allowedDocuments;
+    if(requested.some(field=>!allowedDocuments.includes(field))||new Set(requested).size!==requested.length) throw new AppError('Invalid vendor correction document selection.',400,'VALIDATION_ERROR');
+    const correctionBaseline=Object.assign({},before,{_correction_required_documents:requested});
     await client.query(
       "INSERT INTO notifications(user_id,type,title,body,reference_type,reference_id) VALUES($1,'vendor_correction_requested','More information needed for your vendor application',$2,'vendor',$1)",
       [vendorId,note]
     );
     await client.query(
       "INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data,ip_address,user_agent) VALUES($1,$2,'vendor.correction_requested','vendor',$3,$4,$5,$6,$7)",
-      [actor.id,actor.role,String(vendorId),JSON.stringify(before),JSON.stringify(updated),actor.meta?.ip||null,actor.meta?.ua||null]
+      [actor.id,actor.role,String(vendorId),JSON.stringify(correctionBaseline),JSON.stringify(updated),actor.meta?.ip||null,actor.meta?.ua||null]
     );
     return updated;
   });
