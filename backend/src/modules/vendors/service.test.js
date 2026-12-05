@@ -52,12 +52,16 @@ describe('vendor application registration and approval',()=>{
    .rejects.toMatchObject({statusCode:409,code:'VENDOR_EXISTS'});
   expect(withTransaction).not.toHaveBeenCalled();
  });
- test('vendor profile update binds fields and owner ID as SQL parameters',async()=>{
-  query.mockResolvedValueOnce({rows:[{user_id:userId,whatsapp_number:'+220831234567'}]});
+ test('vendor profile update locks the application and binds fields and owner ID',async()=>{
+  clientQuery.mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,whatsapp_number:'+220831234567'}]});
   const result=await updateProfile(userId,{whatsappNumber:'+220831234567'});
   expect(result.whatsapp_number).toBe('+220831234567');
-  expect(query.mock.calls[0][0]).toContain('whatsapp_number = $1 WHERE user_id = $2 RETURNING *');
-  expect(query.mock.calls[0][1]).toEqual(['+220831234567',userId]);
+  expect(withTransaction).toHaveBeenCalledTimes(1);
+  expect(clientQuery.mock.calls[0][0]).toContain('FOR UPDATE');
+  expect(clientQuery.mock.calls[2][0]).toContain('whatsapp_number = $1 WHERE user_id = $2 RETURNING *');
+  expect(clientQuery.mock.calls[2][1]).toEqual(['+220831234567',userId]);
  });
  test('vendor self-service cannot change the global marketplace commission',async()=>{
   await expect(updateProfile(userId,{commissionPct:3.5})).rejects.toMatchObject({statusCode:400,code:'VALIDATION_ERROR'});
@@ -140,19 +144,23 @@ describe('vendor application registration and approval',()=>{
   expect(clientQuery.mock.calls[6][0]).toContain('vendor_application_submitted');
  });
 
- test('marks a corrected vendor document as resubmitted without approving the application',async()=>{
-  query
-   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
-   .mockResolvedValueOnce({rows:[{action:'vendor.correction_requested'}]})
-   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+ test('does not mark a vendor correction resubmitted until all replacement documents are uploaded',async()=>{
+  const baseline={id_document_url:'old-id',shop_photo_url:'old-shop'};
+  const pending={user_id:userId,kyc_status:'pending',...baseline};
+  clientQuery
+   .mockResolvedValueOnce({rows:[pending]}).mockResolvedValueOnce({rows:[{action:'vendor.correction_requested',before_data:baseline}]})
+   .mockResolvedValueOnce({rows:[{...pending,id_document_url:'new-id'}]})
+   .mockResolvedValueOnce({rows:[{...pending,id_document_url:'new-id'}]}).mockResolvedValueOnce({rows:[{action:'vendor.correction_requested',before_data:baseline}]})
+   .mockResolvedValueOnce({rows:[{...pending,id_document_url:'new-id',shop_photo_url:'new-shop'}]})
    .mockResolvedValueOnce({rows:[]});
-  const result=await updateProfile(userId,{idDocumentUrl:'https://api.marketlink.test/new-id.pdf'});
-  expect(result).toMatchObject({kyc_status:'pending'});
+  await updateProfile(userId,{idDocumentUrl:'https://api.marketlink.test/new-id.pdf'});
+  expect(clientQuery.mock.calls[2][0]).toContain('UPDATE vendors SET id_document_url = $1');
+  expect(clientQuery.mock.calls[2][0]).not.toContain('vendor.correction_resubmitted');
+  const result=await updateProfile(userId,{shopPhotoUrl:'https://api.marketlink.test/new-shop.jpg'});
+  expect(result).toMatchObject({kyc_status:'pending',id_document_url:'new-id',shop_photo_url:'new-shop'});
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-id.pdf',userId,'vendor-document','document','Vendor identity document');
-  expect(query.mock.calls[1][0]).toContain("action IN ('vendor.correction_requested','vendor.correction_resubmitted')");
-  expect(query.mock.calls[2][0]).toContain('UPDATE vendors SET id_document_url = $1');
-  expect(query.mock.calls[3][0]).toContain('vendor.correction_resubmitted');
-  expect(query.mock.calls[2][0]).not.toContain("kyc_status = 'approved'");
+  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-shop.jpg',userId,'vendor-logo','image','Vendor shop photo');
+  expect(clientQuery.mock.calls[5][0]).toContain('vendor.correction_resubmitted');
  });
 
 });
