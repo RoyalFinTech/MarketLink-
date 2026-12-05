@@ -50,7 +50,7 @@ async function getById(id) {
   delete product.effective_customer_price;
   return product;
 }
-async function create({ vendorId, categoryId, brandId, name, description, price, compareAtPrice, sku, imageUrl }) {
+async function create({ vendorId, categoryId, suggestedCategoryId, brandId, name, description, price, compareAtPrice, sku, imageUrl }) {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Date.now().toString(36);
   // Keep the product, inventory row, and primary photo atomic.
   return withTransaction(async (client) => {
@@ -58,7 +58,7 @@ async function create({ vendorId, categoryId, brandId, name, description, price,
     const { rows:[approvalSetting] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' LIMIT 1");
     const approvalControls = approvalSetting && approvalSetting.value && typeof approvalSetting.value === 'object' ? approvalSetting.value : {};
     const { rows:[category] } = await client.query('SELECT id FROM categories WHERE id=$1 AND is_active=TRUE AND deleted_at IS NULL',[categoryId]);
-    const screening = screenProduct({name,categoryId:category && category.id,price,compareAtPrice,description,imageUrl});
+    const screening = screenProduct({name,categoryId:category && category.id,categorySuggestion:suggestedCategoryId?{categoryId:suggestedCategoryId}:null,price,compareAtPrice,description,imageUrl});
     if (!category) { screening.outcome='FAIL'; screening.requiresHumanReview=true; screening.checks.push({code:'active_category',label:'Category is active and available',status:'FAIL'}); }
     const { rows:[duplicate] } = await client.query("SELECT id FROM products WHERE vendor_id=$1 AND lower(name)=lower($2) AND status<>'archived' LIMIT 1",[vendorId,name]);
     if (duplicate) { screening.outcome='REVIEW'; screening.requiresHumanReview=true; screening.checks.push({code:'possible_duplicate_listing',label:'Possible duplicate listing from this vendor',status:'REVIEW'}); }
