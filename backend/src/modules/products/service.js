@@ -135,8 +135,34 @@ async function updateInventory(id, vendorId, isAdmin, { quantity, variantId, low
   return inv;
 }
 async function updateStatus(id, adminId, { status }) {
-  const { rows:[p] } = await query("UPDATE products SET status=$1,approved_by=$2,approved_at=now() WHERE id=$3 RETURNING *", [status, adminId, id]);
-  if (!p) throw new AppError('Product not found.',404,'PRODUCT_NOT_FOUND');
-  return p;
+  return withTransaction(async client => {
+    const {rows:[before]}=await client.query(
+      `SELECT p.*,c.id AS active_category_id,
+        (SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id AND pi.is_primary=TRUE ORDER BY pi.sort_order ASC LIMIT 1) AS primary_image_url
+       FROM products p
+       LEFT JOIN categories c ON c.id=p.category_id AND c.is_active=TRUE AND c.deleted_at IS NULL
+       WHERE p.id=$1 FOR UPDATE OF p`,[id]);
+    if(!before) throw new AppError('Product not found.',404,'PRODUCT_NOT_FOUND');
+    if(status==='active') {
+      if(!before.active_category_id) throw new AppError('A product must have an active MarketLink category before approval.',409,'PRODUCT_CATEGORY_NOT_APPROVABLE');
+      if(!before.primary_image_url || !/^https:\/\//i.test(String(before.primary_image_url))) throw new AppError('A valid product photo is required before approval.',409,'PRODUCT_IMAGE_REQUIRED');
+      const price=Number(before.price);
+      const compare=before.compare_at_price==null?null:Number(before.compare_at_price);
+      if(!String(before.name||'').trim()||!Number.isFinite(price)||price<=0) throw new AppError('A valid product name and selling price are required before approval.',409,'PRODUCT_DETAILS_INCOMPLETE');
+      if(compare!==null&&(!Number.isFinite(compare)||compare<=price)) throw new AppError('Correct the old price so it is higher than the selling price before approval.',409,'INVALID_COMPARE_AT_PRICE');
+    }
+    const {rows:[updated]}=await client.query(
+      `UPDATE products SET status=$1,approved_by=$2,
+       approved_at=CASE WHEN $1='active' THEN now() ELSE NULL END
+       WHERE id=$3 RETURNING *`,[status,adminId,id]);
+    await client.query(
+      `INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data)
+       VALUES($1,'admin','product.status_changed','product',$2,$3,$4)`,
+      [adminId,String(id),JSON.stringify({status:before.status}),JSON.stringify({
+        status:updated.status,categoryId:updated.category_id,price:updated.price,
+        compareAtPrice:updated.compare_at_price,reviewedAt:updated.approved_at
+      })]);
+    return updated;
+  });
 }
 module.exports = { list, getById, create, update, remove, updateInventory, updateStatus };
