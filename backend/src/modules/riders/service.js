@@ -265,7 +265,7 @@ async function updateProfile(userId, data) {
   const { rows: [updated] } = await query(
     `UPDATE riders SET ${sets.join(', ')} WHERE user_id = $${pi} RETURNING *`, params);
   if (!updated) throw new AppError('Rider not found.', 404, 'RIDER_NOT_FOUND');
-  if(correctionResubmission) await auditLog({id:userId,role:'rider',meta:{}},'rider.correction_resubmitted',userId,null,updated);
+  if(correctionResubmission) await query(`INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,after_data) VALUES($1,'rider','rider.correction_resubmitted','rider',$2,$3)`,[userId,String(userId),JSON.stringify({kyc_status:updated.kyc_status,documentsUpdated:['nationalId','idDocumentUrl','licenseNumber','licenseDocumentUrl','vehiclePhotoUrl'].filter(key=>data[key]!==undefined)})]);
   return updated;
 }
 
@@ -682,19 +682,24 @@ async function reject(riderId, actor, reason) {
 async function requestCorrection(riderId, actor, message) {
   const note=String(message||'').trim();
   if(!note) throw new AppError('Please explain what the rider must correct.',400,'VALIDATION_ERROR');
-  const {rows:[before]}=await query('SELECT * FROM riders WHERE user_id=$1',[riderId]);
-  if(!before) throw new AppError('Rider not found.',404,'RIDER_NOT_FOUND');
-  if(before.kyc_status==='approved')throw new AppError('Approved rider credentials must be reviewed through the suspension and compliance process.',409,'KYC_ALREADY_APPROVED');
-  const {rows:[updated]}=await query(
-    "UPDATE riders SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 RETURNING *",
-    [actor.id,note,riderId]
-  );
-  await query(
-    "INSERT INTO notifications(user_id,type,title,body,reference_type,reference_id) VALUES($1,'rider_correction_requested','More information needed for your rider application',$2,'rider',$1)",
-    [riderId,note]
-  );
-  await auditLog(actor,'rider.correction_requested',riderId,before,updated);
-  return updated;
+  return withTransaction(async client=>{
+    const {rows:[before]}=await client.query('SELECT * FROM riders WHERE user_id=$1 FOR UPDATE',[riderId]);
+    if(!before) throw new AppError('Rider not found.',404,'RIDER_NOT_FOUND');
+    if(before.kyc_status==='approved')throw new AppError('Approved rider credentials must be reviewed through the suspension and compliance process.',409,'KYC_ALREADY_APPROVED');
+    const {rows:[updated]}=await client.query(
+      "UPDATE riders SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 RETURNING *",
+      [actor.id,note,riderId]
+    );
+    await client.query(
+      "INSERT INTO notifications(user_id,type,title,body,reference_type,reference_id) VALUES($1,'rider_correction_requested','More information needed for your rider application',$2,'rider',$1)",
+      [riderId,note]
+    );
+    await client.query(
+      "INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data,ip_address,user_agent) VALUES($1,$2,'rider.correction_requested','rider',$3,$4,$5,$6,$7)",
+      [actor.id,actor.role,String(riderId),JSON.stringify(before),JSON.stringify(updated),actor.meta?.ip||null,actor.meta?.ua||null]
+    );
+    return updated;
+  });
 }
 
 async function suspend(riderId, actor, reason) {
