@@ -177,4 +177,26 @@ describe('product category filtering',()=>{
   expect(tx.mock.calls[7][0]).toContain('product_pending_review');
  });
 
+ test('keeps a listing pending when the vendor chooses a different category from the confirmed suggestion',async()=>{
+  const tx=jest.fn();
+  withTransaction.mockImplementation(callback=>callback({query:tx}));
+  tx
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{value:{productAutoApprove:true}}]})
+   .mockResolvedValueOnce({rows:[{id:18}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{id:'product-3',status:'pending_review'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]});
+  const result=await create({
+   vendorId:'22222222-2222-4222-8222-222222222222',categoryId:18,suggestedCategoryId:17,
+   name:'Fresh tomatoes',description:'Fresh local tomatoes',price:100,
+   imageUrl:'https://cdn.marketlink.test/tomatoes.jpg'
+  });
+  expect(result.status).toBe('pending_review');
+  expect(tx.mock.calls[4][1][9]).toBe('pending_review');
+  expect(tx.mock.calls[7][0]).toContain('product_pending_review');
+ });
+
 });
