@@ -9,14 +9,14 @@ const {assertOwnedUploadReference}=require('../uploads/service');
 const {getDeliveryHistory,getEarnings,updateLocation,register,approve,updateProfile,setAvailability,updateDeliveryPricing}=require('./service');
 
 describe('rider profile updates',()=>{
- const riderId='33333333-3333-4333-8333-333333333333';
+ const userId='33333333-3333-4333-8333-333333333333';
  beforeEach(()=>jest.clearAllMocks());
  test('binds rider profile field and owner ID as parameters',async()=>{
-  query.mockResolvedValueOnce({rows:[{user_id:riderId,whatsapp_number:'+220831234567'}]});
-  const result=await updateProfile(riderId,{whatsappNumber:'+220831234567'});
+  query.mockResolvedValueOnce({rows:[{user_id:userId,whatsapp_number:'+220831234567'}]});
+  const result=await updateProfile(userId,{whatsappNumber:'+220831234567'});
   expect(result.whatsapp_number).toBe('+220831234567');
   expect(query.mock.calls[0][0]).toContain('whatsapp_number = $1 WHERE user_id = $2 RETURNING *');
-  expect(query.mock.calls[0][1]).toEqual(['+220831234567',riderId]);
+  expect(query.mock.calls[0][1]).toEqual(['+220831234567',userId]);
  });
 });
 
@@ -139,7 +139,7 @@ describe('rider live GPS and arrival alerts', () => {
 
 
 describe('Admin-controlled rider delivery tariffs',()=>{
- const riderId='33333333-3333-4333-8333-333333333333';
+ const userId='33333333-3333-4333-8333-333333333333';
  let clientQuery;
  beforeEach(()=>{
   jest.clearAllMocks();
@@ -149,19 +149,19 @@ describe('Admin-controlled rider delivery tariffs',()=>{
 
  test('allows an approved rider online when an enabled Admin override supplies the tariff',async()=>{
   clientQuery
-   .mockResolvedValueOnce({rows:[{user_id:riderId,delivery_pricing_enabled:false,delivery_base_fee_gmd:null,delivery_per_km_fee_gmd:null,delivery_min_fee_gmd:null,admin_delivery_pricing_override:{enabled:true,baseFeeGmd:220,perKmFeeGmd:12,minimumFeeGmd:150,routeRates:[]}}]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,delivery_pricing_enabled:false,delivery_base_fee_gmd:null,delivery_per_km_fee_gmd:null,delivery_min_fee_gmd:null,admin_delivery_pricing_override:{enabled:true,baseFeeGmd:220,perKmFeeGmd:12,minimumFeeGmd:150,routeRates:[]}}]})
    .mockResolvedValueOnce({rows:[{value:{baseFeeGmd:150,perKmFeeGmd:10,minimumFeeGmd:150,minimumAllowedFeeGmd:150,maximumFeeGmd:5000,allowRiderOverrides:false}}]})
-   .mockResolvedValueOnce({rows:[{user_id:riderId,is_online:true}]});
-  const result=await setAvailability(riderId,true);
-  expect(result).toMatchObject({user_id:riderId,is_online:true});
+   .mockResolvedValueOnce({rows:[{user_id:userId,is_online:true}]});
+  const result=await setAvailability(userId,true);
+  expect(result).toMatchObject({user_id:userId,is_online:true});
   expect(clientQuery.mock.calls[2][0]).toContain('UPDATE riders SET is_online=$1');
  });
 
  test('blocks a rider online when global self-service is disabled and no Admin override exists',async()=>{
   clientQuery
-   .mockResolvedValueOnce({rows:[{user_id:riderId,delivery_pricing_enabled:true,delivery_base_fee_gmd:220,delivery_per_km_fee_gmd:12,delivery_min_fee_gmd:150,admin_delivery_pricing_override:null}]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,delivery_pricing_enabled:true,delivery_base_fee_gmd:220,delivery_per_km_fee_gmd:12,delivery_min_fee_gmd:150,admin_delivery_pricing_override:null}]})
    .mockResolvedValueOnce({rows:[{value:{baseFeeGmd:150,perKmFeeGmd:10,minimumFeeGmd:150,minimumAllowedFeeGmd:150,maximumFeeGmd:5000,allowRiderOverrides:false}}]});
-  await expect(setAvailability(riderId,true)).rejects.toMatchObject({statusCode:409,code:'DELIVERY_PRICING_REQUIRED'});
+  await expect(setAvailability(userId,true)).rejects.toMatchObject({statusCode:409,code:'DELIVERY_PRICING_REQUIRED'});
   expect(clientQuery).toHaveBeenCalledTimes(2);
  });
 
@@ -169,7 +169,7 @@ describe('Admin-controlled rider delivery tariffs',()=>{
   query
    .mockResolvedValueOnce({rows:[{value:{baseFeeGmd:150,perKmFeeGmd:10,minimumFeeGmd:150,minimumAllowedFeeGmd:150,maximumFeeGmd:5000,allowRiderOverrides:true}}]})
    .mockResolvedValueOnce({rows:[{admin_delivery_pricing_override:{enabled:true,baseFeeGmd:300,perKmFeeGmd:15,minimumFeeGmd:200,routeRates:[]}}]});
-  await expect(updateDeliveryPricing(riderId,{baseFee:220,perKmFee:12,minimumFee:150}))
+  await expect(updateDeliveryPricing(userId,{baseFee:220,perKmFee:12,minimumFee:150}))
    .rejects.toMatchObject({statusCode:403,code:'DELIVERY_PRICING_ADMIN_LOCKED'});
   expect(withTransaction).not.toHaveBeenCalled();
  });
@@ -284,16 +284,16 @@ describe('rider application registration and approval',()=>{
 
  test('marks a corrected rider licence as resubmitted without approving the application',async()=>{
   query
-   .mockResolvedValueOnce({rows:[{user_id:riderId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
    .mockResolvedValueOnce({rows:[{action:'rider.correction_requested'}]})
-   .mockResolvedValueOnce({rows:[{user_id:riderId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
    .mockResolvedValueOnce({rows:[]});
-  const result=await updateProfile(riderId,{licenseDocumentUrl:'https://api.marketlink.test/new-license.pdf'});
+  const result=await updateProfile(userId,{licenseDocumentUrl:'https://api.marketlink.test/new-license.pdf'});
   expect(result).toMatchObject({kyc_status:'pending'});
-  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-license.pdf',riderId,'license-document','document','Rider driving licence');
+  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-license.pdf',userId,'license-document','document','Rider driving licence');
   expect(query.mock.calls[1][0]).toContain("action IN ('rider.correction_requested','rider.correction_resubmitted')");
   expect(query.mock.calls[2][0]).toContain('UPDATE riders SET license_document_url = $1');
-  expect(query.mock.calls[3][0]).toContain('rider.correction_resubmitted');
+  expect(query.mock.calls[3][1][2]).toBe('rider.correction_resubmitted');
   expect(query.mock.calls[2][0]).not.toContain("kyc_status = 'approved'");
  });
 
