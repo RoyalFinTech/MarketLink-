@@ -316,10 +316,34 @@ async function assertOwnedUploadReference(url, uploaderId, expectedPurpose, expe
 }
 
 async function getPublicProfileContent(fileId) {
-  const {rows:[f]}=await query("SELECT content_bytes,content_type,purpose,file_type FROM file_uploads WHERE id=$1 AND deleted_at IS NULL",[fileId]);
-  const purpose=String(f&&f.purpose||'').toLowerCase().replace(/_/g,'-');
-  const isPublicImage=['profile-photo','profile image','avatar','banner','vendor-logo','rider-photo','product-image'].includes(purpose);
-  if(!f || !f.content_bytes || !isPublicImage || f.file_type!=='image') {
+  // A public-looking upload purpose is not sufficient: KYC uploads can share
+  // image purposes with profile artwork. Only serve an image while it is
+  // actively attached to an approved/public-facing record.
+  const {rows:[f]}=await query(
+    `SELECT f.content_bytes,f.content_type,f.purpose,f.file_type,
+      (
+        (f.purpose='vendor-logo' AND EXISTS(
+          SELECT 1 FROM vendors v WHERE v.kyc_status='approved'
+            AND v.logo_url LIKE '%' || f.id::text || '/profile-content'))
+        OR (f.purpose='banner' AND EXISTS(
+          SELECT 1 FROM vendors v WHERE v.kyc_status='approved'
+            AND v.banner_url LIKE '%' || f.id::text || '/profile-content'))
+        OR (f.purpose='profile-photo' AND (
+          EXISTS(SELECT 1 FROM customers c
+            WHERE c.profile_photo_url LIKE '%' || f.id::text || '/profile-content')
+          OR EXISTS(SELECT 1 FROM riders r WHERE r.kyc_status='approved'
+            AND r.profile_photo_url LIKE '%' || f.id::text || '/profile-content')))
+        OR (f.purpose='product-image' AND EXISTS(
+          SELECT 1 FROM product_images pi
+          JOIN products p ON p.id=pi.product_id
+          JOIN vendors v ON v.user_id=p.vendor_id
+          WHERE p.status='active' AND v.kyc_status='approved'
+            AND pi.image_url LIKE '%' || f.id::text || '/profile-content'))
+      ) AS public_linked
+     FROM file_uploads f WHERE f.id=$1 AND f.deleted_at IS NULL`,
+    [fileId]
+  );
+  if(!f || !f.content_bytes || !f.public_linked || f.file_type!=='image') {
     throw new AppError('Public image not found.',404,'FILE_NOT_FOUND');
   }
   return {buffer:f.content_bytes,contentType:f.content_type || 'image/jpeg'};
