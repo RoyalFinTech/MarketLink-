@@ -103,7 +103,7 @@ async function register(userId, data) {
       [userId, businessName.trim(), resolvedBusinessCategory, resolvedBusinessCategoryGroup, businessAddress || null,
        normalizedBusinessPhone, email || null, normalizedWhatsapp, description || null, servicesOffered || null,
        Array.isArray(workingDays) ? workingDays : [], openingTime || null, closingTime || null,
-       nationalId || null, idDocumentUrl || null, shopPhotoUrl || null, logoUrl || shopPhotoUrl || null,
+       nationalId || null, idDocumentUrl || null, shopPhotoUrl || null, logoUrl || null,
        latitude ?? null, longitude ?? null, JSON.stringify(safeSocialLinks)]
     );
 
