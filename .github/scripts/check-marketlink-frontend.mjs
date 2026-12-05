@@ -388,7 +388,7 @@ assert.match(adminEntry, /drawerLinks\.innerHTML\s*=\s*nav\.innerHTML/, 'The mob
 assert.match(adminEntry, /event\.target\.closest\('\[data-ml-admin-route\]'\)/, 'Admin navigation buttons must use the delegated route handler');
 assert.match(adminEntry, /adminTotpStatus\(\)/, 'The authenticator view must load the current Admin TOTP status');
 const adminNavRoutes = [...adminEntry.matchAll(/data-ml-admin-route="([^"]+)"/g)].map(match => match[1]);
-const adminRoutesStart = adminEntry.indexOf('var routes = {', adminEntry.indexOf('function adminNavigate'));
+const adminRoutesStart = adminEntry.indexOf('var actions = {', adminEntry.indexOf('function adminRouteAction'));
 const adminRoutesEnd = adminEntry.indexOf('\n    };', adminRoutesStart);
 assert.ok(adminRoutesStart >= 0 && adminRoutesEnd > adminRoutesStart, 'Admin route registry must be present');
 const adminRouteKeys = [...adminEntry.slice(adminRoutesStart, adminRoutesEnd).matchAll(/^\s*([A-Za-z]\w*)\s*:/gm)].map(match => match[1]);
