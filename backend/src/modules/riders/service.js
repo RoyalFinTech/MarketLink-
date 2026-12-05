@@ -164,6 +164,8 @@ async function getById(userId, includePrivate = false) {
       acceptance_rate: r.acceptance_rate,
     };
   }
+  const {rows:[correction]}=await query("SELECT action FROM admin_action_logs WHERE entity_type='rider' AND entity_id=$1 AND action IN ('rider.correction_requested','rider.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",[String(userId)]);
+  r.kyc_correction_state=correction?.action==='rider.correction_requested'?'requested':correction?.action==='rider.correction_resubmitted'?'resubmitted':'none';
   return r;
 }
 
