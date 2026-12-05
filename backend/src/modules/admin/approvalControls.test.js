@@ -78,10 +78,12 @@ describe('central approval controls',()=>{
 
 
 describe('post-auto-approval credential verification',()=>{
+  let verificationTx;
   const admin={id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',role:'admin'};
   beforeEach(()=>{
     jest.clearAllMocks();
-    withTransaction.mockImplementation(callback=>callback({query:tx}));
+    verificationTx=jest.fn();
+    withTransaction.mockImplementation(callback=>callback({query:verificationTx}));
   });
 
   test('lists only auto-approved applicants still awaiting human verification',async()=>{
@@ -97,14 +99,14 @@ describe('post-auto-approval credential verification',()=>{
   });
 
   test('records a human verification audit without changing approved KYC status',async()=>{
-    tx.mockResolvedValueOnce({rows:[{user_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',kyc_status:'approved'}]})
+    verificationTx.mockResolvedValueOnce({rows:[{user_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',kyc_status:'approved'}]})
       .mockResolvedValueOnce({rows:[{id:'audit-auto',created_at:'2026-12-05T10:00:00.000Z'}]})
       .mockResolvedValueOnce({rows:[]})
       .mockResolvedValueOnce({rows:[{id:'audit-verified',created_at:'2026-12-05T11:00:00.000Z'}]});
     const result=await require('./service').completeCredentialVerification('vendor','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','National ID and shop details checked against submitted records.',admin);
     expect(result).toMatchObject({kind:'vendor',verified:true,kycStatus:'approved'});
-    expect(tx.mock.calls[3][0]).toContain('vendor.credentials_verified');
-    expect(tx.mock.calls[3][1][0]).toBe(admin.id);
+    expect(verificationTx.mock.calls[3][0]).toContain('vendor.credentials_verified');
+    expect(verificationTx.mock.calls[3][1][0]).toBe(admin.id);
     expect(JSON.parse(tx.mock.calls[3][1][6])).toMatchObject({verified:true,kycStatusRemains:'approved'});
   });
 
@@ -117,11 +119,11 @@ describe('post-auto-approval credential verification',()=>{
   });
 
   test('prevents completing the same verification twice',async()=>{
-    tx.mockResolvedValueOnce({rows:[{user_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',kyc_status:'approved'}]})
+    verificationTx.mockResolvedValueOnce({rows:[{user_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',kyc_status:'approved'}]})
       .mockResolvedValueOnce({rows:[{id:'audit-auto',created_at:'2026-12-05T10:00:00.000Z'}]})
       .mockResolvedValueOnce({rows:[{id:'audit-verified'}]});
     await expect(require('./service').completeCredentialVerification('rider','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Licence and vehicle details checked.',admin))
       .rejects.toMatchObject({statusCode:409,code:'CREDENTIALS_ALREADY_VERIFIED'});
-    expect(tx).toHaveBeenCalledTimes(3);
+    expect(verificationTx).toHaveBeenCalledTimes(3);
   });
 });
