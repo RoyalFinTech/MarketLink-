@@ -7298,6 +7298,7 @@ function initFAB(){
   document.addEventListener('mousemove',fabMouseMove);
   document.addEventListener('mouseup',fabMouseEnd);
 }
+initFAB();
 function fabTouchStart(e){
   if(e.target.id==='btn-ai'||e.target.id==='btn-sup'){
     fabDragging=false; return; // will be a tap
