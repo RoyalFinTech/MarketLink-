@@ -1379,10 +1379,101 @@
     }catch(error){root.innerHTML='<div class="ml-empty"><b>Authenticator settings unavailable</b><span>'+adminSafe(error.error||error.message||'Could not load two-factor status.')+'</span></div>';}
   }
 
+
+  function adminCurrentRoles() {
+    var state = window.S || {};
+    return Array.isArray(state.roles) ? state.roles.map(function (role) { return String(role).toLowerCase(); }) : [];
+  }
+  function adminIsModeratorOnly() {
+    var roles = adminCurrentRoles();
+    return roles.indexOf('moderator') !== -1 && roles.indexOf('admin') === -1 && roles.indexOf('super_admin') === -1;
+  }
+  async function adminModeratorReviewView(kind) {
+    var root = document.getElementById('adash-body');
+    if (!root) return;
+    kind = kind === 'rider' ? 'rider' : 'vendor';
+    var label = kind === 'rider' ? 'Rider' : 'Vendor';
+    root.innerHTML = '<div class="ml-premium-home"><div class="ml-eyebrow">READ-ONLY CREDENTIAL REVIEW</div><h3>' + label + ' applications</h3><p>Loading authorised applications…</p></div>';
+    try {
+      var result = await adminRequest('/' + (kind === 'rider' ? 'riders' : 'vendors') + '/admin/applications?page=1&limit=50&kycStatus=pending', 'GET') || {};
+      var rows = Array.isArray(result.items) ? result.items : Array.isArray(result.data) ? result.data : [];
+      function field(name, value) {
+        if (value === null || value === undefined || String(value).trim() === '') return '';
+        return '<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd)"><b style="flex:0 0 118px;color:var(--mu);font-size:11px">' + adminSafe(name) + '</b><span style="min-width:0;overflow-wrap:anywhere;font-size:12px">' + adminSafe(value) + '</span></div>';
+      }
+      function documentButton(url, name) {
+        if (!url) return '<span style="color:var(--mu);font-size:11px"> ' + adminSafe(name) + ': not supplied</span>';
+        return '<button type="button" class="ml-btn ml-btn-secondary" style="margin:4px 6px 0 0" data-review-url="' + adminSafe(url) + '" data-review-label="' + adminSafe(name) + '" onclick="window.__ML_MODERATOR_OPEN_DOC(this)">View ' + adminSafe(name) + '</button>';
+      }
+      var cards = rows.map(function (item) {
+        var person = kind === 'vendor' ? (item.owner_name || item.full_name || 'Applicant') : (item.full_name || item.owner_name || 'Rider applicant');
+        var details = kind === 'vendor'
+          ? field('Applicant', person) + field('Account phone', item.owner_phone || item.phone) + field('Business', item.business_name) + field('Category', item.business_category) + field('Shop phone', item.business_phone) + field('Address', item.business_address) + field('National ID', item.national_id)
+          : field('Applicant', person) + field('Phone', item.mobile_number || item.phone) + field('Address', item.address) + field('Vehicle', item.vehicle_type) + field('Plate number', item.plate_number) + field('Licence number', item.license_number) + field('Delivery zone', item.delivery_zone) + field('National ID', item.national_id);
+        details += field('Correction status', item.kyc_correction_state || 'Not requested') + field('Admin note', item.kyc_notes || '');
+        var docs = kind === 'vendor'
+          ? documentButton(item.id_document_url, 'Identity document') + documentButton(item.shop_photo_url, 'Shop verification photo')
+          : documentButton(item.id_document_url, 'Identity document') + documentButton(item.license_document_url, 'Driving licence') + documentButton(item.vehicle_photo_url, 'Vehicle verification photo');
+        var id = item.user_id || item.id;
+        return '<article class="ml-profile-card" style="padding:16px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>' + adminSafe(kind === 'vendor' ? (item.business_name || person) : person) + '</b><small style="display:block;color:var(--mu);margin-top:4px">' + adminSafe(item.kyc_status || 'Pending review') + '</small></div><span class="badge" style="font-size:10px">Review only</span></div><div style="margin-top:10px">' + details + '</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">' + docs + '</div><div style="margin-top:14px"><button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_MODERATOR_REQUEST_CORRECTION(\'' + adminSafe(kind) + '\',\'' + adminSafe(id) + '\')">Request correction</button></div></article>';
+      }).join('');
+      root.innerHTML = '<div class="ml-premium-home"><div class="ml-eyebrow">MODERATOR WORKSPACE</div><div class="ml-section-head"><div><h3>' + label + ' credential review</h3><p style="color:var(--mu);margin:5px 0">Inspect submitted information and documents. Moderators cannot approve or reject applications.</p></div><button class="ml-btn ml-btn-secondary" onclick="window.__ML_MODERATOR_REFRESH(\'' + kind + '\')">Refresh</button></div><div class="ml-stat-grid"><div class="ml-stat"><div class="ml-stat-label">Applications awaiting review</div><div class="ml-stat-value">' + rows.length + '</div></div><div class="ml-stat"><div class="ml-stat-label">Decision permissions</div><div class="ml-stat-value" style="font-size:16px">Read-only</div></div></div><div style="display:grid;gap:12px;margin-top:14px">' + (cards || '<div class="ml-empty"><b>No ' + label.toLowerCase() + ' applications awaiting review</b><span>New pending applications will appear here.</span></div>') + '</div></div>';
+    } catch (error) {
+      root.innerHTML = '<div class="ml-empty"><b>Application queue unavailable</b><span>' + adminSafe(error.message || 'Could not load authorised applications.') + '</span><button class="ml-btn ml-btn-secondary" style="margin-top:10px" onclick="window.__ML_MODERATOR_REFRESH(\'' + kind + '\')">Retry</button></div>';
+    }
+  }
+  window.__ML_MODERATOR_REFRESH = adminModeratorReviewView;
+  window.__ML_MODERATOR_OPEN_DOC = function (button) {
+    if (!button || !button.dataset.reviewUrl) return;
+    var api = window.ML_Premium || {};
+    if (typeof api.viewApplicationDocument !== 'function') { if (window.toast) window.toast('Secure document viewer is unavailable.', 'error'); return; }
+    api.viewApplicationDocument(button.dataset.reviewUrl, button.dataset.reviewLabel || 'Application document');
+  };
+  window.__ML_MODERATOR_REQUEST_CORRECTION = async function (kind, id) {
+    var choices = kind === 'vendor'
+      ? [{key:'id_document_url',label:'Identity document'},{key:'shop_photo_url',label:'Shop verification photo'}]
+      : [{key:'id_document_url',label:'Identity document'},{key:'license_document_url',label:'Driving licence'},{key:'vehicle_photo_url',label:'Vehicle verification photo'}];
+    var selection = window.prompt('Enter the numbers of documents to replace, separated by commas:\n' + choices.map(function (item, index) { return (index + 1) + '. ' + item.label; }).join('\n') + '\nLeave blank to request all listed documents.');
+    if (selection === null) return;
+    var required = selection.trim() ? selection.split(',').map(function (value) { var index = Number(value.trim()) - 1; return Number.isInteger(index) && choices[index] ? choices[index].key : null; }).filter(Boolean) : choices.map(function (item) { return item.key; });
+    if (!required.length || new Set(required).size !== required.length) { if (window.toast) window.toast('Choose valid, unique document numbers.', 'error'); return; }
+    var message = window.prompt('Explain clearly what the applicant must correct or upload:');
+    if (!message || !message.trim()) return;
+    try {
+      await adminRequest('/' + (kind === 'rider' ? 'riders' : 'vendors') + '/' + encodeURIComponent(id) + '/request-correction', 'POST', {message:message.trim(), requiredDocuments:required});
+      if (window.toast) window.toast('Correction request sent. No approval decision was made.', 'success');
+      await adminModeratorReviewView(kind);
+    } catch (error) {
+      if (window.toast) window.toast(error.message || 'Could not send the correction request.', 'error');
+    }
+  };
+  function applyAdminRoleWorkspace(shell) {
+    if (!shell || !adminIsModeratorOnly()) return;
+    var nav = shell.querySelector('.ml-admin-nav');
+    var drawer = shell.querySelector('.ml-admin-drawer-links');
+    var mobile = shell.querySelector('.ml-admin-mobilebar');
+    var links = '<button data-ml-admin-route="moderatorVendors" class="is-active"><span>🏪</span>Vendor credential review</button><button data-ml-admin-route="moderatorRiders"><span>🛵</span>Rider credential review</button>';
+    if (nav) nav.innerHTML = '<div class="ml-admin-side-label">REVIEW WORKSPACE</div>' + links;
+    if (drawer) drawer.innerHTML = links;
+    if (mobile) mobile.innerHTML = '<button data-ml-admin-route="moderatorVendors" class="is-active"><b>🏪</b><span>Vendors</span></button><button data-ml-admin-route="moderatorRiders"><b>🛵</b><span>Riders</span></button><button id="ml-admin-more"><b>🧭</b><span>Menu</span></button>';
+    var title = shell.querySelector('.ml-admin-pagehead h1');
+    var subtitle = shell.querySelector('.ml-admin-pagehead p');
+    var crumb = shell.querySelector('.ml-admin-crumb b');
+    var refresh = shell.querySelector('#ml-admin-refresh');
+    if (title) title.textContent = 'Moderator review';
+    if (subtitle) subtitle.textContent = 'Review vendor and rider credentials and request corrections.';
+    if (crumb) crumb.textContent = '/ Moderator workspace';
+    if (refresh) refresh.style.display = 'none';
+    var drawerFoot = shell.querySelector('.ml-admin-drawer-foot');
+    if (drawerFoot) drawerFoot.textContent = 'Read-only credential review · Royal FinTech Company';
+  }
+
   function adminNavigate(key) {
     var api = window.ML_Premium || {};
     var routes = {
-      overview: function () { if (api.adminRefresh) api.adminRefresh(); },
+      overview: function () { if (adminIsModeratorOnly()) return adminModeratorReviewView('vendor'); if (api.adminRefresh) api.adminRefresh(); },
+      moderatorVendors: function () { return adminModeratorReviewView('vendor'); },
+      moderatorRiders: function () { return adminModeratorReviewView('rider'); },
       dispatch: adminSmartRiderDispatchView,
       approvals: adminApprovalControlsView,
       audit: adminAuditView,
@@ -1444,6 +1535,7 @@
     if (mounted) {
       var mountedContent = mounted.querySelector('#ml-admin-content');
       if (mountedContent && body.parentNode !== mountedContent) mountedContent.appendChild(body);
+      applyAdminRoleWorkspace(mounted);
       applyAdminTheme();
       tab.setAttribute('data-ml-admin-workspace', '1');
       tab.style.cssText = 'display:block!important;position:relative!important;inset:auto!important;float:none!important;clear:both!important;left:0!important;right:auto!important;transform:none!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important;padding:0!important;height:auto!important;min-height:100vh!important;max-height:none!important;overflow:visible!important;overflow-y:visible!important;background:#f3f6fa;';
@@ -1500,6 +1592,7 @@
     var nav = shell.querySelector('.ml-admin-nav');
     var drawerLinks = shell.querySelector('.ml-admin-drawer-links');
     drawerLinks.innerHTML = nav.innerHTML;
+    applyAdminRoleWorkspace(shell);
     applyAdminTheme();
     shell.addEventListener('click', function (event) {
       if (event.target.closest('#ml-admin-drawer-brand') || event.target.closest('#ml-admin-drawer-close')) {
@@ -1664,6 +1757,15 @@
     if (typeof window.switchTab !== 'function' || window.switchTab.__mlAdminPremiumIsolated) return;
     var originalSwitchTab = window.switchTab;
     var isolatedSwitchTab = function (tabName) {
+      if (tabName === 'admindash' && adminIsModeratorOnly()) {
+        var tabs = ['home','catpage','store','cart','orders','profile','vendordash','riderdash','admindash'];
+        tabs.forEach(function (name) { var node = document.getElementById('tab-' + name); if (node) node.style.display = name === 'admindash' ? 'block' : 'none'; });
+        var bottomNav = document.getElementById('bnav'); if (bottomNav) bottomNav.style.display = 'none';
+        if (window.S) window.S.curTab = 'admindash';
+        ensureAdminWorkspace();
+        window.setTimeout(function () { ensureAdminWorkspace(); applyAdminRoleWorkspace(document.getElementById('ml-admin-workspace')); adminNavigate('moderatorVendors'); }, 0);
+        return true;
+      }
       var result = originalSwitchTab.apply(this, arguments);
       if (tabName === 'admindash') {
         // Let the shared app update its internal tab state, then force the
