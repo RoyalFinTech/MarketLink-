@@ -8,6 +8,7 @@ const logger = require('../../utils/logger');
 const { assertOwnedUploadReference } = require('../uploads/service');
 const notificationsService = require('../notifications/service');
 const { normalizePhone } = require('../../utils/phone');
+const { screenRider } = require('../approvals/screening');
 const { normaliseDeliveryPricingPolicy, resolveRiderDeliveryTariff } = require('../../utils/deliveryPricingPolicy');
 function normalizeGambianContact(value, label) {
   if (value == null || String(value).trim() === '') return null;
@@ -67,7 +68,17 @@ async function register(userId, data) {
   if (existing.length) throw new AppError('A rider profile already exists for this account.', 409, 'RIDER_EXISTS');
 
   return withTransaction(async (client) => {
-    const { rows: [rider] } = await client.query(
+    await client.query("SELECT pg_advisory_xact_lock_shared(hashtext('marketlink_approval_controls'))");
+    const { rows:[approvalSetting] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' LIMIT 1");
+    const controls = approvalSetting && approvalSetting.value && typeof approvalSetting.value === 'object' ? approvalSetting.value : {};
+    const screening = screenRider({vehicleType,plateNumber,licenseNumber,nationalId,idDocumentUrl,licenseDocumentUrl,vehiclePhotoUrl,mobileNumber:normalizedMobileNumber,address});
+    for (const [code,value,column] of [['national_id',nationalId,'national_id'],['licence_number',licenseNumber,'license_number'],['vehicle_registration',plateNumber,'plate_number']]) {
+      if (!value) continue;
+      const { rows:[duplicate] } = await client.query(`SELECT user_id FROM riders WHERE lower(${column})=lower($1) AND user_id<>$2 LIMIT 1`,[value,userId]);
+      if (duplicate) { screening.checks.push({code:'duplicate_'+code,label:'Possible duplicate '+code.replace(/_/g,' '),status:'REVIEW'}); screening.outcome='REVIEW'; screening.requiresHumanReview=true; }
+    }
+    const autoApproved = controls.riderAutoApprove === true && screening.outcome === 'PASS';
+    let { rows: [rider] } = await client.query(
       `INSERT INTO riders
          (user_id, vehicle_type, plate_number, license_number, national_id,
           id_document_url, license_document_url, vehicle_photo_url, profile_photo_url,
@@ -89,16 +100,32 @@ async function register(userId, data) {
     await client.query(
       `INSERT INTO wallets (user_id) VALUES ($1) ON CONFLICT DO NOTHING`, [userId]);
 
-    // Notify administrators that a new rider application needs review.
-    await client.query(
-      `INSERT INTO notifications (user_id, type, title, body, reference_type, reference_id)
-       SELECT DISTINCT ur.user_id, 'rider_application_submitted', 'New rider application', $2, 'rider', $1
-       FROM user_roles ur JOIN roles r ON r.id = ur.role_id
-       WHERE r.name IN ('admin','super_admin','moderator')`,
-      [userId, `Rider application from user ${userId} is awaiting review.`]
-    );
-
-    logger.info('Rider registered', { userId, vehicleType });
+    if (autoApproved) {
+      const { rows:[approved] } = await client.query(
+        "UPDATE riders SET kyc_status='approved',kyc_reviewed_at=now(),kyc_notes='Automatically approved: required-field and consistency screening passed. Identity and licence authenticity still require independent verification.' WHERE user_id=$1 RETURNING *",
+        [userId]
+      );
+      rider = approved;
+      await client.query(
+        `INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id)
+         VALUES ($1,'rider_approved','Rider application approved','Your rider application passed the automatic screening checks. You can now access rider services.','rider',$1)`,
+        [userId]
+      );
+      await client.query(
+        `INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data)
+         VALUES(NULL,'system','rider.auto_approved','rider',$1,$2,$3)`,
+        [String(userId),JSON.stringify({kyc_status:'pending'}),JSON.stringify({kyc_status:'approved',screeningOutcome:screening.outcome,requiresHumanVerification:true})]
+      );
+    } else {
+      await client.query(
+        `INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id)
+         SELECT DISTINCT ur.user_id,'rider_application_submitted','New rider application',$2,'rider',$1
+         FROM user_roles ur JOIN roles r ON r.id=ur.role_id
+         WHERE r.name IN ('admin','super_admin','moderator')`,
+        [userId, `Rider application from user ${userId} is awaiting review (${screening.outcome}).`]
+      );
+    }
+    logger.info('Rider registered', { userId, vehicleType, approval:autoApproved?'auto-approved':screening.outcome });
     return rider;
   });
 }
@@ -137,6 +164,8 @@ async function getById(userId, includePrivate = false) {
       acceptance_rate: r.acceptance_rate,
     };
   }
+  const {rows:[correction]}=await query("SELECT action FROM admin_action_logs WHERE entity_type='rider' AND entity_id=$1 AND action IN ('rider.correction_requested','rider.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",[String(userId)]);
+  r.kyc_correction_state=correction?.action==='rider.correction_requested'?'requested':correction?.action==='rider.correction_resubmitted'?'resubmitted':'none';
   return r;
 }
 
@@ -175,7 +204,11 @@ async function list({ page = 1, limit = 20, search, kycStatus, isOnline, zone, i
               u.full_name
               ${isAdmin ? `, r.plate_number, r.total_earnings, r.current_lat, r.current_lng, r.last_location_at,
                 u.phone, r.address, r.emergency_contact, r.license_number, r.national_id,
-                r.id_document_url, r.license_document_url, r.vehicle_photo_url, r.mobile_number, r.whatsapp_number, r.social_links, u.email` : ''}
+                r.id_document_url, r.license_document_url, r.vehicle_photo_url, r.mobile_number, r.whatsapp_number, r.social_links, r.kyc_notes, r.kyc_reviewed_at,
+                (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(r.id_document_url from '/uploads/([0-9a-f-]{36})/') AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS id_document_file_id,
+                (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(r.license_document_url from '/uploads/([0-9a-f-]{36})/') AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS license_document_file_id,
+                (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(r.vehicle_photo_url from '/uploads/([0-9a-f-]{36})/') AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS vehicle_photo_file_id,
+                COALESCE((SELECT CASE WHEN log.action='rider.correction_requested' THEN 'requested' WHEN log.action='rider.correction_resubmitted' THEN 'resubmitted' ELSE 'none' END FROM admin_action_logs log WHERE log.entity_type='rider' AND log.entity_id=r.user_id::text AND log.action IN ('rider.correction_requested','rider.correction_resubmitted') ORDER BY log.created_at DESC,log.id DESC LIMIT 1),'none') AS kyc_correction_state, u.email` : ''}
        FROM riders r
        JOIN users u ON u.id = r.user_id
        ${where}
@@ -196,31 +229,48 @@ async function list({ page = 1, limit = 20, search, kycStatus, isOnline, zone, i
 
 // ── UPDATE PROFILE ───────────────────────────────────────────────────
 async function updateProfile(userId, data) {
+  const kycUpdate=['nationalId','idDocumentUrl','licenseDocumentUrl','vehiclePhotoUrl','licenseNumber'].some(key=>data[key]!==undefined);
   if (data.profilePhotoUrl !== undefined) await assertOwnedUploadReference(data.profilePhotoUrl,userId,'profile-photo','image','Rider profile photo');
-  const allowed = {
-    vehicleType: 'vehicle_type', plateNumber: 'plate_number',
-    licenseNumber: 'license_number', emergencyContact: 'emergency_contact',
-    address: 'address', deliveryZone: 'delivery_zone', mobileNumber: 'mobile_number', whatsappNumber: 'whatsapp_number',
-    profilePhotoUrl: 'profile_photo_url', socialLinks: 'social_links',
+  if (data.idDocumentUrl !== undefined && data.idDocumentUrl) await assertOwnedUploadReference(data.idDocumentUrl,userId,'rider-document','document','Rider identity document');
+  if (data.licenseDocumentUrl !== undefined && data.licenseDocumentUrl) await assertOwnedUploadReference(data.licenseDocumentUrl,userId,'license-document','document','Rider driving licence');
+  if (data.vehiclePhotoUrl !== undefined && data.vehiclePhotoUrl) await assertOwnedUploadReference(data.vehiclePhotoUrl,userId,'rider-photo','image','Rider vehicle photo');
+  const allowed={
+    vehicleType:'vehicle_type',plateNumber:'plate_number',licenseNumber:'license_number',nationalId:'national_id',
+    idDocumentUrl:'id_document_url',licenseDocumentUrl:'license_document_url',vehiclePhotoUrl:'vehicle_photo_url',
+    emergencyContact:'emergency_contact',address:'address',deliveryZone:'delivery_zone',mobileNumber:'mobile_number',
+    whatsappNumber:'whatsapp_number',profilePhotoUrl:'profile_photo_url',socialLinks:'social_links'
   };
-  const sets = [], params = []; let pi = 1;
-  for (const [jsKey, col] of Object.entries(allowed)) {
-    if (data[jsKey] !== undefined) {
-      sets.push(col + ' = ' + String.fromCharCode(36) + pi++);
-      const value = jsKey === 'mobileNumber'
-        ? normalizeGambianContact(data[jsKey], 'Rider mobile number')
-        : jsKey === 'whatsappNumber'
-          ? normalizeGambianContact(data[jsKey], 'Rider WhatsApp contact')
-          : data[jsKey];
-      params.push(jsKey === 'socialLinks' ? JSON.stringify(value) : value);
-    }
+  const sets=[],params=[];let pi=1;
+  for(const [key,column] of Object.entries(allowed)) if(data[key]!==undefined) {
+    sets.push(column+' = $'+pi++);
+    const value=key==='mobileNumber'?normalizeGambianContact(data[key],'Rider mobile number')
+      :key==='whatsappNumber'?normalizeGambianContact(data[key],'Rider WhatsApp contact'):data[key];
+    params.push(key==='socialLinks'?JSON.stringify(value):value);
   }
-  if (!sets.length) throw new AppError('No valid fields to update.', 400, 'VALIDATION_ERROR');
-  params.push(userId);
-  const { rows: [updated] } = await query(
-    `UPDATE riders SET ${sets.join(', ')} WHERE user_id = $${pi} RETURNING *`, params);
-  if (!updated) throw new AppError('Rider not found.', 404, 'RIDER_NOT_FOUND');
-  return updated;
+  if(!sets.length) throw new AppError('No valid fields to update.',400,'VALIDATION_ERROR');
+  return withTransaction(async client=>{
+    const {rows:[application]}=await client.query('SELECT * FROM riders WHERE user_id=$1 FOR UPDATE',[userId]);
+    if(!application) throw new AppError('Rider application not found.',404,'RIDER_NOT_FOUND');
+    if(kycUpdate && application.kyc_status!=='pending') throw new AppError('KYC documents can only be changed while your application is pending Admin review.',403,'KYC_UPDATE_NOT_ALLOWED');
+    const {rows:[correction]}=await client.query(
+      "SELECT action,before_data FROM admin_action_logs WHERE entity_type='rider' AND entity_id=$1 AND action IN ('rider.correction_requested','rider.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",
+      [String(userId)]);
+    params.push(userId);
+    const {rows:[updated]}=await client.query(
+      'UPDATE riders SET '+sets.join(', ')+' WHERE user_id=$'+pi+' RETURNING *',params);
+    if(!updated) throw new AppError('Rider not found.',404,'RIDER_NOT_FOUND');
+    if(kycUpdate && correction?.action==='rider.correction_requested') {
+      const baseline=typeof correction.before_data==='string'?JSON.parse(correction.before_data||'{}'):(correction.before_data||{});
+      const allRequired=['id_document_url','license_document_url','vehicle_photo_url'];
+      const required=Array.isArray(baseline._correction_required_documents)&&baseline._correction_required_documents.length
+        ?baseline._correction_required_documents.filter(field=>allRequired.includes(field)):allRequired;
+      const complete=required.every(field=>updated[field] && String(updated[field])!==String(baseline[field]||''));
+      if(complete) await client.query(
+        "INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,after_data) VALUES($1,'rider','rider.correction_resubmitted','rider',$2,$3)",
+        [userId,String(userId),JSON.stringify({kyc_status:updated.kyc_status,documentsUpdated:required})]);
+    }
+    return updated;
+  });
 }
 
 // ── AVAILABILITY TOGGLE ──────────────────────────────────────────────
@@ -582,28 +632,44 @@ async function updateDeliveryPricing(userId, data = {}) {
 
 // ── KYC WORKFLOW ─────────────────────────────────────────────────────
 async function approve(riderId, actor, notes) {
-  const { rows } = await query('SELECT * FROM riders WHERE user_id = $1', [riderId]);
-  if (!rows.length) throw new AppError('Rider not found.', 404, 'RIDER_NOT_FOUND');
-  const before = rows[0];
-  if (before.kyc_status === 'approved') throw new AppError('Rider already approved.', 400, 'ALREADY_APPROVED');
-
-  const { rows: [updated] } = await query(
-    `UPDATE riders SET kyc_status = 'approved', kyc_reviewed_by = $1,
-                       kyc_reviewed_at = now(), kyc_notes = $2
-     WHERE user_id = $3 RETURNING *`,
-    [actor.id, notes || null, riderId]
-  );
-
-  await query(
-    `INSERT INTO notifications (user_id, type, title, body, reference_type, reference_id)
-     VALUES ($1,'rider_approved','Application Approved 🎉',
-             'Your rider application has been approved. Toggle your availability to start receiving deliveries.',
-             'rider',$1)`,
-    [riderId]
-  );
-
-  await auditLog(actor, 'rider.approved', riderId, before, updated);
-  return updated;
+  // Serialize approval with correction requests and resubmissions. The row
+  // lock is held until status change, notification and audit all commit.
+  return withTransaction(async client => {
+    const { rows:[before] } = await client.query(
+      'SELECT * FROM riders WHERE user_id = $1 FOR UPDATE', [riderId]
+    );
+    if (!before) throw new AppError('Rider not found.',404,'RIDER_NOT_FOUND');
+    if (before.kyc_status === 'approved') {
+      throw new AppError('Rider already approved.',400,'ALREADY_APPROVED');
+    }
+    const { rows:[latestKycAction] } = await client.query(
+      "SELECT action FROM admin_action_logs WHERE entity_type='rider' AND entity_id=$1 AND action IN ('rider.correction_requested','rider.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",
+      [String(riderId)]
+    );
+    if (latestKycAction?.action === 'rider.correction_requested') {
+      throw new AppError('The applicant must resubmit the requested documents before approval.',409,'KYC_CORRECTION_NOT_RESUBMITTED');
+    }
+    const { rows:[updated] } = await client.query(
+      `UPDATE riders SET kyc_status='approved',kyc_reviewed_by=$1,
+         kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 AND kyc_status='pending'
+       RETURNING *`,
+      [actor.id,notes||null,riderId]
+    );
+    if (!updated) throw new AppError('Application status changed. Refresh the review queue before trying again.',409,'KYC_STATUS_CHANGED');
+    await client.query(
+      `INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id)
+       VALUES ($1,'rider_approved','Application Approved 🎉',$2,'rider',$1)`,
+      [riderId,'Your rider application has been approved. Toggle your availability to start receiving deliveries.']
+    );
+    await client.query(
+      `INSERT INTO admin_action_logs
+       (actor_id,actor_role,action,entity_type,entity_id,before_data,after_data,ip_address,user_agent)
+       VALUES ($1,$2,'rider.approved','rider',$3,$4,$5,$6,$7)`,
+      [actor.id,actor.role||'admin',String(riderId),JSON.stringify(before),JSON.stringify(updated),actor.meta?.ip||null,actor.meta?.ua||null]
+    );
+    logger.info('Rider approved',{riderId,actor:actor.id});
+    return updated;
+  });
 }
 
 async function reject(riderId, actor, reason) {
@@ -624,6 +690,33 @@ async function reject(riderId, actor, reason) {
   );
   await auditLog(actor, 'rider.rejected', riderId, rows[0], updated);
   return updated;
+}
+
+async function requestCorrection(riderId, actor, message, requiredDocuments) {
+  const note=String(message||'').trim();
+  if(!note) throw new AppError('Please explain what the rider must correct.',400,'VALIDATION_ERROR');
+  return withTransaction(async client=>{
+    const {rows:[before]}=await client.query('SELECT * FROM riders WHERE user_id=$1 FOR UPDATE',[riderId]);
+    if(!before) throw new AppError('Rider not found.',404,'RIDER_NOT_FOUND');
+    if(before.kyc_status==='approved')throw new AppError('Approved rider credentials must be reviewed through the suspension and compliance process.',409,'KYC_ALREADY_APPROVED');
+    const {rows:[updated]}=await client.query(
+      "UPDATE riders SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 RETURNING *",
+      [actor.id,note,riderId]
+    );
+    const allowedDocuments=['id_document_url','license_document_url','vehicle_photo_url'];
+    const requested=Array.isArray(requiredDocuments)&&requiredDocuments.length?requiredDocuments:allowedDocuments;
+    if(requested.some(field=>!allowedDocuments.includes(field))||new Set(requested).size!==requested.length) throw new AppError('Invalid rider correction document selection.',400,'VALIDATION_ERROR');
+    const correctionBaseline=Object.assign({},before,{_correction_required_documents:requested});
+    await client.query(
+      "INSERT INTO notifications(user_id,type,title,body,reference_type,reference_id) VALUES($1,'rider_correction_requested','More information needed for your rider application',$2,'rider',$1)",
+      [riderId,note]
+    );
+    await client.query(
+      "INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data,ip_address,user_agent) VALUES($1,$2,'rider.correction_requested','rider',$3,$4,$5,$6,$7)",
+      [actor.id,actor.role,String(riderId),JSON.stringify(correctionBaseline),JSON.stringify(updated),actor.meta?.ip||null,actor.meta?.ua||null]
+    );
+    return updated;
+  });
 }
 
 async function suspend(riderId, actor, reason) {
@@ -660,5 +753,5 @@ async function reinstate(riderId, actor) {
 module.exports = {
   register, getById, list, updateProfile, setAvailability, updateLocation,
   getDeliveryPricing, updateDeliveryPricing,
-  getDeliveryHistory, getEarnings, approve, reject, suspend, reinstate,
+  getDeliveryHistory, getEarnings, approve, reject, requestCorrection, suspend, reinstate,
 };

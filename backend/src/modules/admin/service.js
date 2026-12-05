@@ -350,7 +350,7 @@ async function listVendorProductPricing({page=1,limit=50,search,vendorId,status}
   if(vendorId){params.push(vendorId);where.push('p.vendor_id=$'+params.length);}
   if(status&&['active','pending_review','rejected','archived'].includes(status)){params.push(status);where.push('p.status=$'+params.length);}
   const whereSql=where.length?'WHERE '+where.join(' AND '):'';
-  const select="SELECT p.id,p.vendor_id,p.name,p.sku,p.status,p.category_id,c.name AS category_name,v.business_name AS vendor_name,u.full_name AS vendor_owner_name,p.price AS vendor_listed_price,p.admin_price_override,p.admin_price_override_enabled,CASE WHEN p.admin_price_override_enabled THEN p.admin_price_override ELSE p.price END AS effective_customer_price,p.admin_price_override_note,p.admin_price_override_by,p.admin_price_override_at,inv.quantity AS stock FROM products p JOIN vendors v ON v.user_id=p.vendor_id LEFT JOIN users u ON u.id=p.vendor_id LEFT JOIN categories c ON c.id=p.category_id LEFT JOIN inventory inv ON inv.product_id=p.id AND inv.variant_id IS NULL "+whereSql;
+  const select="SELECT p.id,p.vendor_id,p.name,p.sku,p.status,p.category_id,c.name AS category_name,v.business_name AS vendor_name,u.full_name AS vendor_owner_name,p.price AS vendor_listed_price,p.compare_at_price,p.description,(SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.is_primary DESC,pi.sort_order ASC LIMIT 1) AS image_url,p.admin_price_override,p.admin_price_override_enabled,CASE WHEN p.admin_price_override_enabled THEN p.admin_price_override ELSE p.price END AS effective_customer_price,p.admin_price_override_note,p.admin_price_override_by,p.admin_price_override_at,inv.quantity AS stock FROM products p JOIN vendors v ON v.user_id=p.vendor_id LEFT JOIN users u ON u.id=p.vendor_id LEFT JOIN categories c ON c.id=p.category_id LEFT JOIN inventory inv ON inv.product_id=p.id AND inv.variant_id IS NULL "+whereSql;
   const {rows}=await query(select+" ORDER BY p.updated_at DESC NULLS LAST,p.name ASC LIMIT $"+(params.length+1)+" OFFSET $"+(params.length+2),[...params,limit_,offset]);
   const {rows:[count]}=await query("SELECT count(*)::int AS total FROM products p JOIN vendors v ON v.user_id=p.vendor_id LEFT JOIN users u ON u.id=p.vendor_id "+whereSql,params);
   return {items:rows,total:Number(count.total||0),page:page_,limit:limit_,totalPages:Math.ceil(Number(count.total||0)/limit_)};
@@ -534,6 +534,138 @@ async function updateSmartRiderDispatchSettings(input, actor) {
       [after.pickupDeadlineSeconds]
     );
     return {settings:after,previousSettings:before,updatedBy:actor.id};
+  });
+}
+
+async function listCredentialVerificationQueue({page=1,limit=50}={}) {
+  const page_=Math.max(1,parseInt(page,10)||1);
+  const limit_=Math.min(100,Math.max(1,parseInt(limit,10)||50));
+  const offset=(page_-1)*limit_;
+  const {rows}=await query(`
+    WITH auto_approvals AS (
+      SELECT DISTINCT ON (entity_type,entity_id)
+        id,entity_type,entity_id,created_at
+      FROM admin_action_logs
+      WHERE action IN ('vendor.auto_approved','rider.auto_approved')
+        AND COALESCE((after_data->>'requiresHumanVerification')::boolean,FALSE)=TRUE
+      ORDER BY entity_type,entity_id,created_at DESC,id DESC
+    ), unverified AS (
+      SELECT a.entity_type,a.entity_id,a.created_at AS auto_approved_at
+      FROM auto_approvals a
+      WHERE NOT EXISTS (
+        SELECT 1 FROM admin_action_logs verified
+        WHERE verified.entity_type=a.entity_type
+          AND verified.entity_id=a.entity_id
+          AND verified.action=a.entity_type||'.credentials_verified'
+          AND (verified.created_at>a.created_at OR (verified.created_at=a.created_at AND verified.id>a.id))
+      )
+    ), queue AS (
+      SELECT 'vendor'::text AS kind,v.user_id AS applicant_id,u.full_name,u.phone,u.email,
+        v.kyc_status,v.business_name AS business_or_vehicle,v.business_address AS address,
+        v.national_id,v.id_document_url,v.shop_photo_url,NULL::text AS license_document_url,
+        NULL::text AS vehicle_photo_url,
+        (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(v.id_document_url from '/uploads/([0-9a-f-]{36})/') AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS id_document_file_id,
+        (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(v.shop_photo_url from '/uploads/([0-9a-f-]{36})/') AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS shop_photo_file_id,
+        NULL::uuid AS license_document_file_id,NULL::uuid AS vehicle_photo_file_id,
+        v.kyc_notes,unverified.auto_approved_at
+      FROM unverified JOIN vendors v ON unverified.entity_type='vendor' AND unverified.entity_id=v.user_id::text
+      JOIN users u ON u.id=v.user_id
+      WHERE unverified.entity_type='vendor' AND v.kyc_status='approved'
+      UNION ALL
+      SELECT 'rider'::text AS kind,r.user_id AS applicant_id,u.full_name,u.phone,u.email,
+        r.kyc_status,r.vehicle_type AS business_or_vehicle,r.address,
+        r.national_id,r.id_document_url,NULL::text AS shop_photo_url,
+        r.license_document_url,r.vehicle_photo_url,
+        (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(r.id_document_url from '/uploads/([0-9a-f-]{36})/') AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS id_document_file_id,
+        NULL::uuid AS shop_photo_file_id,
+        (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(r.license_document_url from '/uploads/([0-9a-f-]{36})/') AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS license_document_file_id,
+        (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(r.vehicle_photo_url from '/uploads/([0-9a-f-]{36})/') AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS vehicle_photo_file_id,
+        r.kyc_notes,unverified.auto_approved_at
+      FROM unverified JOIN riders r ON unverified.entity_type='rider' AND unverified.entity_id=r.user_id::text
+      JOIN users u ON u.id=r.user_id
+      WHERE unverified.entity_type='rider' AND r.kyc_status='approved'
+    )
+    SELECT queue.*,count(*) OVER()::int AS total
+    FROM queue ORDER BY auto_approved_at ASC
+    LIMIT $1 OFFSET $2
+  `,[limit_,offset]);
+  const total=rows.length?Number(rows[0].total||0):0;
+  return {items:rows.map(({total:_total,...item})=>item),total,page:page_,limit:limit_,totalPages:Math.ceil(total/limit_)};
+}
+
+async function completeCredentialVerification(kind,applicantId,notes,actor) {
+  const AppError=require('../../middleware/errorHandler').AppError;
+  if(!['vendor','rider'].includes(kind)) throw new AppError('Choose a valid credential type.',400,'INVALID_CREDENTIAL_TYPE');
+  const note=String(notes||'').trim();
+  if(note.length<5||note.length>1000) throw new AppError('Enter verification notes (5–1000 characters) describing the credential checks completed.',400,'VERIFICATION_NOTES_REQUIRED');
+  if(!actor||!actor.id||!['admin','super_admin'].includes(actor.role)) throw new AppError('Only an Admin or Super Admin can complete credential verification.',403,'CREDENTIAL_VERIFICATION_FORBIDDEN');
+  return withTransaction(async client=>{
+    const table=kind==='vendor'?'vendors':'riders';
+    const {rows:[applicant]}=await client.query('SELECT user_id,kyc_status FROM '+table+' WHERE user_id=$1 FOR UPDATE',[applicantId]);
+    if(!applicant) throw new AppError('Applicant not found.',404,'APPLICANT_NOT_FOUND');
+    if(applicant.kyc_status!=='approved') throw new AppError('Only auto-approved applications can enter credential verification completion.',409,'CREDENTIAL_VERIFICATION_NOT_ELIGIBLE');
+    const {rows:[autoApproval]}=await client.query(
+      "SELECT id,created_at FROM admin_action_logs WHERE entity_type=$1 AND entity_id=$2 AND action=$3 AND COALESCE((after_data->>'requiresHumanVerification')::boolean,FALSE)=TRUE ORDER BY created_at DESC,id DESC LIMIT 1",
+      [kind,String(applicantId),kind+'.auto_approved']
+    );
+    if(!autoApproval) throw new AppError('No automatic approval requiring human verification was found.',409,'AUTO_APPROVAL_AUDIT_NOT_FOUND');
+    const {rows:[alreadyVerified]}=await client.query(
+      "SELECT id FROM admin_action_logs WHERE entity_type=$1 AND entity_id=$2 AND action=$3 AND (created_at>$4 OR (created_at=$4 AND id>$5)) ORDER BY created_at DESC,id DESC LIMIT 1",
+      [kind,String(applicantId),kind+'.credentials_verified',autoApproval.created_at,autoApproval.id]
+    );
+    if(alreadyVerified) throw new AppError('Credentials have already been verified by an administrator.',409,'CREDENTIALS_ALREADY_VERIFIED');
+    const {rows:[audit]}=await client.query(
+      "INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id,created_at",
+      [actor.id,actor.role,kind+'.credentials_verified',kind,String(applicantId),JSON.stringify({humanVerificationRequired:true}),JSON.stringify({verified:true,notes:note,kycStatusRemains:'approved'})]
+    );
+    return {kind,applicantId,verified:true,verifiedAt:audit.created_at,auditId:audit.id,kycStatus:applicant.kyc_status};
+  });
+}
+
+async function getApprovalControls() {
+  const { rows:[row] } = await query("SELECT value,updated_at,updated_by FROM system_settings WHERE key='approval_controls' LIMIT 1");
+  const saved = row && row.value && typeof row.value === 'object' ? row.value : {};
+  return {
+    vendorAutoApprove: saved.vendorAutoApprove === true,
+    riderAutoApprove: saved.riderAutoApprove === true,
+    productAutoApprove: saved.productAutoApprove === true,
+    affiliateAutoApprove: false,
+    updatedAt: row ? row.updated_at : null,
+    updatedBy: row ? row.updated_by : null,
+  };
+}
+
+async function updateApprovalControls(input, actor) {
+  const AppError = require('../../middleware/errorHandler').AppError;
+  for (const key of ['vendorAutoApprove','riderAutoApprove','productAutoApprove']) {
+    if (typeof input[key] !== 'boolean') throw new AppError('All three approval switches must be supplied as true or false.',400,'INVALID_APPROVAL_CONTROLS');
+  }
+  if (!actor || !actor.id || !['admin','super_admin'].includes(actor.role)) throw new AppError('Only an Admin or Super Admin can change approval controls.',403,'FORBIDDEN');
+  return withTransaction(async client => {
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('marketlink_approval_controls'))");
+    const { rows:[beforeRow] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' FOR UPDATE");
+    const before = beforeRow && beforeRow.value && typeof beforeRow.value === 'object' ? beforeRow.value : {
+      vendorAutoApprove:false,riderAutoApprove:false,productAutoApprove:false
+    };
+    const next = {
+      vendorAutoApprove:input.vendorAutoApprove,
+      riderAutoApprove:input.riderAutoApprove,
+      productAutoApprove:input.productAutoApprove,
+      affiliateAutoApprove:false,
+    };
+    const { rows:[saved] } = await client.query(
+      `INSERT INTO system_settings(key,value,category,updated_by)
+       VALUES('approval_controls',$1::jsonb,'approval',(SELECT user_id FROM admins WHERE user_id=$2))
+       ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,category='approval',updated_by=EXCLUDED.updated_by,updated_at=now()
+       RETURNING updated_at,updated_by`,
+      [JSON.stringify(next),actor.id]
+    );
+    await client.query(
+      `INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data)
+       VALUES($1,$2,'approval_controls.updated','system_setting','approval_controls',$3,$4)`,
+      [actor.id,actor.role || 'admin',JSON.stringify(before),JSON.stringify(next)]
+    );
+    return {...next,updatedAt:saved.updated_at,updatedBy:saved.updated_by};
   });
 }
 
@@ -959,4 +1091,4 @@ async function sendAdminConversationMessage(conversationId,body,actor) {
   });
 }
 
-module.exports = { getDashboard, getUsers, grantAdminRole, suspendUser, reinstateUser, getAnalytics, getMarketplaceCommissionSettings, updateMarketplaceCommissionSettings, getDeliveryPricingSettings, updateDeliveryPricingSettings, listAdminRiderPricing, updateAdminRiderPricingOverride, listVendorProductPricing, updateVendorProductPriceOverride, getPaymentReadiness, getWithdrawalFeeReport, getSmartRiderDispatchOverview, updateSmartRiderDispatchSettings, searchSmartRiderDispatch, reassignSmartRiderDispatch, getSystemSettings, updateSystemSetting, getAuditLogs, getReports, getAffiliateDirectory, getAdminTransactions, getFailedPayments, retryFinancialSettlement, listSupportTickets, getSupportTicket, updateSupportTicket, replySupportTicket, getCrmProfile, addCrmNote, listAdminConversations, startAdminConversation, getAdminConversationMessages, sendAdminConversationMessage };
+module.exports = { getDashboard, getUsers, grantAdminRole, suspendUser, reinstateUser, getAnalytics, getMarketplaceCommissionSettings, updateMarketplaceCommissionSettings, getDeliveryPricingSettings, updateDeliveryPricingSettings, listAdminRiderPricing, updateAdminRiderPricingOverride, listVendorProductPricing, updateVendorProductPriceOverride, getPaymentReadiness, getWithdrawalFeeReport, getSmartRiderDispatchOverview, updateSmartRiderDispatchSettings, searchSmartRiderDispatch, reassignSmartRiderDispatch, getSystemSettings, updateSystemSetting, getApprovalControls, updateApprovalControls, listCredentialVerificationQueue, completeCredentialVerification, getAuditLogs, getReports, getAffiliateDirectory, getAdminTransactions, getFailedPayments, retryFinancialSettlement, listSupportTickets, getSupportTicket, updateSupportTicket, replySupportTicket, getCrmProfile, addCrmNote, listAdminConversations, startAdminConversation, getAdminConversationMessages, sendAdminConversationMessage };

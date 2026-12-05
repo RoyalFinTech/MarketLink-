@@ -87,6 +87,23 @@ router.put('/smart-rider-dispatch/settings', authenticate, authorize(...ADMIN), 
   body('maxAutoDispatchAttempts').isInt({min:0,max:100}),
 ], validate, ctrl.updateSmartRiderDispatchSettings);
 
+router.get('/credential-verifications', authenticate, authorize(...ADMIN), [
+  query('page').optional().isInt({min:1}),
+  query('limit').optional().isInt({min:1,max:100}),
+], validate, ctrl.credentialVerificationQueue);
+router.post('/credential-verifications/:kind/:id/complete', authenticate, authorize(...ADMIN), [
+  param('kind').isIn(['vendor','rider']),
+  param('id').isUUID(),
+  body('notes').trim().isLength({min:5,max:1000}),
+], validate, ctrl.completeCredentialVerification);
+
+router.get('/approval-controls', authenticate, authorize(...ADMIN), ctrl.approvalControls);
+router.put('/approval-controls', authenticate, authorize(...ADMIN), [
+  body('vendorAutoApprove').isBoolean(),
+  body('riderAutoApprove').isBoolean(),
+  body('productAutoApprove').isBoolean(),
+], validate, ctrl.updateApprovalControls);
+
 router.get('/settings',    authenticate, authorize(...SA), ctrl.settings);
 router.put('/settings/:key', authenticate, authorize(...SA),
   [param('key').trim().notEmpty(), body('value').exists()], validate, ctrl.setSetting);

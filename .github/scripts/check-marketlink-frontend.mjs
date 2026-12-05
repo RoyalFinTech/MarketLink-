@@ -7,6 +7,7 @@ const root = path.resolve('frontend');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const serviceWorker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 const adminEntry = fs.readFileSync(path.join(root, 'admin-entry.js'), 'utf8');
+const premiumJs = fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8');
 const parseJs = (source, label) => {
   try { new vm.Script(source, { filename: label }); }
   catch (error) { throw new Error(label + ': ' + error.message); }
@@ -115,12 +116,12 @@ assert.match(html, /reg\.update\(\)/, 'PWA must check for the latest service-wor
 assert.ok(html.includes("host==='royalfintech.github.io'") && html.includes("path.indexOf('/MarketLink-/')===0"), 'Legacy Pages entry must be redirected');
 assert.ok(html.includes("location.replace('https://marketlink-gambia-frontend.onrender.com/"), 'Legacy Pages must redirect to canonical premium app');
 assert.doesNotMatch(html, /Modem Pay|Royal Wallet/i, 'Customer-facing HTML must use private payment branding and DAHA Wallet');
-assert.match(html, /premium-canonical-r14/, 'Production shell version marker must be current');
-assert.match(html, /marketlink-premium-canonical-r58/, 'Premium JS URL must be revised');
-assert.match(html, /marketlink-premium-canonical-r36/, 'Premium CSS URL must be revised');
-assert.match(serviceWorker, /marketlink-shell-v66/, 'PWA cache must be bumped');
+assert.match(html, /premium-canonical-r16/, 'Production shell version marker must be current');
+assert.match(html, /marketlink-premium-canonical-r60/, 'Premium JS URL must be revised');
+assert.match(html, /marketlink-premium-canonical-r37/, 'Premium CSS URL must be revised');
+assert.match(serviceWorker, /marketlink-shell-v70/, 'PWA cache must be bumped');
 
-const premiumJs = fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8');
+
 assert.ok(premiumJs.includes("if(label==='DAHA Wallet')return 'wallet';"), 'DAHA Wallet must route through the backend wallet payment method');
 assert.match(premiumJs, /return \['facebook','instagram','tiktok','youtube','whatsapp','website'\]\.filter/, 'Admin application review must display submitted WhatsApp social profile URLs alongside other platforms');
 assert.match(premiumJs, /function roleAccessCard\(role,application,icon,title,description,applyTitle,applyDescription,applyAction\)/, 'Profile role cards must use the current application KYC state');
@@ -156,12 +157,16 @@ assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'),
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /@media\(min-width:821px\)\{\s*#app\{width:100%!important;max-width:none!important/, 'Desktop app must not remain trapped in the legacy 430px mobile frame');
 assert.doesNotMatch(html, /marketLinkRoles\.indexOf\('vendor'\)>-1\?'vendor':marketLinkRoles\.indexOf\('rider'\)>-1\?'rider'/, 'Role claims must not silently redirect users into legacy role dashboards');
 assert.match(fs.readFileSync(path.join(root, 'MarketLink (7).html'), 'utf8'), /ml_release=20261106-premium-r34/, 'Legacy HTML shortcut must force the current canonical app release');
-assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v66/, 'PWA shell cache must be invalidated for the current release');
-assert.match(premiumJs, /id='ml-global-refresh'/, 'Desktop app-wide refresh control is missing');
+assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v70/, 'PWA shell cache must be invalidated for the current release');
+assert.doesNotMatch(premiumJs, /ml-global-refresh|installDesktopRefresh/, 'Desktop app-wide floating refresh button must be removed');
+assert.match(premiumJs, /if\(floatingAction\)\{[\s\S]*?window\.matchMedia&&window\.matchMedia\('\(min-width: 721px\)'\)\.matches[\s\S]*?floatingAction\.classList\.add\('fab-visible'\)/, 'Admin desktop workspace must keep floating AI and contact actions visible');
+assert.match(premiumJs, /var dahaBalanceVisible=false;/, 'DAHA wallet balances must be masked by default until the user reveals them');
+assert.match(premiumJs, /async function renderPremiumWalletPage\(root\)\{\s*if\(!root\)return;\s*\/\/ Re-mask balances whenever the wallet is opened or refreshed; revealing is session-local to this view\.\s*dahaBalanceVisible=false;/, 'Reopening or refreshing the wallet must re-mask balances');
+assert.match(premiumJs, /ml-daha-top-refresh/, 'Wallet refresh action must remain in the wallet header');
 assert.ok(premiumJs.includes("if(tab==='vendordash')") && premiumJs.includes('return loadVendorLiveData()'), 'Vendor refresh must reload backend data');
 assert.ok(premiumJs.includes("if(tab==='riderdash')") && premiumJs.includes('return loadRiderLiveData()'), 'Rider refresh must reload backend data');
 assert.ok(premiumJs.includes("apiOk()&&S.vSubTab==='wallet'") && premiumJs.includes("apiOk()&&S.rSubTab==='wallet'"), 'Vendor and rider wallet tabs must route to the shared DAHA ledger');
-assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /\.ml-global-refresh/, 'Desktop global refresh styling is missing');
+assert.doesNotMatch(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /\.ml-global-refresh/, 'Floating desktop refresh overlay must be removed');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /font-family:inherit;font-size:13px;font-weight:600;line-height:1\.4/, 'DAHA wallet inputs must use explicit readable typography');
 assert.doesNotMatch(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /font:600 13px inherit/, 'Invalid DAHA wallet font shorthand must be removed');
 assert.match(html, /ml_onboarding_seen_v1/, 'Onboarding completion must persist');
@@ -335,6 +340,47 @@ assert.match(premiumJs, /function checkCustomerArrivalNotification\(/, 'Customer
 assert.match(premiumJs, /ml-customer-tracking-map-host/, 'The customer order page must include the persistent live map container');
 assert.match(html, /style-src 'self' 'unsafe-inline' https:\/\/cdnjs\.cloudflare\.com/, 'Content security policy must permit the Leaflet map stylesheet');
 
+// Moderator KYC review must be a distinct read-only workspace, not the full Admin console.
+assert.match(adminEntry, /function adminIsModeratorOnly\(\)/, 'Admin entry must identify Moderator-only sessions from authenticated server roles');
+assert.match(adminEntry, /moderatorVendors:\s*function\s*\(\)\s*\{\s*return adminModeratorReviewView\('vendor'\)/, 'Moderator vendor navigation must open the dedicated review view');
+assert.match(adminEntry, /moderatorRiders:\s*function\s*\(\)\s*\{\s*return adminModeratorReviewView\('rider'\)/, 'Moderator rider navigation must open the dedicated review view');
+assert.match(adminEntry, /function applyAdminRoleWorkspace\(shell\)[\s\S]*?if \(!shell \|\| !adminIsModeratorOnly\(\)\) return/, 'Moderator sessions must receive a role-specific workspace navigation');
+assert.match(adminEntry, /tabName === 'admindash' && adminIsModeratorOnly\(\)/, 'Moderator login must bypass the full Admin dashboard loader');
+const moderatorViewStart = adminEntry.indexOf('async function adminModeratorReviewView');
+const moderatorViewEnd = adminEntry.indexOf('window.__ML_MODERATOR_REFRESH', moderatorViewStart);
+assert.ok(moderatorViewStart >= 0 && moderatorViewEnd > moderatorViewStart, 'Dedicated Moderator application view must exist');
+const moderatorViewSource = adminEntry.slice(moderatorViewStart, moderatorViewEnd);
+assert.match(moderatorViewSource, /\/admin\/applications\?page=1&limit=50&kycStatus=pending/, 'Moderator review must load only the protected vendor/rider application queues');
+assert.match(adminEntry, /window\.__ML_MODERATOR_REQUEST_CORRECTION[\s\S]*?request-correction/, 'Moderator review must support requesting document corrections');
+assert.doesNotMatch(moderatorViewSource, /['\"]\/approve|['\"]\/reject|__ML_ADMIN_KYC_ACTION/i, 'Moderator review must not expose application approval or rejection actions');
+assert.match(adminEntry, /window\.__ML_MODERATOR_OPEN_DOC[\s\S]*?viewApplicationDocument/, 'Moderator document viewing must reuse the authenticated application document viewer');
+
+// Legacy analytics must never display seeded/sample business figures.
+assert.doesNotMatch(html, /Charts use illustrative data|\[\['Mon',2100\]/, 'Legacy Admin analytics must not display fabricated sample figures');
+assert.match(html, /refreshAdminAnalytics\('30d'\)/, 'Legacy analytics navigation must open the live production analytics workspace');
+assert.match(premiumJs, /Order mix · pie chart[\s\S]*Sales by category · pie chart/, 'Live Admin analytics must include order and category distribution charts');
+assert.match(premiumJs, /ML_API\.admin\.analytics\(\{period:selectedPeriod\}\)/, 'Live Admin charts must load their data from the authenticated analytics API');
+
+// DAHA wallet balance privacy controls and desktop floating assistant visibility.
+assert.match(premiumJs, /id="ml-daha-balance-toggle"/, 'DAHA wallet must expose a visible balance privacy toggle');
+assert.match(adminEntry, /function secureDoc\(url,label(?:,fileId)?\)[\s\S]*?window\.__ML_ADMIN_VIEW_AFFILIATE_DOC\(/, 'Credential verification documents must use the authenticated Admin file-ID viewer');
+assert.doesNotMatch(adminEntry, /function secureDoc\(url,label(?:,fileId)?\)[\s\S]*?ML_Premium\.viewApplicationDocument\(/, 'Credential verification must not pass a file ID to the URL-based document viewer');
+assert.match(premiumJs, /dahaBalanceVisible\?money\(available\):'\*\*\*\*\*\*\*\*'/, 'Hidden DAHA balance must render asterisks');
+assert.match(premiumJs, /ml-daha-top-refresh/, 'Wallet refresh action must live in the top wallet header');
+assert.doesNotMatch(premiumJs, /ml-daha-actions[\s\S]{0,900}onclick="window\.ML_Premium\.refreshWallet\(\)">↻ Refresh/, 'Wallet action row must not duplicate the top refresh action');
+assert.match(html, /#fab\.fab-visible\{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;\}/, 'Floating MarketLink AI and support controls must be force-visible when enabled');
+assert.match(html, /@media\(min-width:721px\)\{#fab\.fab-visible\{position:fixed!important;right:22px!important;bottom:104px!important;z-index:12000!important/, 'Floating controls must remain visible on desktop');
+
+assert.match(html, /function initFAB\(\)[\s\S]*?document\.addEventListener\('mouseup',fabMouseEnd\);\s*\}\s*initFAB\(\);/, 'Draggable floating assistant must initialize its desktop mouse and touch handlers');
+// Auto-approved vendor/rider credentials require a separate audited human verification step.
+assert.match(adminEntry, /credentialVerification:\s*adminCredentialVerificationView/, 'Admin workspace must expose the auto-approved credential verification queue');
+assert.match(adminEntry, /async function adminNavigate\(key\)[\s\S]*?Loading this page from the MarketLink production services/, 'Admin navigation must show an explicit loading state while a page opens');
+assert.match(adminEntry, /catch \(error\) \{[\s\S]*?mlAdminActiveRoute === key[\s\S]*?could not load[\s\S]*?__ML_ADMIN_RETRY_ROUTE/, 'Admin page failures must show a visible error and retry action instead of leaving a blank page');
+assert.match(adminEntry, /window\.__ML_ADMIN_RETRY_ROUTE = function \(\) \{ return adminNavigate\(mlAdminActiveRoute \|\| 'overview'\); \}/, 'Admin navigation must provide a retry action for the currently selected page');
+
+assert.match(adminEntry, /adminRequest\('\/admin\/credential-verifications\?page=1&limit=100','GET'\)/, 'Credential queue must use the protected Admin API');
+assert.match(adminEntry, /__ML_ADMIN_CREDENTIAL_VERIFY[\s\S]*?credentials_verified|credential-verifications[\s\S]*?complete/, 'Admin credential verification must call the audited completion endpoint');
+
 // Admin two-factor security must be reachable from the hamburger drawer and resolve to its live view.
 assert.match(adminEntry, /data-ml-admin-route="security"[\s\S]*?Two-Factor Authenticator/, 'Admin navigation must expose Two-Factor Authenticator');
 assert.match(adminEntry, /security:\s*adminTwoFactorView/, 'The Two-Factor Authenticator menu entry must open its own settings view');
@@ -342,11 +388,22 @@ assert.match(adminEntry, /drawerLinks\.innerHTML\s*=\s*nav\.innerHTML/, 'The mob
 assert.match(adminEntry, /event\.target\.closest\('\[data-ml-admin-route\]'\)/, 'Admin navigation buttons must use the delegated route handler');
 assert.match(adminEntry, /adminTotpStatus\(\)/, 'The authenticator view must load the current Admin TOTP status');
 const adminNavRoutes = [...adminEntry.matchAll(/data-ml-admin-route="([^"]+)"/g)].map(match => match[1]);
-const adminRoutesStart = adminEntry.indexOf('var routes = {', adminEntry.indexOf('function adminNavigate'));
+const adminRoutesStart = adminEntry.indexOf('var actions = {', adminEntry.indexOf('function adminRouteAction'));
 const adminRoutesEnd = adminEntry.indexOf('\n    };', adminRoutesStart);
 assert.ok(adminRoutesStart >= 0 && adminRoutesEnd > adminRoutesStart, 'Admin route registry must be present');
-const adminRouteKeys = [...adminEntry.slice(adminRoutesStart, adminRoutesEnd).matchAll(/^\s*([A-Za-z]\w*)\s*:/gm)].map(match => match[1]);
+const adminRouteKeys = [...adminEntry.slice(adminRoutesStart, adminRoutesEnd).matchAll(/([A-Za-z]\w*)\s*:/g)].map(match => match[1]);
 for (const route of new Set(adminNavRoutes)) assert.ok(adminRouteKeys.includes(route), 'Admin navigation route has no handler: ' + route);
+const adminTitlesStart = adminEntry.indexOf('var mlAdminRouteTitles = {');
+const adminTitlesEnd = adminEntry.indexOf('};', adminTitlesStart);
+assert.ok(adminTitlesStart >= 0 && adminTitlesEnd > adminTitlesStart, 'Admin route title registry must be present');
+const adminTitleKeys = [...adminEntry.slice(adminTitlesStart, adminTitlesEnd).matchAll(/([A-Za-z]\w*)\s*:/g)].map(match => match[1]);
+for (const route of new Set(adminNavRoutes)) assert.ok(adminTitleKeys.includes(route), 'Admin navigation route has no page title: ' + route);
+const adminActionSource = adminEntry.slice(adminRoutesStart, adminRoutesEnd);
+const adminDirectHandlers = [...adminActionSource.matchAll(/\b([A-Za-z]\w*)\s*:\s*(admin[A-Za-z0-9_$]+)\s*(?=,|\n)/g)].map(match => ({ route: match[1], handler: match[2] }));
+for (const action of adminDirectHandlers) {
+  const declaration = new RegExp('(?:function\\s+' + action.handler + '\\s*\\(|(?:var|let|const)\\s+' + action.handler + '\\s*=)');
+  assert.match(adminEntry, declaration, 'Admin route "' + action.route + '" references a missing page module: ' + action.handler);
+}
 
 
 const productService = fs.readFileSync(path.join(root, '..', 'backend/src/modules/products/service.js'), 'utf8');

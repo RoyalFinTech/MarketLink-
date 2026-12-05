@@ -6,17 +6,26 @@ jest.mock('../uploads/service',()=>({assertOwnedUploadReference:jest.fn().mockRe
 const {query,withTransaction}=require('../../config/db');
 const notificationsService=require('../notifications/service');
 const {assertOwnedUploadReference}=require('../uploads/service');
-const {getDeliveryHistory,getEarnings,updateLocation,register,approve,updateProfile,setAvailability,updateDeliveryPricing}=require('./service');
+const {getDeliveryHistory,getEarnings,updateLocation,register,approve,updateProfile,requestCorrection,setAvailability,updateDeliveryPricing}=require('./service');
 
 describe('rider profile updates',()=>{
- const riderId='33333333-3333-4333-8333-333333333333';
- beforeEach(()=>jest.clearAllMocks());
- test('binds rider profile field and owner ID as parameters',async()=>{
-  query.mockResolvedValueOnce({rows:[{user_id:riderId,whatsapp_number:'+220831234567'}]});
-  const result=await updateProfile(riderId,{whatsappNumber:'+220831234567'});
+ const userId='33333333-3333-4333-8333-333333333333';
+ let clientQuery;
+ beforeEach(()=>{
+  jest.clearAllMocks();
+  clientQuery=jest.fn();
+  withTransaction.mockImplementation(callback=>callback({query:clientQuery}));
+ });
+ test('locks rider profile updates and binds fields and owner ID',async()=>{
+  clientQuery.mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,whatsapp_number:'+220831234567'}]});
+  const result=await updateProfile(userId,{whatsappNumber:'+220831234567'});
   expect(result.whatsapp_number).toBe('+220831234567');
-  expect(query.mock.calls[0][0]).toContain('whatsapp_number = $1 WHERE user_id = $2 RETURNING *');
-  expect(query.mock.calls[0][1]).toEqual(['+220831234567',riderId]);
+  expect(withTransaction).toHaveBeenCalledTimes(1);
+  expect(clientQuery.mock.calls[0][0]).toContain('FOR UPDATE');
+  expect(clientQuery.mock.calls[2][0]).toContain('whatsapp_number = $1 WHERE user_id=$2 RETURNING *');
+  expect(clientQuery.mock.calls[2][1]).toEqual(['+220831234567',userId]);
  });
 });
 
@@ -139,7 +148,7 @@ describe('rider live GPS and arrival alerts', () => {
 
 
 describe('Admin-controlled rider delivery tariffs',()=>{
- const riderId='33333333-3333-4333-8333-333333333333';
+ const userId='33333333-3333-4333-8333-333333333333';
  let clientQuery;
  beforeEach(()=>{
   jest.clearAllMocks();
@@ -149,19 +158,19 @@ describe('Admin-controlled rider delivery tariffs',()=>{
 
  test('allows an approved rider online when an enabled Admin override supplies the tariff',async()=>{
   clientQuery
-   .mockResolvedValueOnce({rows:[{user_id:riderId,delivery_pricing_enabled:false,delivery_base_fee_gmd:null,delivery_per_km_fee_gmd:null,delivery_min_fee_gmd:null,admin_delivery_pricing_override:{enabled:true,baseFeeGmd:220,perKmFeeGmd:12,minimumFeeGmd:150,routeRates:[]}}]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,delivery_pricing_enabled:false,delivery_base_fee_gmd:null,delivery_per_km_fee_gmd:null,delivery_min_fee_gmd:null,admin_delivery_pricing_override:{enabled:true,baseFeeGmd:220,perKmFeeGmd:12,minimumFeeGmd:150,routeRates:[]}}]})
    .mockResolvedValueOnce({rows:[{value:{baseFeeGmd:150,perKmFeeGmd:10,minimumFeeGmd:150,minimumAllowedFeeGmd:150,maximumFeeGmd:5000,allowRiderOverrides:false}}]})
-   .mockResolvedValueOnce({rows:[{user_id:riderId,is_online:true}]});
-  const result=await setAvailability(riderId,true);
-  expect(result).toMatchObject({user_id:riderId,is_online:true});
+   .mockResolvedValueOnce({rows:[{user_id:userId,is_online:true}]});
+  const result=await setAvailability(userId,true);
+  expect(result).toMatchObject({user_id:userId,is_online:true});
   expect(clientQuery.mock.calls[2][0]).toContain('UPDATE riders SET is_online=$1');
  });
 
  test('blocks a rider online when global self-service is disabled and no Admin override exists',async()=>{
   clientQuery
-   .mockResolvedValueOnce({rows:[{user_id:riderId,delivery_pricing_enabled:true,delivery_base_fee_gmd:220,delivery_per_km_fee_gmd:12,delivery_min_fee_gmd:150,admin_delivery_pricing_override:null}]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,delivery_pricing_enabled:true,delivery_base_fee_gmd:220,delivery_per_km_fee_gmd:12,delivery_min_fee_gmd:150,admin_delivery_pricing_override:null}]})
    .mockResolvedValueOnce({rows:[{value:{baseFeeGmd:150,perKmFeeGmd:10,minimumFeeGmd:150,minimumAllowedFeeGmd:150,maximumFeeGmd:5000,allowRiderOverrides:false}}]});
-  await expect(setAvailability(riderId,true)).rejects.toMatchObject({statusCode:409,code:'DELIVERY_PRICING_REQUIRED'});
+  await expect(setAvailability(userId,true)).rejects.toMatchObject({statusCode:409,code:'DELIVERY_PRICING_REQUIRED'});
   expect(clientQuery).toHaveBeenCalledTimes(2);
  });
 
@@ -169,7 +178,7 @@ describe('Admin-controlled rider delivery tariffs',()=>{
   query
    .mockResolvedValueOnce({rows:[{value:{baseFeeGmd:150,perKmFeeGmd:10,minimumFeeGmd:150,minimumAllowedFeeGmd:150,maximumFeeGmd:5000,allowRiderOverrides:true}}]})
    .mockResolvedValueOnce({rows:[{admin_delivery_pricing_override:{enabled:true,baseFeeGmd:300,perKmFeeGmd:15,minimumFeeGmd:200,routeRates:[]}}]});
-  await expect(updateDeliveryPricing(riderId,{baseFee:220,perKmFee:12,minimumFee:150}))
+  await expect(updateDeliveryPricing(userId,{baseFee:220,perKmFee:12,minimumFee:150}))
    .rejects.toMatchObject({statusCode:403,code:'DELIVERY_PRICING_ADMIN_LOCKED'});
   expect(withTransaction).not.toHaveBeenCalled();
  });
@@ -187,6 +196,10 @@ describe('rider application registration and approval',()=>{
  test('stores the rider application as pending, assigns the role, creates a wallet and alerts admins',async()=>{
   query.mockResolvedValueOnce({rows:[]});
   clientQuery
+   .mockResolvedValueOnce({rows:[]}) // shared approval-settings lock
+   .mockResolvedValueOnce({rows:[]}) // central controls default OFF
+   .mockResolvedValueOnce({rows:[]}) // no duplicate licence
+   .mockResolvedValueOnce({rows:[]}) // no duplicate vehicle registration
    .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
    .mockResolvedValueOnce({rows:[]})
    .mockResolvedValueOnce({rows:[]})
@@ -201,14 +214,14 @@ describe('rider application registration and approval',()=>{
   expect(result).toMatchObject({user_id:userId,kyc_status:'pending'});
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/id.pdf',userId,'rider-document','document','Rider identity document');
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/license.pdf',userId,'license-document','document','Rider driving licence');
-  expect(clientQuery.mock.calls[0][0]).toContain("VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,'pending',FALSE)");
-  expect(clientQuery.mock.calls[0][1]).toContain('+220871234567');
-  expect(clientQuery.mock.calls[0][1]).toContain('+220831234567');
-  expect(JSON.parse(clientQuery.mock.calls[0][1][16])).toEqual({instagram:'https://instagram.com/gambia.rider',whatsapp:'https://wa.me/220831234567'});
-  expect(clientQuery.mock.calls[1][0]).toContain("name = 'rider'");
-  expect(clientQuery.mock.calls[2][0]).toContain('INSERT INTO wallets');
-  expect(clientQuery.mock.calls[3][0]).toContain('rider_application_submitted');
-  expect(clientQuery.mock.calls[3][0]).toContain("r.name IN ('admin','super_admin','moderator')");
+  expect(clientQuery.mock.calls[4][0]).toContain("VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,'pending',FALSE)");
+  expect(clientQuery.mock.calls[4][1]).toContain('+220871234567');
+  expect(clientQuery.mock.calls[4][1]).toContain('+220831234567');
+  expect(JSON.parse(clientQuery.mock.calls[4][1][16])).toEqual({instagram:'https://instagram.com/gambia.rider',whatsapp:'https://wa.me/220831234567'});
+  expect(clientQuery.mock.calls[5][0]).toContain("name = 'rider'");
+  expect(clientQuery.mock.calls[6][0]).toContain('INSERT INTO wallets');
+  expect(clientQuery.mock.calls[7][0]).toContain('rider_application_submitted');
+  expect(clientQuery.mock.calls[7][0]).toContain("r.name IN ('admin','super_admin','moderator')");
  });
  test('rejects a non-migrated or invalid Gambian rider mobile number before creating a record',async()=>{
   await expect(register(userId,{mobileNumber:'+2201234567',whatsappNumber:'+220871234567'}))
@@ -219,15 +232,116 @@ describe('rider application registration and approval',()=>{
  test('admin approval changes KYC state and sends the rider an approval notification',async()=>{
   const before={user_id:userId,kyc_status:'pending'};
   const updated={user_id:userId,kyc_status:'approved'};
-  query
-   .mockResolvedValueOnce({rows:[before]})
+  clientQuery.mockResolvedValueOnce({rows:[before]})
+   .mockResolvedValueOnce({rows:[]})
    .mockResolvedValueOnce({rows:[updated]})
    .mockResolvedValueOnce({rows:[]})
    .mockResolvedValueOnce({rows:[]});
   const result=await approve(userId,{id:adminId,role:'admin'},'Documents reviewed');
   expect(result).toEqual(updated);
-  expect(query.mock.calls[1][0]).toContain("SET kyc_status = 'approved'");
-  expect(query.mock.calls[1][1]).toEqual([adminId,'Documents reviewed',userId]);
-  expect(query.mock.calls[2][0]).toContain('rider_approved');
+  expect(withTransaction).toHaveBeenCalledTimes(1);
+  expect(clientQuery.mock.calls[0][0]).toContain('FOR UPDATE');
+  expect(clientQuery.mock.calls[1][0]).toContain("action IN ('rider.correction_requested','rider.correction_resubmitted')");
+  expect(clientQuery.mock.calls[2][0]).toContain("kyc_status='approved'");
+  expect(clientQuery.mock.calls[3][0]).toContain('rider_approved');
+  expect(clientQuery.mock.calls[4][0]).toContain('rider.approved');
  });
+ test('records rider correction request, notification and audit atomically',async()=>{
+  const clientQuery=jest.fn();withTransaction.mockImplementation(callback=>callback({query:clientQuery}));
+  const before={user_id:userId,kyc_status:'pending'};const updated={...before,kyc_notes:'Upload a clearer driving licence'};
+  clientQuery.mockResolvedValueOnce({rows:[before]}).mockResolvedValueOnce({rows:[updated]}).mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[]});
+  const result=await requestCorrection(userId,{id:adminId,role:'admin',meta:{ip:'127.0.0.1',ua:'test'}},'Upload a clearer driving licence',['license_document_url']);
+  expect(result).toEqual(updated);expect(withTransaction).toHaveBeenCalledTimes(1);
+  expect(clientQuery.mock.calls[0][0]).toContain('FOR UPDATE');
+  expect(clientQuery.mock.calls[2][0]).toContain('rider_correction_requested');
+  expect(clientQuery.mock.calls[3][0]).toContain('rider.correction_requested');
+  expect(JSON.parse(clientQuery.mock.calls[3][1][3])._correction_required_documents).toEqual(['license_document_url']);
+ });
+ test('marks a rider correction resubmitted when only the specifically requested document is replaced',async()=>{
+  const baseline={id_document_url:'old-id',license_document_url:'old-license',vehicle_photo_url:'old-vehicle',_correction_required_documents:['license_document_url']};
+  const pending={user_id:userId,kyc_status:'pending',id_document_url:'old-id',license_document_url:'old-license',vehicle_photo_url:'old-vehicle'};
+  clientQuery.mockResolvedValueOnce({rows:[pending]}).mockResolvedValueOnce({rows:[{action:'rider.correction_requested',before_data:baseline}]})
+   .mockResolvedValueOnce({rows:[{...pending,license_document_url:'new-license'}]}).mockResolvedValueOnce({rows:[]});
+  const result=await updateProfile(userId,{licenseDocumentUrl:'https://api.marketlink.test/new-license.pdf'});
+  expect(result.license_document_url).toBe('new-license');
+  expect(clientQuery.mock.calls[3][0]).toContain('rider.correction_resubmitted');
+  expect(JSON.parse(clientQuery.mock.calls[3][1][2]).documentsUpdated).toEqual(['license_document_url']);
+ });
+ test('blocks Admin approval until a requested rider correction is resubmitted',async()=>{
+  clientQuery.mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[{action:'rider.correction_requested'}]});
+  await expect(approve(userId,{id:adminId,role:'admin'},'Documents reviewed')).rejects.toMatchObject({statusCode:409,code:'KYC_CORRECTION_NOT_RESUBMITTED'});
+  expect(withTransaction).toHaveBeenCalledTimes(1);
+  expect(clientQuery).toHaveBeenCalledTimes(2);
+  expect(clientQuery.mock.calls[0][0]).toContain('FOR UPDATE');
+  expect(clientQuery.mock.calls[1][0]).toContain("ORDER BY created_at DESC,id DESC LIMIT 1");
+ });
+ test('auto-approves a rider only when the switch is ON and identity, licence and vehicle checks pass',async()=>{
+  query.mockResolvedValueOnce({rows:[]});
+  clientQuery
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{value:{riderAutoApprove:true}}]})
+   .mockResolvedValueOnce({rows:[]}) // no duplicate National ID
+   .mockResolvedValueOnce({rows:[]}) // no duplicate licence
+   .mockResolvedValueOnce({rows:[]}) // no duplicate vehicle registration
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'approved'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]});
+  const result=await register(userId,{
+   vehicleType:'motorbike',plateNumber:'KM-1234',licenseNumber:'DL-12345',nationalId:'GM-ID-12345',
+   idDocumentUrl:'https://api.marketlink.test/id.pdf',licenseDocumentUrl:'https://api.marketlink.test/license.pdf',
+   vehiclePhotoUrl:'https://api.marketlink.test/bike.jpg',mobileNumber:'+220871234567',
+   address:'Bakoteh, Kanifing Municipality'
+  });
+  expect(result.kyc_status).toBe('approved');
+  expect(clientQuery.mock.calls[8][0]).toContain("SET kyc_status='approved'");
+  expect(clientQuery.mock.calls[9][0]).toContain('rider_approved');
+  expect(clientQuery.mock.calls[10][0]).toContain('rider.auto_approved');
+ });
+
+ test('keeps a rider pending when auto-approval is ON but licence evidence is missing',async()=>{
+  query.mockResolvedValueOnce({rows:[]});
+  clientQuery
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{value:{riderAutoApprove:true}}]})
+   .mockResolvedValueOnce({rows:[]}) // no duplicate National ID
+   .mockResolvedValueOnce({rows:[]}) // no duplicate licence
+   .mockResolvedValueOnce({rows:[]}) // no duplicate vehicle registration
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]});
+  const result=await register(userId,{
+   vehicleType:'motorbike',plateNumber:'KM-1234',licenseNumber:'DL-12345',nationalId:'GM-ID-12345',
+   idDocumentUrl:'https://api.marketlink.test/id.pdf',vehiclePhotoUrl:'https://api.marketlink.test/bike.jpg',
+   mobileNumber:'+220871234567',address:'Bakoteh, Kanifing Municipality'
+  });
+  expect(result.kyc_status).toBe('pending');
+  expect(clientQuery.mock.calls.some(([sql])=>/SET kyc_status='approved'/i.test(sql))).toBe(false);
+  expect(clientQuery.mock.calls[8][0]).toContain('rider_application_submitted');
+ });
+
+ test('does not mark a rider correction resubmitted until all replacement documents are uploaded',async()=>{
+  const baseline={id_document_url:'old-id',license_document_url:'old-license',vehicle_photo_url:'old-vehicle'};
+  const pending={user_id:userId,kyc_status:'pending',...baseline};
+  clientQuery
+   .mockResolvedValueOnce({rows:[pending]}).mockResolvedValueOnce({rows:[{action:'rider.correction_requested',before_data:baseline}]})
+   .mockResolvedValueOnce({rows:[{...pending,license_document_url:'new-license'}]})
+   .mockResolvedValueOnce({rows:[{...pending,license_document_url:'new-license'}]}).mockResolvedValueOnce({rows:[{action:'rider.correction_requested',before_data:baseline}]})
+   .mockResolvedValueOnce({rows:[{...pending,id_document_url:'new-id',license_document_url:'new-license'}]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending',id_document_url:'new-id',license_document_url:'new-license'}]}).mockResolvedValueOnce({rows:[{action:'rider.correction_requested',before_data:baseline}]})
+   .mockResolvedValueOnce({rows:[{...pending,id_document_url:'new-id',license_document_url:'new-license',vehicle_photo_url:'new-vehicle'}]})
+   .mockResolvedValueOnce({rows:[]});
+  await updateProfile(userId,{licenseDocumentUrl:'https://api.marketlink.test/new-license.pdf'});
+  expect(clientQuery.mock.calls[2][0]).toContain('UPDATE riders SET license_document_url = $1');
+  expect(clientQuery.mock.calls[2][0]).not.toContain('rider.correction_resubmitted');
+  await updateProfile(userId,{idDocumentUrl:'https://api.marketlink.test/new-id.pdf'});
+  const result=await updateProfile(userId,{vehiclePhotoUrl:'https://api.marketlink.test/new-vehicle.jpg'});
+  expect(result).toMatchObject({kyc_status:'pending',id_document_url:'new-id',license_document_url:'new-license',vehicle_photo_url:'new-vehicle'});
+  expect(clientQuery.mock.calls[9][0]).toContain('rider.correction_resubmitted');
+ });
+
 });

@@ -7,6 +7,7 @@ const { AppError } = require('../../middleware/errorHandler');
 const logger = require('../../utils/logger');
 const { assertOwnedUploadReference } = require('../uploads/service');
 const { normalizePhone } = require('../../utils/phone');
+const { screenVendor } = require('../approvals/screening');
 function normalizeGambianContact(value, label) {
   if (value == null || String(value).trim() === '') return null;
   try {
@@ -39,7 +40,7 @@ async function register(userId, data) {
   if (!businessName?.trim()) throw new AppError('Business name is required.', 400, 'VALIDATION_ERROR');
   const vendorFiles = [
     [idDocumentUrl, 'vendor-document', 'document', 'Vendor identity document'],
-    [shopPhotoUrl, 'vendor-logo', 'image', 'Vendor shop photo'],
+    [shopPhotoUrl, 'vendor-shop-photo', 'image', 'Vendor shop photo'],
     [logoUrl, 'vendor-logo', 'image', 'Vendor logo'],
   ];
   const checkedVendorUrls = new Set();
@@ -85,7 +86,16 @@ async function register(userId, data) {
   if (existing.length) throw new AppError('A vendor profile already exists for this account.', 409, 'VENDOR_EXISTS');
 
   return withTransaction(async (client) => {
-    const { rows: [vendor] } = await client.query(
+    await client.query("SELECT pg_advisory_xact_lock_shared(hashtext('marketlink_approval_controls'))");
+    const { rows:[approvalSetting] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' LIMIT 1");
+    const controls = approvalSetting && approvalSetting.value && typeof approvalSetting.value === 'object' ? approvalSetting.value : {};
+    const screening = screenVendor({businessName,businessAddress,phone:normalizedBusinessPhone,nationalId,idDocumentUrl,shopPhotoUrl,businessCategory:resolvedBusinessCategory});
+    if (nationalId) {
+      const { rows:[duplicate] } = await client.query('SELECT user_id FROM vendors WHERE national_id=$1 AND user_id<>$2 LIMIT 1',[nationalId,userId]);
+      if (duplicate) { screening.checks.push({code:'duplicate_national_id',label:'National ID already used by another vendor',status:'REVIEW'}); screening.outcome='REVIEW'; screening.requiresHumanReview=true; }
+    }
+    const autoApproved = controls.vendorAutoApprove === true && screening.outcome === 'PASS';
+    let { rows: [vendor] } = await client.query(
       `INSERT INTO vendors
          (user_id, business_name, business_category, business_category_group, business_address, phone, email, whatsapp_number,
           description, services_offered, working_days, opening_time, closing_time, national_id, id_document_url, shop_photo_url, logo_url, latitude, longitude, social_links, kyc_status)
@@ -93,7 +103,7 @@ async function register(userId, data) {
       [userId, businessName.trim(), resolvedBusinessCategory, resolvedBusinessCategoryGroup, businessAddress || null,
        normalizedBusinessPhone, email || null, normalizedWhatsapp, description || null, servicesOffered || null,
        Array.isArray(workingDays) ? workingDays : [], openingTime || null, closingTime || null,
-       nationalId || null, idDocumentUrl || null, shopPhotoUrl || null, logoUrl || shopPhotoUrl || null,
+       nationalId || null, idDocumentUrl || null, shopPhotoUrl || null, logoUrl || null,
        latitude ?? null, longitude ?? null, JSON.stringify(safeSocialLinks)]
     );
 
@@ -109,16 +119,32 @@ async function register(userId, data) {
     await client.query(
       `INSERT INTO wallets (user_id) VALUES ($1) ON CONFLICT DO NOTHING`, [userId]);
 
-    // Notify all admin roles so new applications appear in the admin notification center.
-    await client.query(
-      `INSERT INTO notifications (user_id, type, title, body, reference_type, reference_id)
-       SELECT DISTINCT ur.user_id, 'vendor_application_submitted', 'New vendor application', $2, 'vendor', $1
-       FROM user_roles ur JOIN roles r ON r.id = ur.role_id
-       WHERE r.name IN ('admin','super_admin','moderator')`,
-      [userId, `Vendor application from ${businessName.trim()} is awaiting review.`]
-    );
-
-    logger.info('Vendor registered', { userId, businessName });
+    if (autoApproved) {
+      const { rows:[approved] } = await client.query(
+        "UPDATE vendors SET kyc_status='approved',kyc_reviewed_at=now(),kyc_notes='Automatically approved: required-field and consistency screening passed. Document authenticity still requires independent verification.' WHERE user_id=$1 RETURNING *",
+        [userId]
+      );
+      vendor = approved;
+      await client.query(
+        `INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id)
+         VALUES ($1,'vendor_approved','Application Approved 🎉','Your vendor application passed the automatic screening checks. You can now start listing products.','vendor',$1)`,
+        [userId]
+      );
+      await client.query(
+        `INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data)
+         VALUES(NULL,'system','vendor.auto_approved','vendor',$1,$2,$3)`,
+        [String(userId),JSON.stringify({kyc_status:'pending'}),JSON.stringify({kyc_status:'approved',screeningOutcome:screening.outcome,requiresHumanVerification:true})]
+      );
+    } else {
+      await client.query(
+        `INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id)
+         SELECT DISTINCT ur.user_id,'vendor_application_submitted','New vendor application',$2,'vendor',$1
+         FROM user_roles ur JOIN roles r ON r.id=ur.role_id
+         WHERE r.name IN ('admin','super_admin','moderator')`,
+        [userId, `Vendor application from ${businessName.trim()} is awaiting review (${screening.outcome}).`]
+      );
+    }
+    logger.info('Vendor registered', { userId, businessName, approval:autoApproved?'auto-approved':screening.outcome });
     return vendor;
   });
 }
@@ -171,6 +197,8 @@ async function getById(userId, includePrivate = false) {
       created_at: v.created_at
     };
   }
+  const {rows:[correction]}=await query("SELECT action FROM admin_action_logs WHERE entity_type='vendor' AND entity_id=$1 AND action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",[String(userId)]);
+  v.kyc_correction_state=correction?.action==='vendor.correction_requested'?'requested':correction?.action==='vendor.correction_resubmitted'?'resubmitted':'none';
   return v;
 }
 
@@ -213,7 +241,11 @@ async function list({ page = 1, limit = 20, search, kycStatus, category, isOpen,
               ${isAdmin ? ', v.commission_pct, v.total_sales, v.total_revenue, v.social_links' : ''},
               u.full_name AS owner_name
               ${isAdmin ? `, v.phone AS business_phone, v.email AS business_email,
-                v.id_document_url, v.shop_photo_url, u.phone AS owner_phone, u.email AS owner_email` : ''}
+                v.id_document_url, v.shop_photo_url, v.kyc_notes, v.kyc_reviewed_at,
+                (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(v.id_document_url from '/uploads/([0-9a-f-]{36})/') AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS id_document_file_id,
+                (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(v.shop_photo_url from '/uploads/([0-9a-f-]{36})/') AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS shop_photo_file_id,
+                COALESCE((SELECT CASE WHEN log.action='vendor.correction_requested' THEN 'requested' WHEN log.action='vendor.correction_resubmitted' THEN 'resubmitted' ELSE 'none' END FROM admin_action_logs log WHERE log.entity_type='vendor' AND log.entity_id=v.user_id::text AND log.action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY log.created_at DESC,log.id DESC LIMIT 1),'none') AS kyc_correction_state,
+                u.phone AS owner_phone, u.email AS owner_email` : ''}
               , (SELECT count(*) FROM products p
                WHERE p.vendor_id = v.user_id AND p.status = 'active') AS active_products
        FROM vendors v
@@ -236,72 +268,94 @@ async function list({ page = 1, limit = 20, search, kycStatus, category, isOpen,
 
 // ── UPDATE STORE PROFILE ─────────────────────────────────────────────
 async function updateProfile(userId, data) {
+  const kycUpdate=['nationalId','idDocumentUrl','shopPhotoUrl'].some(key=>data[key]!==undefined);
   if (data.logoUrl !== undefined) await assertOwnedUploadReference(data.logoUrl,userId,'vendor-logo','image','Vendor logo');
   if (data.bannerUrl !== undefined) await assertOwnedUploadReference(data.bannerUrl,userId,'banner','image','Vendor banner');
+  if (data.idDocumentUrl !== undefined && data.idDocumentUrl) await assertOwnedUploadReference(data.idDocumentUrl,userId,'vendor-document','document','Vendor identity document');
+  if (data.shopPhotoUrl !== undefined && data.shopPhotoUrl) await assertOwnedUploadReference(data.shopPhotoUrl,userId,'vendor-shop-photo','image','Vendor shop photo');
   const allowed = {
-    businessName: 'business_name', businessCategory: 'business_category',
-    businessCategoryGroup: 'business_category_group', whatsappNumber: 'whatsapp_number',
-    businessAddress: 'business_address', phone: 'phone', email: 'email',
-    description: 'description', servicesOffered: 'services_offered', workingDays: 'working_days', openingTime: 'opening_time', closingTime: 'closing_time', logoUrl: 'logo_url', bannerUrl: 'banner_url',
-    returnPolicy: 'return_policy', minOrderValue: 'min_order_value',
-    deliveryTimeMin: 'delivery_time_min', deliveryTimeMax: 'delivery_time_max',
-    latitude: 'latitude', longitude: 'longitude', socialLinks: 'social_links',
-    isOpen: 'is_open', vacationMode: 'vacation_mode',
+    businessName:'business_name',businessCategory:'business_category',nationalId:'national_id',
+    idDocumentUrl:'id_document_url',shopPhotoUrl:'shop_photo_url',businessCategoryGroup:'business_category_group',
+    whatsappNumber:'whatsapp_number',businessAddress:'business_address',phone:'phone',email:'email',
+    description:'description',servicesOffered:'services_offered',workingDays:'working_days',openingTime:'opening_time',
+    closingTime:'closing_time',logoUrl:'logo_url',bannerUrl:'banner_url',returnPolicy:'return_policy',
+    minOrderValue:'min_order_value',deliveryTimeMin:'delivery_time_min',deliveryTimeMax:'delivery_time_max',
+    latitude:'latitude',longitude:'longitude',socialLinks:'social_links',isOpen:'is_open',vacationMode:'vacation_mode'
   };
-
-  const sets = [], params = []; let pi = 1;
-  for (const [jsKey, col] of Object.entries(allowed)) {
-    if (data[jsKey] !== undefined) {
-      sets.push(col + ' = ' + String.fromCharCode(36) + pi++);
-      const value = jsKey === 'phone'
-        ? normalizeGambianContact(data[jsKey], 'Business phone')
-        : jsKey === 'whatsappNumber'
-          ? normalizeGambianContact(data[jsKey], 'WhatsApp contact')
-          : data[jsKey];
-      params.push(jsKey === 'socialLinks' ? JSON.stringify(value) : value);
-    }
+  const sets=[],params=[];let pi=1;
+  for(const [key,column] of Object.entries(allowed)) if(data[key]!==undefined) {
+    sets.push(column+' = $'+pi++);
+    const value=key==='phone'?normalizeGambianContact(data[key],'Business phone')
+      :key==='whatsappNumber'?normalizeGambianContact(data[key],'WhatsApp contact'):data[key];
+    params.push(key==='socialLinks'?JSON.stringify(value):value);
   }
-  if (!sets.length) throw new AppError('No valid fields to update.', 400, 'VALIDATION_ERROR');
-
-  params.push(userId);
-  const { rows: [updated] } = await query(
-    `UPDATE vendors SET ${sets.join(', ')} WHERE user_id = $${pi} RETURNING *`,
-    params
-  );
-  if (!updated) throw new AppError('Vendor not found.', 404, 'VENDOR_NOT_FOUND');
-  return updated;
+  if(!sets.length) throw new AppError('No valid fields to update.',400,'VALIDATION_ERROR');
+  return withTransaction(async client=>{
+    const {rows:[application]}=await client.query('SELECT * FROM vendors WHERE user_id=$1 FOR UPDATE',[userId]);
+    if(!application) throw new AppError('Vendor application not found.',404,'VENDOR_NOT_FOUND');
+    if(kycUpdate && application.kyc_status!=='pending') throw new AppError('KYC documents can only be changed while your application is pending Admin review.',403,'KYC_UPDATE_NOT_ALLOWED');
+    const {rows:[correction]}=await client.query(
+      "SELECT action,before_data FROM admin_action_logs WHERE entity_type='vendor' AND entity_id=$1 AND action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",
+      [String(userId)]);
+    params.push(userId);
+    const {rows:[updated]}=await client.query(
+      'UPDATE vendors SET '+sets.join(', ')+' WHERE user_id=$'+pi+' RETURNING *',params);
+    if(!updated) throw new AppError('Vendor not found.',404,'VENDOR_NOT_FOUND');
+    if(kycUpdate && correction?.action==='vendor.correction_requested') {
+      const baseline=typeof correction.before_data==='string'?JSON.parse(correction.before_data||'{}'):(correction.before_data||{});
+      const allRequired=['id_document_url','shop_photo_url'];
+      const required=Array.isArray(baseline._correction_required_documents)&&baseline._correction_required_documents.length
+        ?baseline._correction_required_documents.filter(field=>allRequired.includes(field)):allRequired;
+      const complete=required.every(field=>updated[field] && String(updated[field])!==String(baseline[field]||''));
+      if(complete) await client.query(
+        "INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,after_data) VALUES($1,'vendor','vendor.correction_resubmitted','vendor',$2,$3)",
+        [userId,String(userId),JSON.stringify({kyc_status:updated.kyc_status,documentsUpdated:required})]);
+    }
+    return updated;
+  });
 }
 
 
 // ── KYC APPROVAL WORKFLOW ────────────────────────────────────────────
 async function approve(vendorId, actor, notes) {
-  const { rows } = await query('SELECT * FROM vendors WHERE user_id = $1', [vendorId]);
-  if (!rows.length) throw new AppError('Vendor not found.', 404, 'VENDOR_NOT_FOUND');
-  const before = rows[0];
-
-  if (before.kyc_status === 'approved') {
-    throw new AppError('Vendor is already approved.', 400, 'ALREADY_APPROVED');
-  }
-
-  const { rows: [updated] } = await query(
-    `UPDATE vendors
-     SET kyc_status = 'approved', kyc_reviewed_by = $1, kyc_reviewed_at = now(), kyc_notes = $2
-     WHERE user_id = $3 RETURNING *`,
-    [actor.id, notes || null, vendorId]
-  );
-
-  // Notify vendor
-  await query(
-    `INSERT INTO notifications (user_id, type, title, body, reference_type, reference_id)
-     VALUES ($1,'vendor_approved','Application Approved 🎉',
-             'Congratulations! Your vendor application has been approved. You can now start listing products.',
-             'vendor',$1)`,
-    [vendorId]
-  );
-
-  await actorLog(actor, 'vendor.approved', vendorId, before, updated);
-  logger.info('Vendor approved', { vendorId, actor: actor.id });
-  return updated;
+  // Serialize approval with correction requests and resubmissions. The row
+  // lock is held until status change, notification and audit all commit.
+  return withTransaction(async client => {
+    const { rows:[before] } = await client.query(
+      'SELECT * FROM vendors WHERE user_id = $1 FOR UPDATE', [vendorId]
+    );
+    if (!before) throw new AppError('Vendor not found.',404,'VENDOR_NOT_FOUND');
+    if (before.kyc_status === 'approved') {
+      throw new AppError('Vendor is already approved.',400,'ALREADY_APPROVED');
+    }
+    const { rows:[latestKycAction] } = await client.query(
+      "SELECT action FROM admin_action_logs WHERE entity_type='vendor' AND entity_id=$1 AND action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",
+      [String(vendorId)]
+    );
+    if (latestKycAction?.action === 'vendor.correction_requested') {
+      throw new AppError('The applicant must resubmit the requested documents before approval.',409,'KYC_CORRECTION_NOT_RESUBMITTED');
+    }
+    const { rows:[updated] } = await client.query(
+      `UPDATE vendors SET kyc_status='approved',kyc_reviewed_by=$1,
+         kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 AND kyc_status='pending'
+       RETURNING *`,
+      [actor.id,notes||null,vendorId]
+    );
+    if (!updated) throw new AppError('Application status changed. Refresh the review queue before trying again.',409,'KYC_STATUS_CHANGED');
+    await client.query(
+      `INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id)
+       VALUES ($1,'vendor_approved','Application Approved 🎉',$2,'vendor',$1)`,
+      [vendorId,'Congratulations! Your vendor application has been approved. You can now start listing products.']
+    );
+    await client.query(
+      `INSERT INTO admin_action_logs
+       (actor_id,actor_role,action,entity_type,entity_id,before_data,after_data,ip_address,user_agent)
+       VALUES ($1,$2,'vendor.approved','vendor',$3,$4,$5,$6,$7)`,
+      [actor.id,actor.role||'admin',String(vendorId),JSON.stringify(before),JSON.stringify(updated),actor.meta?.ip||null,actor.meta?.ua||null]
+    );
+    logger.info('Vendor approved',{vendorId,actor:actor.id});
+    return updated;
+  });
 }
 
 async function reject(vendorId, actor, reason) {
@@ -326,6 +380,33 @@ async function reject(vendorId, actor, reason) {
 
   await actorLog(actor, 'vendor.rejected', vendorId, before, updated);
   return updated;
+}
+
+async function requestCorrection(vendorId, actor, message, requiredDocuments) {
+  const note=String(message||'').trim();
+  if(!note) throw new AppError('Please explain what the vendor must correct.',400,'VALIDATION_ERROR');
+  return withTransaction(async client=>{
+    const {rows:[before]}=await client.query('SELECT * FROM vendors WHERE user_id=$1 FOR UPDATE',[vendorId]);
+    if(!before) throw new AppError('Vendor not found.',404,'VENDOR_NOT_FOUND');
+    if(before.kyc_status==='approved')throw new AppError('Approved vendor credentials must be reviewed through the suspension and compliance process.',409,'KYC_ALREADY_APPROVED');
+    const {rows:[updated]}=await client.query(
+      "UPDATE vendors SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 RETURNING *",
+      [actor.id,note,vendorId]
+    );
+    const allowedDocuments=['id_document_url','shop_photo_url'];
+    const requested=Array.isArray(requiredDocuments)&&requiredDocuments.length?requiredDocuments:allowedDocuments;
+    if(requested.some(field=>!allowedDocuments.includes(field))||new Set(requested).size!==requested.length) throw new AppError('Invalid vendor correction document selection.',400,'VALIDATION_ERROR');
+    const correctionBaseline=Object.assign({},before,{_correction_required_documents:requested});
+    await client.query(
+      "INSERT INTO notifications(user_id,type,title,body,reference_type,reference_id) VALUES($1,'vendor_correction_requested','More information needed for your vendor application',$2,'vendor',$1)",
+      [vendorId,note]
+    );
+    await client.query(
+      "INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data,ip_address,user_agent) VALUES($1,$2,'vendor.correction_requested','vendor',$3,$4,$5,$6,$7)",
+      [actor.id,actor.role,String(vendorId),JSON.stringify(correctionBaseline),JSON.stringify(updated),actor.meta?.ip||null,actor.meta?.ua||null]
+    );
+    return updated;
+  });
 }
 
 async function suspend(vendorId, actor, reason) {
@@ -431,4 +512,4 @@ async function getAnalytics(vendorId, { period = '30d' } = {}) {
   };
 }
 
-module.exports = { register, getById, list, updateProfile, approve, reject, suspend, reinstate, getAnalytics };
+module.exports = { register, getById, list, updateProfile, approve, reject, requestCorrection, suspend, reinstate, getAnalytics };

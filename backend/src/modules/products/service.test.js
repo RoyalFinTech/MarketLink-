@@ -1,6 +1,6 @@
 jest.mock('../../config/db',()=>({query:jest.fn(),withTransaction:jest.fn()}));
-const {query}=require('../../config/db');
-const {list,getById,update}=require('./service');
+const {query,withTransaction}=require('../../config/db');
+const {list,getById,update,create}=require('./service');
 
 describe('product category filtering',()=>{
  beforeEach(()=>jest.clearAllMocks());
@@ -106,8 +106,23 @@ describe('product category filtering',()=>{
   }
  });
 
+ test('product edits reject a selling price of zero',async()=>{
+  query.mockResolvedValueOnce({rows:[{vendor_id:'vendor-1',price:'100.00',compare_at_price:null}]});
+  await expect(update('product-1','vendor-1',false,{price:0})).rejects.toMatchObject({code:'INVALID_PRODUCT_PRICE'});
+ });
+
+ test('product edits reject a compare-at price that is not higher than the selling price',async()=>{
+  query.mockResolvedValueOnce({rows:[{vendor_id:'vendor-1',price:'100.00',compare_at_price:null}]});
+  await expect(update('product-1','vendor-1',false,{price:120,compareAtPrice:110})).rejects.toMatchObject({code:'INVALID_COMPARE_AT_PRICE'});
+ });
+
+ test('product edits reject inactive categories',async()=>{
+  query.mockResolvedValueOnce({rows:[{vendor_id:'vendor-1',price:'100.00',compare_at_price:null}]}).mockResolvedValueOnce({rows:[]});
+  await expect(update('product-1','vendor-1',true,{categoryId:999})).rejects.toMatchObject({code:'INVALID_PRODUCT_CATEGORY'});
+ });
+
  test('vendor product edits return their listed price and effective customer price without Admin audit fields',async()=>{
-  query.mockResolvedValueOnce({rows:[{vendor_id:'vendor-1'}]}).mockResolvedValueOnce({rows:[{
+  query.mockResolvedValueOnce({rows:[{vendor_id:'vendor-1',price:'100.00',compare_at_price:null}]}).mockResolvedValueOnce({rows:[{
    id:'product-1',vendor_id:'vendor-1',price:'100.00',admin_price_override:'125.00',
    admin_price_override_enabled:true,admin_price_override_by:'admin-id',
    admin_price_override_at:'2026-11-23T16:00:00.000Z',admin_price_override_note:'Private reason'
@@ -119,5 +134,69 @@ describe('product category filtering',()=>{
   }
  });
 
+
+ test('auto-approves a product only when the switch is ON and the listing passes screening',async()=>{
+  const tx=jest.fn();
+  withTransaction.mockImplementation(callback=>callback({query:tx}));
+  tx
+   .mockResolvedValueOnce({rows:[]}) // shared settings lock
+   .mockResolvedValueOnce({rows:[{value:{productAutoApprove:true}}]})
+   .mockResolvedValueOnce({rows:[{id:17}]}) // active category
+   .mockResolvedValueOnce({rows:[]}) // no duplicate listing
+   .mockResolvedValueOnce({rows:[{id:'product-1',status:'active'}]})
+   .mockResolvedValueOnce({rows:[]}) // inventory
+   .mockResolvedValueOnce({rows:[]}) // primary image
+   .mockResolvedValueOnce({rows:[]}); // system audit
+  const result=await create({
+   vendorId:'22222222-2222-4222-8222-222222222222',categoryId:17,name:'Fresh tomatoes',
+   description:'Fresh local tomatoes',price:100,compareAtPrice:130,imageUrl:'https://cdn.marketlink.test/tomatoes.jpg'
+  });
+  expect(result).toMatchObject({id:'product-1',status:'active'});
+  expect(tx.mock.calls[4][1][9]).toBe('active');
+  expect(tx.mock.calls[7][0]).toContain('product.auto_approved');
+ });
+
+ test('keeps a product pending when the old price is invalid even if auto-approval is ON',async()=>{
+  const tx=jest.fn();
+  withTransaction.mockImplementation(callback=>callback({query:tx}));
+  tx
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{value:{productAutoApprove:true}}]})
+   .mockResolvedValueOnce({rows:[{id:17}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{id:'product-2',status:'pending_review'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]}) // image
+   .mockResolvedValueOnce({rows:[]}); // admin notification
+  const result=await create({
+   vendorId:'22222222-2222-4222-8222-222222222222',categoryId:17,name:'Fresh tomatoes',
+   description:'Fresh local tomatoes',price:100,compareAtPrice:80,imageUrl:'https://cdn.marketlink.test/tomatoes.jpg'
+  });
+  expect(result.status).toBe('pending_review');
+  expect(tx.mock.calls[4][1][9]).toBe('pending_review');
+  expect(tx.mock.calls[7][0]).toContain('product_pending_review');
+ });
+
+ test('keeps a listing pending when the vendor chooses a different category from the confirmed suggestion',async()=>{
+  const tx=jest.fn();
+  withTransaction.mockImplementation(callback=>callback({query:tx}));
+  tx
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{value:{productAutoApprove:true}}]})
+   .mockResolvedValueOnce({rows:[{id:18}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{id:'product-3',status:'pending_review'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[]});
+  const result=await create({
+   vendorId:'22222222-2222-4222-8222-222222222222',categoryId:18,suggestedCategoryId:17,
+   name:'Fresh tomatoes',description:'Fresh local tomatoes',price:100,
+   imageUrl:'https://cdn.marketlink.test/tomatoes.jpg'
+  });
+  expect(result.status).toBe('pending_review');
+  expect(tx.mock.calls[4][1][9]).toBe('pending_review');
+  expect(tx.mock.calls[7][0]).toContain('product_pending_review');
+ });
 
 });

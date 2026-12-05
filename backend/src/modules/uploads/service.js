@@ -82,9 +82,10 @@ function validateFile(file, purpose) {
   const normalizedPurpose=p.replace(/_/g,'-');
   const productImage=normalizedPurpose==='product-image';
   const vendorLogo=normalizedPurpose==='vendor-logo';
+  const vendorShopPhoto=normalizedPurpose==='vendor-shop-photo';
   const riderPhoto=normalizedPurpose==='rider-photo';
   const isDoc=p.includes('document')||p.includes('doc')||file.mimetype==='application/pdf';
-  const roleImage=productImage||vendorLogo||riderPhoto;
+  const roleImage=productImage||vendorLogo||vendorShopPhoto||riderPhoto;
   const allowed=profilePhoto?['image/jpeg','image/png']:(roleImage?['image/jpeg','image/png','image/webp']:(isDoc?ALLOWED_DOC_TYPES:ALLOWED_IMAGE_TYPES));
   const maxSize=isDoc?MAX_DOC_SIZE:MAX_IMAGE_SIZE;
   if(!allowed.includes(file.mimetype)) throw new AppError(profilePhoto?'Profile photos must be JPG/JPEG or PNG.':'This file type is not supported for this upload.',400,'INVALID_FILE_TYPE');
@@ -211,7 +212,7 @@ async function uploadSupabase(file, purpose) {
   const config = supabaseConfig();
   if (!config.url || !config.key) throw new AppError('Supabase Storage credentials are missing on the backend.', 503, 'STORAGE_NOT_CONFIGURED');
   const purposeKey=safePurpose(purpose);
-  const privateFile = purposeKey==='affiliate-selfie' || purposeKey.includes('document') || purposeKey.includes('doc') || file.mimetype === 'application/pdf';
+  const privateFile = purposeKey==='affiliate-selfie' || purposeKey==='rider-photo' || purposeKey==='vendor-shop-photo' || purposeKey.includes('document') || purposeKey.includes('doc') || file.mimetype === 'application/pdf';
   const bucket = privateFile ? config.privateBucket : config.bucket;
   await ensureBucket(config, bucket, !privateFile);
   const key = safePurpose(purpose) + '/' + Date.now() + '-' + crypto.randomUUID() + (EXT_BY_MIME[file.mimetype] || '.bin');
@@ -229,7 +230,10 @@ async function uploadSupabase(file, purpose) {
   };
 }
 async function uploadLocal(file, purpose) {
-  const uploadsDir = path.join(process.cwd(), 'uploads', safePurpose(purpose));
+  const purposeKey=safePurpose(purpose);
+  const privateFile=purposeKey==='affiliate-selfie'||purposeKey==='rider-photo'||purposeKey==='vendor-shop-photo'||purposeKey.includes('document')||purposeKey.includes('doc')||file.mimetype==='application/pdf';
+  if(privateFile) throw new AppError('Private identity and verification files cannot use publicly served local storage. Configure private database or Supabase Storage.',503,'PRIVATE_STORAGE_NOT_CONFIGURED');
+  const uploadsDir = path.join(process.cwd(), 'uploads', purposeKey);
   fs.mkdirSync(uploadsDir, {recursive:true});
   const filename = Date.now() + '-' + crypto.randomUUID() + (EXT_BY_MIME[file.mimetype] || '.bin');
   fs.writeFileSync(path.join(uploadsDir, filename), file.buffer, {flag:'wx'});
@@ -243,8 +247,8 @@ async function upload(file, purpose, uploaderId) {
   const provider=getStorageProvider();
   let stored;
   if(provider==='database') {
-    const publicBanner=['banner','vendor-logo','rider-photo','product-image'].includes(safePurpose(purpose));
-    const privateOnboardingDoc=['vendor-document','rider-document','license-document','cod-remittance-document','affiliate-document','affiliate-selfie'].includes(safePurpose(purpose));
+    const publicBanner=['banner','vendor-logo','product-image'].includes(safePurpose(purpose));
+    const privateOnboardingDoc=['vendor-document','rider-document','license-document','rider-photo','vendor-shop-photo','cod-remittance-document','affiliate-document','affiliate-selfie'].includes(safePurpose(purpose));
     if(!isProfilePhoto(purpose)&&!publicBanner&&!privateOnboardingDoc) {
       throw new AppError('Secure cloud storage is not configured for this type of file. Please contact MarketLink support.',503,'STORAGE_NOT_CONFIGURED');
     }
@@ -316,10 +320,34 @@ async function assertOwnedUploadReference(url, uploaderId, expectedPurpose, expe
 }
 
 async function getPublicProfileContent(fileId) {
-  const {rows:[f]}=await query("SELECT content_bytes,content_type,purpose,file_type FROM file_uploads WHERE id=$1 AND deleted_at IS NULL",[fileId]);
-  const purpose=String(f&&f.purpose||'').toLowerCase().replace(/_/g,'-');
-  const isPublicImage=['profile-photo','profile image','avatar','banner','vendor-logo','rider-photo','product-image'].includes(purpose);
-  if(!f || !f.content_bytes || !isPublicImage || f.file_type!=='image') {
+  // A public-looking upload purpose is not sufficient: KYC uploads can share
+  // image purposes with profile artwork. Only serve an image while it is
+  // actively attached to an approved/public-facing record.
+  const {rows:[f]}=await query(
+    `SELECT f.content_bytes,f.content_type,f.purpose,f.file_type,
+      (
+        (f.purpose='vendor-logo' AND EXISTS(
+          SELECT 1 FROM vendors v WHERE v.kyc_status='approved'
+            AND v.logo_url LIKE '%' || f.id::text || '/profile-content'))
+        OR (f.purpose='banner' AND EXISTS(
+          SELECT 1 FROM vendors v WHERE v.kyc_status='approved'
+            AND v.banner_url LIKE '%' || f.id::text || '/profile-content'))
+        OR (f.purpose='profile-photo' AND (
+          EXISTS(SELECT 1 FROM customers c
+            WHERE c.profile_photo_url LIKE '%' || f.id::text || '/profile-content')
+          OR EXISTS(SELECT 1 FROM riders r WHERE r.kyc_status='approved'
+            AND r.profile_photo_url LIKE '%' || f.id::text || '/profile-content')))
+        OR (f.purpose='product-image' AND EXISTS(
+          SELECT 1 FROM product_images pi
+          JOIN products p ON p.id=pi.product_id
+          JOIN vendors v ON v.user_id=p.vendor_id
+          WHERE p.status='active' AND v.kyc_status='approved'
+            AND pi.image_url LIKE '%' || f.id::text || '/profile-content'))
+      ) AS public_linked
+     FROM file_uploads f WHERE f.id=$1 AND f.deleted_at IS NULL`,
+    [fileId]
+  );
+  if(!f || !f.content_bytes || !f.public_linked || f.file_type!=='image') {
     throw new AppError('Public image not found.',404,'FILE_NOT_FOUND');
   }
   return {buffer:f.content_bytes,contentType:f.content_type || 'image/jpeg'};
@@ -377,17 +405,19 @@ async function moderatorCanReviewKycFile(file) {
   // Moderators may review vendor/rider onboarding evidence, but must never
   // receive broad access to affiliate, customer, payout, or other private files.
   const purpose=String(file && file.purpose || '').toLowerCase().replace(/_/g,'-');
-  const allowedPurposes=['vendor-document','rider-document','license-document'];
+  const allowedPurposes=['vendor-document','rider-document','license-document','vendor-logo','vendor-shop-photo','rider-photo'];
   if(!allowedPurposes.includes(purpose)) return false;
   const {rows:[linked]}=await query(
     `SELECT (
        EXISTS(SELECT 1 FROM vendors v WHERE
-         v.id_document_url LIKE '%' || $1 || '/content%')
+         (v.id_document_url LIKE '%' || $1 || '/content%' AND $2='vendor-document')
+         OR (v.shop_photo_url LIKE '%' || $1 || '/content%' AND $2='vendor-shop-photo'))
        OR EXISTS(SELECT 1 FROM riders r WHERE
-         r.id_document_url LIKE '%' || $1 || '/content%'
-         OR r.license_document_url LIKE '%' || $1 || '/content%')
+         (r.id_document_url LIKE '%' || $1 || '/content%' AND $2='rider-document')
+         OR (r.license_document_url LIKE '%' || $1 || '/content%' AND $2='license-document')
+         OR (r.vehicle_photo_url LIKE '%' || $1 || '/content%' AND $2='rider-photo'))
      ) AS in_use`,
-    [String(file.id)]
+    [String(file.id),purpose]
   );
   return Boolean(linked && linked.in_use);
 }
