@@ -160,7 +160,7 @@ describe('vendor application registration and approval',()=>{
   expect(result).toMatchObject({kyc_status:'pending',id_document_url:'new-id',shop_photo_url:'new-shop'});
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-id.pdf',userId,'vendor-document','document','Vendor identity document');
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-shop.jpg',userId,'vendor-logo','image','Vendor shop photo');
-  expect(clientQuery.mock.calls[5][0]).toContain('vendor.correction_resubmitted');
+  expect(clientQuery.mock.calls[6][0]).toContain('vendor.correction_resubmitted');
  });
 
 });
