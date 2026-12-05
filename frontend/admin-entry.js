@@ -431,7 +431,7 @@
       var result=await adminRequest('/admin/credential-verifications?page=1&limit=100','GET')||{};
       var rows=Array.isArray(result.items)?result.items:[];
       function secureDoc(url,label){
-        var match=String(url||'').match(/\\/uploads\\/([0-9a-f-]{36})\\/content(?:$|[?#])/i);
+        var match=String(url||'').match(/\/uploads\/([0-9a-f-]{36})\/content(?:$|[?#])/i);
         if(!match)return '<span style="color:var(--mu);font-size:11px">'+adminSafe(label)+': unavailable</span>';
         return '<button type="button" class="ml-btn ml-btn-secondary" style="margin:3px" onclick="window.ML_Premium.viewApplicationDocument(\''+match[1]+'\',\''+adminSafe(label)+'\')">'+adminSafe(label)+'</button>';
       }
