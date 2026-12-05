@@ -7,6 +7,7 @@ const root = path.resolve('frontend');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const serviceWorker = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 const adminEntry = fs.readFileSync(path.join(root, 'admin-entry.js'), 'utf8');
+const premiumJs = fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8');
 const parseJs = (source, label) => {
   try { new vm.Script(source, { filename: label }); }
   catch (error) { throw new Error(label + ': ' + error.message); }
@@ -351,11 +352,11 @@ assert.doesNotMatch(moderatorViewSource, /['\"]\/approve|['\"]\/reject|__ML_ADMI
 assert.match(adminEntry, /window\.__ML_MODERATOR_OPEN_DOC[\s\S]*?viewApplicationDocument/, 'Moderator document viewing must reuse the authenticated application document viewer');
 
 // DAHA wallet balance privacy controls and desktop floating assistant visibility.
-assert.match(premiumMarketlink, /id="ml-daha-balance-toggle"/, 'DAHA wallet must expose a visible balance privacy toggle');
+assert.match(premiumJs, /id="ml-daha-balance-toggle"/, 'DAHA wallet must expose a visible balance privacy toggle');
 assert.match(premiumMarketlink, /dahaBalanceVisible\?money\(available\):'\*\*\*\*\*\*\*\*'/, 'Hidden DAHA balance must render asterisks');
 assert.match(premiumMarketlink, /ml-daha-top-refresh/, 'Wallet refresh action must live in the top wallet header');
-assert.doesNotMatch(premiumMarketlink, /ml-daha-actions[\s\S]{0,900}onclick="window\.ML_Premium\.refreshWallet\(\)">↻ Refresh/, 'Wallet action row must not duplicate the top refresh action');
-assert.match(indexHtml, /#fab\.fab-visible\{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;\}/, 'Floating MarketLink AI and support controls must be force-visible when enabled');
+assert.doesNotMatch(premiumJs, /ml-daha-actions[\s\S]{0,900}onclick="window\.ML_Premium\.refreshWallet\(\)">↻ Refresh/, 'Wallet action row must not duplicate the top refresh action');
+assert.match(html, /#fab\.fab-visible\{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;\}/, 'Floating MarketLink AI and support controls must be force-visible when enabled');
 assert.match(indexHtml, /@media\(min-width:721px\)\{#fab\.fab-visible\{position:fixed!important;right:22px!important;bottom:104px!important;z-index:12000!important/, 'Floating controls must remain visible on desktop');
 
 // Auto-approved vendor/rider credentials require a separate audited human verification step.
