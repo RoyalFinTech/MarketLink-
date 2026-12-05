@@ -18,4 +18,4 @@ exports.create         = w(async(req,res) => {
 exports.update         = w(async(req,res) => res.json({ success:true, data: await svc.update(req.params.id, req.user.id, isAdmin(req.user), req.body) }));
 exports.remove         = w(async(req,res) => { await svc.remove(req.params.id,req.user.id,isAdmin(req.user)); res.json({success:true,message:'Archived.'}); });
 exports.updateInventory= w(async(req,res) => res.json({ success:true, data: await svc.updateInventory(req.params.id,req.user.id,isAdmin(req.user),req.body) }));
-exports.updateStatus   = w(async(req,res) => res.json({ success:true, data: await svc.updateStatus(req.params.id,req.user.id,req.body) }));
+exports.updateStatus   = w(async(req,res) => res.json({ success:true, data: await svc.updateStatus(req.params.id,{id:req.user.id,role:(req.user.roles||[]).includes('super_admin')?'super_admin':'admin'},req.body) }));
