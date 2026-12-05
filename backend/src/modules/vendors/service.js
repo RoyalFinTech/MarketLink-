@@ -239,7 +239,9 @@ async function list({ page = 1, limit = 20, search, kycStatus, category, isOpen,
               ${isAdmin ? ', v.commission_pct, v.total_sales, v.total_revenue, v.social_links' : ''},
               u.full_name AS owner_name
               ${isAdmin ? `, v.phone AS business_phone, v.email AS business_email,
-                v.id_document_url, v.shop_photo_url, v.kyc_notes, v.kyc_correction_state, v.kyc_resubmitted_at, v.kyc_reviewed_at, u.phone AS owner_phone, u.email AS owner_email` : ''}
+                v.id_document_url, v.shop_photo_url, v.kyc_notes, v.kyc_reviewed_at,
+                COALESCE((SELECT CASE WHEN log.action='vendor.correction_requested' THEN 'requested' WHEN log.action='vendor.correction_resubmitted' THEN 'resubmitted' ELSE 'none' END FROM admin_action_logs log WHERE log.entity_type='vendor' AND log.entity_id=v.user_id::text AND log.action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY log.created_at DESC LIMIT 1),'none') AS kyc_correction_state,
+                u.phone AS owner_phone, u.email AS owner_email` : ''}
               , (SELECT count(*) FROM products p
                WHERE p.vendor_id = v.user_id AND p.status = 'active') AS active_products
        FROM vendors v
@@ -264,9 +266,14 @@ async function list({ page = 1, limit = 20, search, kycStatus, category, isOpen,
 async function updateProfile(userId, data) {
   const kycUpdate=['nationalId','idDocumentUrl','shopPhotoUrl'].some(key=>data[key]!==undefined);
   if(kycUpdate){
-    const {rows:[application]}=await query('SELECT kyc_status,kyc_correction_state FROM vendors WHERE user_id=$1',[userId]);
+    const {rows:[application]}=await query('SELECT kyc_status FROM vendors WHERE user_id=$1',[userId]);
     if(!application)throw new AppError('Vendor application not found.',404,'VENDOR_NOT_FOUND');
     if(application.kyc_status!=='pending')throw new AppError('KYC documents can only be changed while your application is pending Admin review.',403,'KYC_UPDATE_NOT_ALLOWED');
+  }
+  let correctionResubmission=false;
+  if(kycUpdate){
+    const {rows:[lastCorrection]}=await query("SELECT action FROM admin_action_logs WHERE entity_type='vendor' AND entity_id=$1 AND action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY created_at DESC LIMIT 1",[String(userId)]);
+    correctionResubmission=lastCorrection?.action==='vendor.correction_requested';
   }
   if (data.logoUrl !== undefined) await assertOwnedUploadReference(data.logoUrl,userId,'vendor-logo','image','Vendor logo');
   if (data.bannerUrl !== undefined) await assertOwnedUploadReference(data.bannerUrl,userId,'banner','image','Vendor banner');
@@ -296,10 +303,6 @@ async function updateProfile(userId, data) {
       params.push(jsKey === 'socialLinks' ? JSON.stringify(value) : value);
     }
   }
-  if (kycUpdate) {
-    sets.push("kyc_correction_state = CASE WHEN kyc_correction_state = 'requested' THEN 'resubmitted' ELSE kyc_correction_state END");
-    sets.push("kyc_resubmitted_at = CASE WHEN kyc_correction_state = 'requested' THEN now() ELSE kyc_resubmitted_at END");
-  }
   if (!sets.length) throw new AppError('No valid fields to update.', 400, 'VALIDATION_ERROR');
 
   params.push(userId);
@@ -308,6 +311,7 @@ async function updateProfile(userId, data) {
     params
   );
   if (!updated) throw new AppError('Vendor not found.', 404, 'VENDOR_NOT_FOUND');
+  if(correctionResubmission) await actorLog({id:userId,role:'vendor',meta:{}},'vendor.correction_resubmitted',userId,null,updated);
   return updated;
 }
 
@@ -374,7 +378,7 @@ async function requestCorrection(vendorId, actor, message) {
   if(!before) throw new AppError('Vendor not found.',404,'VENDOR_NOT_FOUND');
   if(before.kyc_status==='approved')throw new AppError('Approved vendor credentials must be reviewed through the suspension and compliance process.',409,'KYC_ALREADY_APPROVED');
   const {rows:[updated]}=await query(
-    "UPDATE vendors SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2,kyc_correction_state='requested',kyc_resubmitted_at=NULL WHERE user_id=$3 RETURNING *",
+    "UPDATE vendors SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 RETURNING *",
     [actor.id,note,vendorId]
   );
   await query(
