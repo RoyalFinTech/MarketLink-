@@ -363,6 +363,8 @@ assert.match(premiumJs, /ML_API\.admin\.analytics\(\{period:selectedPeriod\}\)/,
 
 // DAHA wallet balance privacy controls and desktop floating assistant visibility.
 assert.match(premiumJs, /id="ml-daha-balance-toggle"/, 'DAHA wallet must expose a visible balance privacy toggle');
+assert.match(adminJs, /function secureDoc\(url,label\)[\s\S]*?window\.__ML_ADMIN_VIEW_AFFILIATE_DOC\(/, 'Credential verification documents must use the authenticated Admin file-ID viewer');
+assert.doesNotMatch(adminJs, /function secureDoc\(url,label\)[\s\S]*?ML_Premium\.viewApplicationDocument\(/, 'Credential verification must not pass a file ID to the URL-based document viewer');
 assert.match(premiumJs, /dahaBalanceVisible\?money\(available\):'\*\*\*\*\*\*\*\*'/, 'Hidden DAHA balance must render asterisks');
 assert.match(premiumJs, /ml-daha-top-refresh/, 'Wallet refresh action must live in the top wallet header');
 assert.doesNotMatch(premiumJs, /ml-daha-actions[\s\S]{0,900}onclick="window\.ML_Premium\.refreshWallet\(\)">↻ Refresh/, 'Wallet action row must not duplicate the top refresh action');
