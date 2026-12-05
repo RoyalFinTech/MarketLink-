@@ -323,7 +323,7 @@ describe('public image URL linkage enforcement',()=>{
    query.mockResolvedValueOnce({rows:[{content_bytes:Buffer.from('image'),content_type:'image/jpeg',purpose,file_type:'image',public_linked:false}]});
    await expect(getPublicProfileContent(fileId)).rejects.toMatchObject({statusCode:404,code:'FILE_NOT_FOUND'});
   });
- test('rejects a pending vendor shop photo even though it uses the vendor-logo upload purpose',async()=>{
+ test('rejects an unlinked private vendor shop photo from the public image endpoint',async()=>{
   query.mockResolvedValueOnce({rows:[{content_bytes:Buffer.from('private'),content_type:'image/jpeg',purpose:'vendor-logo',file_type:'image',public_linked:false}]});
   await expect(getPublicProfileContent(fileId)).rejects.toMatchObject({statusCode:404,code:'FILE_NOT_FOUND'});
  });
@@ -357,6 +357,10 @@ describe('role image clarity validation',()=>{
   test('requires a sufficiently large vendor logo without forcing a square aspect ratio',()=>{
     expect(()=>validateFile(png(1200,320),'vendor-logo')).not.toThrow();
     expectCode(()=>validateFile(png(1200,220),'vendor-logo'),'IMAGE_DIMENSIONS_TOO_SMALL');
+  });
+  test('requires private vendor shop photos to be at least 512 by 512 pixels',()=>{
+    expect(()=>validateFile(png(512,512),'vendor-shop-photo')).not.toThrow();
+    expectCode(()=>validateFile(png(400,600),'vendor-shop-photo'),'IMAGE_DIMENSIONS_TOO_SMALL');
   });
   test('requires rider photos to be at least 512 by 512 pixels',()=>{
     expect(()=>validateFile(png(512,512),'rider-photo')).not.toThrow();
