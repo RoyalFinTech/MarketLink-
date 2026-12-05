@@ -330,7 +330,7 @@ describe('rider application registration and approval',()=>{
   await updateProfile(userId,{idDocumentUrl:'https://api.marketlink.test/new-id.pdf'});
   const result=await updateProfile(userId,{vehiclePhotoUrl:'https://api.marketlink.test/new-vehicle.jpg'});
   expect(result).toMatchObject({kyc_status:'pending',id_document_url:'new-id',license_document_url:'new-license',vehicle_photo_url:'new-vehicle'});
-  expect(clientQuery.mock.calls[8][0]).toContain('rider.correction_resubmitted');
+  expect(clientQuery.mock.calls[9][0]).toContain('rider.correction_resubmitted');
  });
 
 });
