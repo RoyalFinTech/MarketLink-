@@ -630,6 +630,13 @@ async function approve(riderId, actor, notes) {
   if (!rows.length) throw new AppError('Rider not found.', 404, 'RIDER_NOT_FOUND');
   const before = rows[0];
   if (before.kyc_status === 'approved') throw new AppError('Rider already approved.', 400, 'ALREADY_APPROVED');
+  const {rows:[latestKycAction]}=await query(
+    "SELECT action FROM admin_action_logs WHERE entity_type='rider' AND entity_id=$1 AND action IN ('rider.correction_requested','rider.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",
+    [String(riderId)]
+  );
+  if(latestKycAction?.action==='rider.correction_requested'){
+    throw new AppError('The applicant must resubmit the requested documents before approval.',409,'KYC_CORRECTION_NOT_RESUBMITTED');
+  }
 
   const { rows: [updated] } = await query(
     `UPDATE riders SET kyc_status = 'approved', kyc_reviewed_by = $1,
