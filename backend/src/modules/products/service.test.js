@@ -143,6 +143,7 @@ describe('product category filtering',()=>{
 
 
  test('auto-approves a product only when the switch is ON and the listing passes screening',async()=>{
+  query.mockResolvedValueOnce({rows:[{id:'66666666-6666-4666-8666-666666666666',uploaded_by:'22222222-2222-4222-8222-222222222222',purpose:'product-image',file_type:'image'}]});
   const tx=jest.fn();
   withTransaction.mockImplementation(callback=>callback({query:tx}));
   tx
@@ -156,7 +157,7 @@ describe('product category filtering',()=>{
    .mockResolvedValueOnce({rows:[]}); // system audit
   const result=await create({
    vendorId:'22222222-2222-4222-8222-222222222222',categoryId:17,name:'Fresh tomatoes',
-   description:'Fresh local tomatoes',price:100,compareAtPrice:130,imageUrl:'https://cdn.marketlink.test/tomatoes.jpg'
+   description:'Fresh local tomatoes',price:100,compareAtPrice:130,imageUrl:'https://api.marketlink.test/api/v1/uploads/66666666-6666-4666-8666-666666666666/profile-content'
   });
   expect(result).toMatchObject({id:'product-1',status:'active'});
   expect(tx.mock.calls[4][1][9]).toBe('active');
@@ -164,6 +165,7 @@ describe('product category filtering',()=>{
  });
 
  test('keeps a product pending when the old price is invalid even if auto-approval is ON',async()=>{
+  query.mockResolvedValueOnce({rows:[{id:'66666666-6666-4666-8666-666666666666',uploaded_by:'22222222-2222-4222-8222-222222222222',purpose:'product-image',file_type:'image'}]});
   const tx=jest.fn();
   withTransaction.mockImplementation(callback=>callback({query:tx}));
   tx
@@ -177,7 +179,7 @@ describe('product category filtering',()=>{
    .mockResolvedValueOnce({rows:[]}); // admin notification
   const result=await create({
    vendorId:'22222222-2222-4222-8222-222222222222',categoryId:17,name:'Fresh tomatoes',
-   description:'Fresh local tomatoes',price:100,compareAtPrice:80,imageUrl:'https://cdn.marketlink.test/tomatoes.jpg'
+   description:'Fresh local tomatoes',price:100,compareAtPrice:80,imageUrl:'https://api.marketlink.test/api/v1/uploads/66666666-6666-4666-8666-666666666666/profile-content'
   });
   expect(result.status).toBe('pending_review');
   expect(tx.mock.calls[4][1][9]).toBe('pending_review');
@@ -185,6 +187,7 @@ describe('product category filtering',()=>{
  });
 
  test('keeps a listing pending when the vendor chooses a different category from the confirmed suggestion',async()=>{
+  query.mockResolvedValueOnce({rows:[{id:'66666666-6666-4666-8666-666666666666',uploaded_by:'22222222-2222-4222-8222-222222222222',purpose:'product-image',file_type:'image'}]});
   const tx=jest.fn();
   withTransaction.mockImplementation(callback=>callback({query:tx}));
   tx
@@ -199,7 +202,7 @@ describe('product category filtering',()=>{
   const result=await create({
    vendorId:'22222222-2222-4222-8222-222222222222',categoryId:18,suggestedCategoryId:17,
    name:'Fresh tomatoes',description:'Fresh local tomatoes',price:100,
-   imageUrl:'https://cdn.marketlink.test/tomatoes.jpg'
+   imageUrl:'https://api.marketlink.test/api/v1/uploads/66666666-6666-4666-8666-666666666666/profile-content'
   });
   expect(result.status).toBe('pending_review');
   expect(tx.mock.calls[4][1][9]).toBe('pending_review');
@@ -212,7 +215,7 @@ describe('product category filtering',()=>{
   tx.mockResolvedValueOnce({rows:[{
     id:'product-review-1',status:'pending_review',name:'Rice',price:'100.00',
     compare_at_price:'130.00',category_id:17,active_category_id:17,
-    primary_image_url:'https://cdn.marketlink.test/rice.jpg'
+    primary_image_url:'https://cdn.marketlink.test/rice.jpg',owned_primary_image_id:'66666666-6666-4666-8666-666666666666'
   }]})
    .mockResolvedValueOnce({rows:[{
     id:'product-review-1',status:'active',name:'Rice',price:'100.00',
@@ -223,6 +226,19 @@ describe('product category filtering',()=>{
   expect(result.status).toBe('active');
   expect(tx.mock.calls[1][0]).toContain("CASE WHEN $1='active' THEN now() ELSE NULL END");
   expect(tx.mock.calls[2][0]).toContain('product.status_changed');
+ });
+
+ test('manual product approval refuses a primary photo not uploaded by the listing vendor',async()=>{
+  const tx=jest.fn();
+  withTransaction.mockImplementation(callback=>callback({query:tx}));
+  tx.mockResolvedValueOnce({rows:[{
+    id:'product-review-unowned',status:'pending_review',name:'Rice',price:'100.00',
+    compare_at_price:null,category_id:17,active_category_id:17,
+    primary_image_url:'https://cdn.marketlink.test/rice.jpg',owned_primary_image_id:null
+  }]});
+  await expect(require('./service').updateStatus('product-review-unowned',{id:'admin-1',role:'admin'},{status:'active'}))
+   .rejects.toMatchObject({statusCode:409,code:'PRODUCT_IMAGE_NOT_OWNED'});
+  expect(tx).toHaveBeenCalledTimes(1);
  });
 
  test('manual product approval refuses a listing without a valid primary photo',async()=>{
