@@ -206,4 +206,48 @@ describe('product category filtering',()=>{
   expect(tx.mock.calls[7][0]).toContain('product_pending_review');
  });
 
+ test('manual product approval requires an active category, valid photo and valid prices, then audits the decision',async()=>{
+  const tx=jest.fn();
+  withTransaction.mockImplementation(callback=>callback({query:tx}));
+  tx.mockResolvedValueOnce({rows:[{
+    id:'product-review-1',status:'pending_review',name:'Rice',price:'100.00',
+    compare_at_price:'130.00',category_id:17,active_category_id:17,
+    primary_image_url:'https://cdn.marketlink.test/rice.jpg'
+  }]})
+   .mockResolvedValueOnce({rows:[{
+    id:'product-review-1',status:'active',name:'Rice',price:'100.00',
+    compare_at_price:'130.00',category_id:17,approved_at:'2026-12-05T21:00:00.000Z'
+   }]})
+   .mockResolvedValueOnce({rows:[]});
+  const result=await require('./service').updateStatus('product-review-1','admin-1',{status:'active'});
+  expect(result.status).toBe('active');
+  expect(tx.mock.calls[1][0]).toContain("CASE WHEN $1='active' THEN now() ELSE NULL END");
+  expect(tx.mock.calls[2][0]).toContain('product.status_changed');
+ });
+
+ test('manual product approval refuses a listing without a valid primary photo',async()=>{
+  const tx=jest.fn();
+  withTransaction.mockImplementation(callback=>callback({query:tx}));
+  tx.mockResolvedValueOnce({rows:[{
+    id:'product-review-2',status:'pending_review',name:'Rice',price:'100.00',
+    compare_at_price:null,category_id:17,active_category_id:17,primary_image_url:null
+  }]});
+  await expect(require('./service').updateStatus('product-review-2','admin-1',{status:'active'}))
+   .rejects.toMatchObject({statusCode:409,code:'PRODUCT_IMAGE_REQUIRED'});
+  expect(tx).toHaveBeenCalledTimes(1);
+ });
+
+ test('manual product approval refuses inactive or deleted categories',async()=>{
+  const tx=jest.fn();
+  withTransaction.mockImplementation(callback=>callback({query:tx}));
+  tx.mockResolvedValueOnce({rows:[{
+    id:'product-review-3',status:'pending_review',name:'Rice',price:'100.00',
+    compare_at_price:null,category_id:17,active_category_id:null,
+    primary_image_url:'https://cdn.marketlink.test/rice.jpg'
+  }]});
+  await expect(require('./service').updateStatus('product-review-3','admin-1',{status:'active'}))
+   .rejects.toMatchObject({statusCode:409,code:'PRODUCT_CATEGORY_NOT_APPROVABLE'});
+  expect(tx).toHaveBeenCalledTimes(1);
+ });
+
 });
