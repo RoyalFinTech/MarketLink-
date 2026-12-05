@@ -117,9 +117,9 @@ assert.ok(html.includes("host==='royalfintech.github.io'") && html.includes("pat
 assert.ok(html.includes("location.replace('https://marketlink-gambia-frontend.onrender.com/"), 'Legacy Pages must redirect to canonical premium app');
 assert.doesNotMatch(html, /Modem Pay|Royal Wallet/i, 'Customer-facing HTML must use private payment branding and DAHA Wallet');
 assert.match(html, /premium-canonical-r15/, 'Production shell version marker must be current');
-assert.match(html, /marketlink-premium-canonical-r59/, 'Premium JS URL must be revised');
-assert.match(html, /marketlink-premium-canonical-r36/, 'Premium CSS URL must be revised');
-assert.match(serviceWorker, /marketlink-shell-v68/, 'PWA cache must be bumped');
+assert.match(html, /marketlink-premium-canonical-r60/, 'Premium JS URL must be revised');
+assert.match(html, /marketlink-premium-canonical-r37/, 'Premium CSS URL must be revised');
+assert.match(serviceWorker, /marketlink-shell-v69/, 'PWA cache must be bumped');
 
 
 assert.ok(premiumJs.includes("if(label==='DAHA Wallet')return 'wallet';"), 'DAHA Wallet must route through the backend wallet payment method');
@@ -157,7 +157,7 @@ assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'),
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /@media\(min-width:821px\)\{\s*#app\{width:100%!important;max-width:none!important/, 'Desktop app must not remain trapped in the legacy 430px mobile frame');
 assert.doesNotMatch(html, /marketLinkRoles\.indexOf\('vendor'\)>-1\?'vendor':marketLinkRoles\.indexOf\('rider'\)>-1\?'rider'/, 'Role claims must not silently redirect users into legacy role dashboards');
 assert.match(fs.readFileSync(path.join(root, 'MarketLink (7).html'), 'utf8'), /ml_release=20261106-premium-r34/, 'Legacy HTML shortcut must force the current canonical app release');
-assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v68/, 'PWA shell cache must be invalidated for the current release');
+assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v69/, 'PWA shell cache must be invalidated for the current release');
 assert.doesNotMatch(premiumJs, /ml-global-refresh|installDesktopRefresh/, 'Desktop app-wide floating refresh button must be removed');
 assert.match(premiumJs, /ml-daha-top-refresh/, 'Wallet refresh action must remain in the wallet header');
 assert.ok(premiumJs.includes("if(tab==='vendordash')") && premiumJs.includes('return loadVendorLiveData()'), 'Vendor refresh must reload backend data');
