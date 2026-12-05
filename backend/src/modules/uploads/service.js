@@ -405,7 +405,7 @@ async function moderatorCanReviewKycFile(file) {
   // Moderators may review vendor/rider onboarding evidence, but must never
   // receive broad access to affiliate, customer, payout, or other private files.
   const purpose=String(file && file.purpose || '').toLowerCase().replace(/_/g,'-');
-  const allowedPurposes=['vendor-document','rider-document','license-document','vendor-logo','vendor-shop-photo','rider-photo'];
+  const allowedPurposes=['vendor-document','rider-document','license-document','vendor-shop-photo','rider-photo'];
   if(!allowedPurposes.includes(purpose)) return false;
   const {rows:[linked]}=await query(
     `SELECT (
