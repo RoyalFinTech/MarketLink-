@@ -628,55 +628,44 @@ async function updateDeliveryPricing(userId, data = {}) {
 
 // ── KYC WORKFLOW ─────────────────────────────────────────────────────
 async function approve(riderId, actor, notes) {
-  const { rows } = await query('SELECT * FROM riders WHERE user_id = $1', [riderId]);
-  if (!rows.length) throw new AppError('Rider not found.', 404, 'RIDER_NOT_FOUND');
-  const before = rows[0];
-  if (before.kyc_status === 'approved') throw new AppError('Rider already approved.', 400, 'ALREADY_APPROVED');
-  const {rows:[latestKycAction]}=await query(
-    "SELECT action FROM admin_action_logs WHERE entity_type='rider' AND entity_id=$1 AND action IN ('rider.correction_requested','rider.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",
-    [String(riderId)]
-  );
-  if(latestKycAction?.action==='rider.correction_requested'){
-    throw new AppError('The applicant must resubmit the requested documents before approval.',409,'KYC_CORRECTION_NOT_RESUBMITTED');
-  }
-
-  const { rows: [updated] } = await query(
-    `UPDATE riders SET kyc_status = 'approved', kyc_reviewed_by = $1,
-                       kyc_reviewed_at = now(), kyc_notes = $2
-     WHERE user_id = $3 RETURNING *`,
-    [actor.id, notes || null, riderId]
-  );
-
-  await query(
-    `INSERT INTO notifications (user_id, type, title, body, reference_type, reference_id)
-     VALUES ($1,'rider_approved','Application Approved 🎉',
-             'Your rider application has been approved. Toggle your availability to start receiving deliveries.',
-             'rider',$1)`,
-    [riderId]
-  );
-
-  await auditLog(actor, 'rider.approved', riderId, before, updated);
-  return updated;
-}
-
-async function reject(riderId, actor, reason) {
-  if (!reason?.trim()) throw new AppError('Reason required.', 400, 'VALIDATION_ERROR');
-  const { rows } = await query('SELECT * FROM riders WHERE user_id = $1', [riderId]);
-  if (!rows.length) throw new AppError('Rider not found.', 404, 'RIDER_NOT_FOUND');
-
-  const { rows: [updated] } = await query(
-    `UPDATE riders SET kyc_status = 'rejected', kyc_reviewed_by = $1,
-                       kyc_reviewed_at = now(), kyc_notes = $2
-     WHERE user_id = $3 RETURNING *`,
-    [actor.id, reason.trim(), riderId]
-  );
-  await query(
-    `INSERT INTO notifications (user_id, type, title, body)
-     VALUES ($1,'rider_rejected','Application Update',$2)`,
-    [riderId, `Your rider application was not approved. Reason: ${reason.trim()}`]
-  );
-  await auditLog(actor, 'rider.rejected', riderId, rows[0], updated);
-  return updated;
+  // Serialize approval with correction requests and resubmissions. The row
+  // lock is held until status change, notification and audit all commit.
+  return withTransaction(async client => {
+    const { rows:[before] } = await client.query(
+      'SELECT * FROM riders WHERE user_id = $1 FOR UPDATE', [riderId]
+    );
+    if (!before) throw new AppError('Rider not found.',404,'RIDER_NOT_FOUND');
+    if (before.kyc_status === 'approved') {
+      throw new AppError('Rider already approved.',400,'ALREADY_APPROVED');
+    }
+    const { rows:[latestKycAction] } = await client.query(
+      "SELECT action FROM admin_action_logs WHERE entity_type='rider' AND entity_id=$1 AND action IN ('rider.correction_requested','rider.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",
+      [String(riderId)]
+    );
+    if (latestKycAction?.action === 'rider.correction_requested') {
+      throw new AppError('The applicant must resubmit the requested documents before approval.',409,'KYC_CORRECTION_NOT_RESUBMITTED');
+    }
+    const { rows:[updated] } = await client.query(
+      `UPDATE riders SET kyc_status='approved',kyc_reviewed_by=$1,
+         kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 AND kyc_status='pending'
+       RETURNING *`,
+      [actor.id,notes||null,riderId]
+    );
+    if (!updated) throw new AppError('Application status changed. Refresh the review queue before trying again.',409,'KYC_STATUS_CHANGED');
+    await client.query(
+      `INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id)
+       VALUES ($1,'rider_approved','Application Approved 🎉',$2,'rider',$1)`,
+      [riderId,'Your rider application has been approved. Toggle your availability to start receiving deliveries.']
+    );
+    await client.query(
+      `INSERT INTO admin_action_logs
+       (actor_id,actor_role,action,entity_type,entity_id,before_data,after_data,ip_address,user_agent)
+       VALUES ($1,$2,'rider.approved','rider',$3,$4,$5,$6,$7)`,
+      [actor.id,actor.role||'admin',String(riderId),JSON.stringify(before),JSON.stringify(updated),actor.meta?.ip||null,actor.meta?.ua||null]
+    );
+    logger.info('Rider approved',{riderId,actor:actor.id});
+    return updated;
+  });
 }
 
 async function requestCorrection(riderId, actor, message) {
