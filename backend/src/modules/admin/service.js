@@ -631,7 +631,7 @@ async function updateApprovalControls(input, actor) {
   for (const key of ['vendorAutoApprove','riderAutoApprove','productAutoApprove']) {
     if (typeof input[key] !== 'boolean') throw new AppError('All three approval switches must be supplied as true or false.',400,'INVALID_APPROVAL_CONTROLS');
   }
-  if (!actor || !actor.id) throw new AppError('An authenticated administrator is required.',403,'FORBIDDEN');
+  if (!actor || !actor.id || !['admin','super_admin'].includes(actor.role)) throw new AppError('Only an Admin or Super Admin can change approval controls.',403,'FORBIDDEN');
   return withTransaction(async client => {
     await client.query("SELECT pg_advisory_xact_lock(hashtext('marketlink_approval_controls'))");
     const { rows:[beforeRow] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' FOR UPDATE");
