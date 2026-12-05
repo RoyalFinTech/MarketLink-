@@ -433,7 +433,7 @@
       function secureDoc(url,label){
         var match=String(url||'').match(/\/uploads\/([0-9a-f-]{36})\/content(?:$|[?#])/i);
         if(!match)return '<span style="color:var(--mu);font-size:11px">'+adminSafe(label)+': unavailable</span>';
-        return '<button type="button" class="ml-btn ml-btn-secondary" style="margin:3px" onclick="window.ML_Premium.viewApplicationDocument(\''+match[1]+'\',\''+adminSafe(label)+'\')">'+adminSafe(label)+'</button>';
+        return '<button type="button" class="ml-btn ml-btn-secondary" style="margin:3px" onclick="window.__ML_ADMIN_VIEW_AFFILIATE_DOC(\''+match[1]+'\',\''+adminSafe(label)+'\')">'+adminSafe(label)+'</button>';
       }
       root.innerHTML='<div class="ml-premium-home"><div class="ml-eyebrow">HUMAN CREDENTIAL CHECK</div><div class="ml-section-head"><div><h3>Auto-approved credentials</h3><p style="color:var(--mu);margin:5px 0">These vendors and riders passed basic screening and were auto-approved. Their identity, licence, business and vehicle documents still require an independent human check.</p></div><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CREDENTIAL_QUEUE()">↻ Refresh</button></div>'+
         '<div class="ml-stat-grid"><div class="ml-stat"><div class="ml-stat-label">Awaiting verification</div><div class="ml-stat-value">'+rows.length+'</div></div><div class="ml-stat"><div class="ml-stat-label">Verification authority</div><div class="ml-stat-value">Admin</div></div></div>'+
