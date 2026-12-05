@@ -116,10 +116,10 @@ assert.match(html, /reg\.update\(\)/, 'PWA must check for the latest service-wor
 assert.ok(html.includes("host==='royalfintech.github.io'") && html.includes("path.indexOf('/MarketLink-/')===0"), 'Legacy Pages entry must be redirected');
 assert.ok(html.includes("location.replace('https://marketlink-gambia-frontend.onrender.com/"), 'Legacy Pages must redirect to canonical premium app');
 assert.doesNotMatch(html, /Modem Pay|Royal Wallet/i, 'Customer-facing HTML must use private payment branding and DAHA Wallet');
-assert.match(html, /premium-canonical-r14/, 'Production shell version marker must be current');
+assert.match(html, /premium-canonical-r15/, 'Production shell version marker must be current');
 assert.match(html, /marketlink-premium-canonical-r59/, 'Premium JS URL must be revised');
 assert.match(html, /marketlink-premium-canonical-r36/, 'Premium CSS URL must be revised');
-assert.match(serviceWorker, /marketlink-shell-v67/, 'PWA cache must be bumped');
+assert.match(serviceWorker, /marketlink-shell-v68/, 'PWA cache must be bumped');
 
 
 assert.ok(premiumJs.includes("if(label==='DAHA Wallet')return 'wallet';"), 'DAHA Wallet must route through the backend wallet payment method');
@@ -157,7 +157,7 @@ assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'),
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /@media\(min-width:821px\)\{\s*#app\{width:100%!important;max-width:none!important/, 'Desktop app must not remain trapped in the legacy 430px mobile frame');
 assert.doesNotMatch(html, /marketLinkRoles\.indexOf\('vendor'\)>-1\?'vendor':marketLinkRoles\.indexOf\('rider'\)>-1\?'rider'/, 'Role claims must not silently redirect users into legacy role dashboards');
 assert.match(fs.readFileSync(path.join(root, 'MarketLink (7).html'), 'utf8'), /ml_release=20261106-premium-r34/, 'Legacy HTML shortcut must force the current canonical app release');
-assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v67/, 'PWA shell cache must be invalidated for the current release');
+assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v68/, 'PWA shell cache must be invalidated for the current release');
 assert.match(premiumJs, /id='ml-global-refresh'/, 'Desktop app-wide refresh control is missing');
 assert.ok(premiumJs.includes("if(tab==='vendordash')") && premiumJs.includes('return loadVendorLiveData()'), 'Vendor refresh must reload backend data');
 assert.ok(premiumJs.includes("if(tab==='riderdash')") && premiumJs.includes('return loadRiderLiveData()'), 'Rider refresh must reload backend data');
@@ -350,6 +350,12 @@ assert.match(moderatorViewSource, /\/admin\/applications\?page=1&limit=50&kycSta
 assert.match(adminEntry, /window\.__ML_MODERATOR_REQUEST_CORRECTION[\s\S]*?request-correction/, 'Moderator review must support requesting document corrections');
 assert.doesNotMatch(moderatorViewSource, /['\"]\/approve|['\"]\/reject|__ML_ADMIN_KYC_ACTION/i, 'Moderator review must not expose application approval or rejection actions');
 assert.match(adminEntry, /window\.__ML_MODERATOR_OPEN_DOC[\s\S]*?viewApplicationDocument/, 'Moderator document viewing must reuse the authenticated application document viewer');
+
+// Legacy analytics must never display seeded/sample business figures.
+assert.doesNotMatch(html, /Charts use illustrative data|\[\['Mon',2100\]/, 'Legacy Admin analytics must not display fabricated sample figures');
+assert.match(html, /refreshAdminAnalytics\('30d'\)/, 'Legacy analytics navigation must open the live production analytics workspace');
+assert.match(premiumJs, /Order mix · pie chart[\s\S]*Sales by category · pie chart/, 'Live Admin analytics must include order and category distribution charts');
+assert.match(premiumJs, /ML_API\.admin\.analytics\(\{period:selectedPeriod\}\)/, 'Live Admin charts must load their data from the authenticated analytics API');
 
 // DAHA wallet balance privacy controls and desktop floating assistant visibility.
 assert.match(premiumJs, /id="ml-daha-balance-toggle"/, 'DAHA wallet must expose a visible balance privacy toggle');
