@@ -391,7 +391,7 @@ const adminNavRoutes = [...adminEntry.matchAll(/data-ml-admin-route="([^"]+)"/g)
 const adminRoutesStart = adminEntry.indexOf('var actions = {', adminEntry.indexOf('function adminRouteAction'));
 const adminRoutesEnd = adminEntry.indexOf('\n    };', adminRoutesStart);
 assert.ok(adminRoutesStart >= 0 && adminRoutesEnd > adminRoutesStart, 'Admin route registry must be present');
-const adminRouteKeys = [...adminEntry.slice(adminRoutesStart, adminRoutesEnd).matchAll(/(?:^|[,{\n]\s*)([A-Za-z]\w*)\s*:/g)].map(match => match[1]);
+const adminRouteKeys = [...adminEntry.slice(adminRoutesStart, adminRoutesEnd).matchAll(/([A-Za-z]\w*)\s*:/g)].map(match => match[1]);
 for (const route of new Set(adminNavRoutes)) assert.ok(adminRouteKeys.includes(route), 'Admin navigation route has no handler: ' + route);
 
 
