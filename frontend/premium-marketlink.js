@@ -705,7 +705,12 @@
       }
       var bottomNav=G('bnav'),floatingAction=G('fab');
       if(bottomNav)bottomNav.style.display='none';
-      if(floatingAction)floatingAction.classList.remove('fab-visible');
+      // Keep the draggable AI and contact shortcuts available in the desktop Admin workspace.
+      // The mobile Admin layout keeps its compact navigation and does not need the desktop FAB stack.
+      if(floatingAction){
+        if(window.matchMedia&&window.matchMedia('(min-width: 721px)').matches)floatingAction.classList.add('fab-visible');
+        else floatingAction.classList.remove('fab-visible');
+      }
       // This tab renderer is the premium MarketLink Admin control center.
       try{switchTab('admindash');}
       catch(routeError){
