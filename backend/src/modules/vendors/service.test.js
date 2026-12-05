@@ -4,7 +4,7 @@ jest.mock('../uploads/service',()=>({assertOwnedUploadReference:jest.fn().mockRe
 
 const {query,withTransaction}=require('../../config/db');
 const {assertOwnedUploadReference}=require('../uploads/service');
-const {register,approve,updateProfile}=require('./service');
+const {register,approve,updateProfile,requestCorrection}=require('./service');
 
 describe('vendor application registration and approval',()=>{
  const userId='22222222-2222-4222-8222-222222222222';
@@ -79,6 +79,15 @@ describe('vendor application registration and approval',()=>{
   expect(query.mock.calls[2][1]).toEqual([adminId,'Documents reviewed',userId]);
   expect(query.mock.calls[3][0]).toContain('vendor_approved');
   expect(query.mock.calls[4][1][2]).toBe('vendor.approved');
+ });
+ test('records vendor correction request, notification and audit atomically',async()=>{
+  const before={user_id:userId,kyc_status:'pending'};const updated={...before,kyc_notes:'Upload a clearer identity document'};
+  clientQuery.mockResolvedValueOnce({rows:[before]}).mockResolvedValueOnce({rows:[updated]}).mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[]});
+  const result=await requestCorrection(userId,{id:adminId,role:'admin',meta:{ip:'127.0.0.1',ua:'test'}},'Upload a clearer identity document');
+  expect(result).toEqual(updated);expect(withTransaction).toHaveBeenCalledTimes(1);
+  expect(clientQuery.mock.calls[0][0]).toContain('FOR UPDATE');
+  expect(clientQuery.mock.calls[2][0]).toContain('vendor_correction_requested');
+  expect(clientQuery.mock.calls[3][0]).toContain('vendor.correction_requested');
  });
  test('blocks Admin approval until a requested vendor correction is resubmitted',async()=>{
   query.mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]}).mockResolvedValueOnce({rows:[{action:'vendor.correction_requested'}]});
