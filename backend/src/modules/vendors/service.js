@@ -66,6 +66,7 @@ async function register(userId, data) {
     }));
   let resolvedBusinessCategory = businessCategory ? String(businessCategory).trim() : null;
   let resolvedBusinessCategoryGroup = businessCategoryGroup || null;
+  let businessCategoryIsActive = false;
   if (resolvedBusinessCategory) {
     const { rows: categoryRows } = await query(
       `SELECT c.name, parent.name AS parent_name
@@ -75,6 +76,7 @@ async function register(userId, data) {
       [resolvedBusinessCategory]
     );
     if (categoryRows.length) {
+      businessCategoryIsActive = true;
       resolvedBusinessCategory = categoryRows[0].name;
       resolvedBusinessCategoryGroup = categoryRows[0].parent_name || resolvedBusinessCategoryGroup;
     }
@@ -89,7 +91,7 @@ async function register(userId, data) {
     await client.query("SELECT pg_advisory_xact_lock_shared(hashtext('marketlink_approval_controls'))");
     const { rows:[approvalSetting] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' LIMIT 1");
     const controls = approvalSetting && approvalSetting.value && typeof approvalSetting.value === 'object' ? approvalSetting.value : {};
-    const screening = screenVendor({businessName,businessAddress,phone:normalizedBusinessPhone,nationalId,idDocumentUrl,shopPhotoUrl,businessCategory:resolvedBusinessCategory});
+    const screening = screenVendor({businessName,businessAddress,phone:normalizedBusinessPhone,nationalId,idDocumentUrl,shopPhotoUrl,businessCategory:resolvedBusinessCategory,businessCategoryIsActive});
     if (nationalId) {
       const { rows:[duplicate] } = await client.query('SELECT user_id FROM vendors WHERE national_id=$1 AND user_id<>$2 LIMIT 1',[nationalId,userId]);
       if (duplicate) { screening.checks.push({code:'duplicate_national_id',label:'National ID already used by another vendor',status:'REVIEW'}); screening.outcome='REVIEW'; screening.requiresHumanReview=true; }
