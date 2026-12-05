@@ -1,7 +1,7 @@
 /* MarketLink Gambia PWA service worker. Keep app shell available offline without caching API responses. */
 // v44: cache the Gambian place index for offline saved-address autocomplete.
 'use strict';
-const CACHE_NAME = 'marketlink-shell-v69';
+const CACHE_NAME = 'marketlink-shell-v70';
 const APP_SHELL = [
   './',
   './index.html',
