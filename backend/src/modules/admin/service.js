@@ -544,7 +544,7 @@ async function listCredentialVerificationQueue({page=1,limit=50}={}) {
   const {rows}=await query(`
     WITH auto_approvals AS (
       SELECT DISTINCT ON (entity_type,entity_id)
-        entity_type,entity_id,created_at
+        id,entity_type,entity_id,created_at
       FROM admin_action_logs
       WHERE action IN ('vendor.auto_approved','rider.auto_approved')
         AND COALESCE((after_data->>'requiresHumanVerification')::boolean,FALSE)=TRUE
