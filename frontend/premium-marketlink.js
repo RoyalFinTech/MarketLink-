@@ -2334,6 +2334,8 @@
   var dahaBalanceVisible=false;
   async function renderPremiumWalletPage(root){
     if(!root)return;
+    // Re-mask balances whenever the wallet is opened or refreshed; revealing is session-local to this view.
+    dahaBalanceVisible=false;
     root.innerHTML='<div class="ml-profile-shell"><div class="ml-loading">Loading DAHA Wallet…</div></div>';
     try{
       var isVendor=(S.roles||[]).indexOf('vendor')>=0;
