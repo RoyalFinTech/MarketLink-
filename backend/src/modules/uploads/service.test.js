@@ -78,6 +78,23 @@ describe('vendor and rider onboarding uploads',()=>{
   expect(image).toMatchObject({contentType:'image/png'});
   expect(image.buffer.toString()).toBe(logo.toString());
  });
+ test('stores vendor shop verification photos privately while keeping logo purpose separate',async()=>{
+  const shop=Buffer.alloc(24);
+  Buffer.from([137,80,78,71,13,10,26,10]).copy(shop,0);
+  shop.write('IHDR',12,'ascii');shop.writeUInt32BE(512,16);shop.writeUInt32BE(512,20);
+  query.mockImplementation(async(sql,params=[])=>{
+   if(sql.includes('INSERT INTO file_uploads'))return{rows:[{id:params[0],uploaded_by:params[1],file_url:params[2],file_type:params[3],purpose:params[4],content_bytes:params[6],content_type:params[7],storage_backend:params[8]}]};
+   if(sql.startsWith('SELECT * FROM file_uploads'))return{rows:[{id:params[0],uploaded_by:riderId,content_bytes:shop,content_type:'image/png',purpose:'vendor-shop-photo',file_type:'image'}]};
+   if(sql.includes('SELECT f.content_bytes'))return{rows:[{content_bytes:shop,content_type:'image/png',purpose:'vendor-shop-photo',file_type:'image',public_linked:false}]};
+   return{rows:[]};
+  });
+  const result=await upload({mimetype:'image/png',size:shop.length,buffer:shop,originalname:'shop-front.png'},'vendor-shop-photo',riderId);
+  expect(result.url.endsWith('/content')).toBe(true);
+  const downloaded=await getFile(result.record.id,riderId,['vendor']);
+  expect(downloaded.contentType).toBe('image/png');
+  await expect(getPublicProfileContent(result.record.id)).rejects.toMatchObject({statusCode:404,code:'FILE_NOT_FOUND'});
+ });
+
  test('stores rider vehicle photos privately and never serves them from the public image endpoint',async()=>{
   const vehicle=Buffer.alloc(24);
   Buffer.from([137,80,78,71,13,10,26,10]).copy(vehicle,0);
@@ -301,7 +318,7 @@ describe('scoped moderator access to private KYC files',()=>{
 
 describe('public image URL linkage enforcement',()=>{
  beforeEach(()=>jest.clearAllMocks());
- test.each(['vendor-logo','banner','profile-photo','product-image','rider-photo','vendor-document'])(
+ test.each(['vendor-logo','vendor-shop-photo','banner','profile-photo','product-image','rider-photo','vendor-document'])(
   'rejects an image with purpose %s when it is not attached to a public record',async purpose=>{
    query.mockResolvedValueOnce({rows:[{content_bytes:Buffer.from('image'),content_type:'image/jpeg',purpose,file_type:'image',public_linked:false}]});
    await expect(getPublicProfileContent(fileId)).rejects.toMatchObject({statusCode:404,code:'FILE_NOT_FOUND'});
