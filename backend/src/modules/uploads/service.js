@@ -230,7 +230,10 @@ async function uploadSupabase(file, purpose) {
   };
 }
 async function uploadLocal(file, purpose) {
-  const uploadsDir = path.join(process.cwd(), 'uploads', safePurpose(purpose));
+  const purposeKey=safePurpose(purpose);
+  const privateFile=purposeKey==='affiliate-selfie'||purposeKey==='rider-photo'||purposeKey==='vendor-shop-photo'||purposeKey.includes('document')||purposeKey.includes('doc')||file.mimetype==='application/pdf';
+  if(privateFile) throw new AppError('Private identity and verification files cannot use publicly served local storage. Configure private database or Supabase Storage.',503,'PRIVATE_STORAGE_NOT_CONFIGURED');
+  const uploadsDir = path.join(process.cwd(), 'uploads', purposeKey);
   fs.mkdirSync(uploadsDir, {recursive:true});
   const filename = Date.now() + '-' + crypto.randomUUID() + (EXT_BY_MIME[file.mimetype] || '.bin');
   fs.writeFileSync(path.join(uploadsDir, filename), file.buffer, {flag:'wx'});
