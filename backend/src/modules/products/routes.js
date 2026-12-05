@@ -11,6 +11,7 @@ router.get('/:id', ctrl.getById);
 router.post('/', authenticate, authorize('vendor','admin','super_admin'), [
   body('name').trim().notEmpty().isLength({max:200}),
   body('categoryId').isInt({min:1}),
+  body('suggestedCategoryId').optional().isInt({min:1}),
   body('price').isFloat({min:0}),
   body('description').optional().isString().isLength({max:2000}),
   body('imageUrl').optional({nullable:true}).isURL({require_protocol:true}).isLength({max:500}),
