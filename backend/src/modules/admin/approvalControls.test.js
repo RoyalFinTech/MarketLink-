@@ -103,6 +103,8 @@ describe('post-auto-approval credential verification',()=>{
     expect(result.items[0]).toMatchObject({kind:'vendor',business_or_vehicle:'Bakoteh Shop'});
     expect(query.mock.calls[0][0]).toContain("vendor.auto_approved");
     expect(query.mock.calls[0][0]).toContain("credentials_verified");
+    expect(query.mock.calls[0][0]).toContain("f.file_url=v.id_document_url");
+    expect(query.mock.calls[0][0]).toContain("f.file_url=r.license_document_url");
   });
 
   test('records a human verification audit without changing approved KYC status',async()=>{
