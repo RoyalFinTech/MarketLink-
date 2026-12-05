@@ -112,7 +112,7 @@ describe('post-auto-approval credential verification',()=>{
       .mockResolvedValueOnce({rows:[{id:'audit-auto',created_at:'2026-12-05T10:00:00.000Z'}]})
       .mockResolvedValueOnce({rows:[]})
       .mockResolvedValueOnce({rows:[{id:'audit-verified',created_at:'2026-12-05T11:00:00.000Z'}]});
-    const result=await require('./service').completeCredentialVerification('vendor','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','National ID and shop details checked against submitted records.',admin);
+    const result=await require('./service').completeCredentialVerification('vendor','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','National ID and shop details checked against submitted records.',{identityDocument:true,businessDetails:true,shopEvidence:true},admin);
     expect(result).toMatchObject({kind:'vendor',verified:true,kycStatus:'approved'});
     expect(verificationTx.mock.calls[3][1][2]).toBe('vendor.credentials_verified');
     expect(verificationTx.mock.calls[3][1][0]).toBe(admin.id);
@@ -120,10 +120,16 @@ describe('post-auto-approval credential verification',()=>{
   });
 
   test('rejects moderators and blank verification notes',async()=>{
-    await expect(require('./service').completeCredentialVerification('rider','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Checked',{id:admin.id,role:'moderator'}))
+    await expect(require('./service').completeCredentialVerification('rider','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Checked',{identityDocument:true,licenceDocument:true,vehicleEvidence:true},{id:admin.id,role:'moderator'}))
       .rejects.toMatchObject({statusCode:403,code:'CREDENTIAL_VERIFICATION_FORBIDDEN'});
-    await expect(require('./service').completeCredentialVerification('rider','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',' ',admin))
+    await expect(require('./service').completeCredentialVerification('rider','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',' ',{identityDocument:true,licenceDocument:true,vehicleEvidence:true},admin))
       .rejects.toMatchObject({statusCode:400,code:'VERIFICATION_NOTES_REQUIRED'});
+    expect(withTransaction).not.toHaveBeenCalled();
+  });
+
+  test('requires every kind-specific credential check before opening a transaction',async()=>{
+    await expect(require('./service').completeCredentialVerification('vendor','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Identity document and business evidence reviewed.',{identityDocument:true,businessDetails:true},admin))
+      .rejects.toMatchObject({statusCode:400,code:'CREDENTIAL_CHECKLIST_INCOMPLETE'});
     expect(withTransaction).not.toHaveBeenCalled();
   });
 
@@ -131,7 +137,7 @@ describe('post-auto-approval credential verification',()=>{
     verificationTx.mockResolvedValueOnce({rows:[{user_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',kyc_status:'approved'}]})
       .mockResolvedValueOnce({rows:[{id:'audit-auto',created_at:'2026-12-05T10:00:00.000Z'}]})
       .mockResolvedValueOnce({rows:[{id:'audit-verified'}]});
-    await expect(require('./service').completeCredentialVerification('rider','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Licence and vehicle details checked.',admin))
+    await expect(require('./service').completeCredentialVerification('rider','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Licence and vehicle details checked and matched the submitted rider records.',{identityDocument:true,licenceDocument:true,vehicleEvidence:true},admin))
       .rejects.toMatchObject({statusCode:409,code:'CREDENTIALS_ALREADY_VERIFIED'});
     expect(verificationTx).toHaveBeenCalledTimes(3);
   });
