@@ -161,6 +161,7 @@ assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /mar
 assert.doesNotMatch(premiumJs, /ml-global-refresh|installDesktopRefresh/, 'Desktop app-wide floating refresh button must be removed');
 assert.match(premiumJs, /if\(floatingAction\)\{[\s\S]*?window\.matchMedia&&window\.matchMedia\('\(min-width: 721px\)'\)\.matches[\s\S]*?floatingAction\.classList\.add\('fab-visible'\)/, 'Admin desktop workspace must keep floating AI and contact actions visible');
 assert.match(premiumJs, /var dahaBalanceVisible=false;/, 'DAHA wallet balances must be masked by default until the user reveals them');
+assert.match(premiumJs, /async function renderPremiumWalletPage\(root\)\{\s*if\(!root\)return;\s*\/\/ Re-mask balances whenever the wallet is opened or refreshed; revealing is session-local to this view\.\s*dahaBalanceVisible=false;/, 'Reopening or refreshing the wallet must re-mask balances');
 assert.match(premiumJs, /ml-daha-top-refresh/, 'Wallet refresh action must remain in the wallet header');
 assert.ok(premiumJs.includes("if(tab==='vendordash')") && premiumJs.includes('return loadVendorLiveData()'), 'Vendor refresh must reload backend data');
 assert.ok(premiumJs.includes("if(tab==='riderdash')") && premiumJs.includes('return loadRiderLiveData()'), 'Rider refresh must reload backend data');
