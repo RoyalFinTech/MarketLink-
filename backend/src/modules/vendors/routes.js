@@ -239,7 +239,7 @@ router.put('/:id/profile',
  *     security: [{ bearerAuth: [] }]
  */
 router.post('/:id/approve',
-  authenticate, authorize(...ADMIN),
+  authenticate, authorize('admin','super_admin'),
   [
     param('id').isUUID().withMessage('Invalid vendor ID.'),
     body('notes').optional().trim().isLength({ max: 1000 }),
@@ -256,7 +256,7 @@ router.post('/:id/approve',
  *     security: [{ bearerAuth: [] }]
  */
 router.post('/:id/reject',
-  authenticate, authorize(...ADMIN),
+  authenticate, authorize('admin','super_admin'),
   [
     param('id').isUUID().withMessage('Invalid vendor ID.'),
     body('reason').trim().notEmpty().withMessage('Rejection reason is required.')
