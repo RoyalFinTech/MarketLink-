@@ -353,11 +353,11 @@ assert.match(adminEntry, /window\.__ML_MODERATOR_OPEN_DOC[\s\S]*?viewApplication
 
 // DAHA wallet balance privacy controls and desktop floating assistant visibility.
 assert.match(premiumJs, /id="ml-daha-balance-toggle"/, 'DAHA wallet must expose a visible balance privacy toggle');
-assert.match(premiumMarketlink, /dahaBalanceVisible\?money\(available\):'\*\*\*\*\*\*\*\*'/, 'Hidden DAHA balance must render asterisks');
-assert.match(premiumMarketlink, /ml-daha-top-refresh/, 'Wallet refresh action must live in the top wallet header');
+assert.match(premiumJs, /dahaBalanceVisible\?money\(available\):'\*\*\*\*\*\*\*\*'/, 'Hidden DAHA balance must render asterisks');
+assert.match(premiumJs, /ml-daha-top-refresh/, 'Wallet refresh action must live in the top wallet header');
 assert.doesNotMatch(premiumJs, /ml-daha-actions[\s\S]{0,900}onclick="window\.ML_Premium\.refreshWallet\(\)">↻ Refresh/, 'Wallet action row must not duplicate the top refresh action');
 assert.match(html, /#fab\.fab-visible\{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;\}/, 'Floating MarketLink AI and support controls must be force-visible when enabled');
-assert.match(indexHtml, /@media\(min-width:721px\)\{#fab\.fab-visible\{position:fixed!important;right:22px!important;bottom:104px!important;z-index:12000!important/, 'Floating controls must remain visible on desktop');
+assert.match(html, /@media\(min-width:721px\)\{#fab\.fab-visible\{position:fixed!important;right:22px!important;bottom:104px!important;z-index:12000!important/, 'Floating controls must remain visible on desktop');
 
 // Auto-approved vendor/rider credentials require a separate audited human verification step.
 assert.match(adminEntry, /credentialVerification:\s*adminCredentialVerificationView/, 'Admin workspace must expose the auto-approved credential verification queue');
