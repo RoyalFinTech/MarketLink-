@@ -396,7 +396,7 @@ for (const route of new Set(adminNavRoutes)) assert.ok(adminRouteKeys.includes(r
 const adminTitlesStart = adminEntry.indexOf('var mlAdminRouteTitles = {');
 const adminTitlesEnd = adminEntry.indexOf('};', adminTitlesStart);
 assert.ok(adminTitlesStart >= 0 && adminTitlesEnd > adminTitlesStart, 'Admin route title registry must be present');
-const adminTitleKeys = [...adminEntry.slice(adminTitlesStart, adminTitlesEnd).matchAll(/([A-Za-z]\\w*)\\s*:/g)].map(match => match[1]);
+const adminTitleKeys = [...adminEntry.slice(adminTitlesStart, adminTitlesEnd).matchAll(/([A-Za-z]\w*)\s*:/g)].map(match => match[1]);
 for (const route of new Set(adminNavRoutes)) assert.ok(adminTitleKeys.includes(route), 'Admin navigation route has no page title: ' + route);
 const adminActionSource = adminEntry.slice(adminRoutesStart, adminRoutesEnd);
 const adminDirectHandlers = [...adminActionSource.matchAll(/\b([A-Za-z]\w*)\s*:\s*(admin[A-Za-z0-9_$]+)\s*(?=,|\n)/g)].map(match => ({ route: match[1], handler: match[2] }));
