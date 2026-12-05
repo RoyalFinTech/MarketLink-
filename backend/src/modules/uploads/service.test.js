@@ -78,6 +78,23 @@ describe('vendor and rider onboarding uploads',()=>{
   expect(image).toMatchObject({contentType:'image/png'});
   expect(image.buffer.toString()).toBe(logo.toString());
  });
+ test('stores rider vehicle photos privately and never serves them from the public image endpoint',async()=>{
+  const vehicle=Buffer.alloc(24);
+  Buffer.from([137,80,78,71,13,10,26,10]).copy(vehicle,0);
+  vehicle.write('IHDR',12,'ascii');vehicle.writeUInt32BE(512,16);vehicle.writeUInt32BE(512,20);
+  query.mockImplementation(async(sql,params=[])=>{
+   if(sql.includes('INSERT INTO file_uploads'))return{rows:[{id:params[0],uploaded_by:params[1],file_url:params[2],file_type:params[3],purpose:params[4],content_bytes:params[6],content_type:params[7],storage_backend:params[8]}]};
+   if(sql.startsWith('SELECT * FROM file_uploads'))return{rows:[{id:params[0],uploaded_by:riderId,content_bytes:vehicle,content_type:'image/png',purpose:'rider-photo',file_type:'image'}]};
+   if(sql.includes('SELECT f.content_bytes'))return{rows:[{content_bytes:vehicle,content_type:'image/png',purpose:'rider-photo',file_type:'image',public_linked:false}]};
+   return{rows:[]};
+  });
+  const result=await upload({mimetype:'image/png',size:vehicle.length,buffer:vehicle,originalname:'vehicle.png'},'rider-photo',riderId);
+  expect(result.url.endsWith('/content')).toBe(true);
+  expect(result.record.storage_backend).toBe('database');
+  await expect(getFile(result.record.id,riderId,['rider'])).resolves.toMatchObject({contentType:'image/png'});
+  await expect(getPublicProfileContent(result.record.id)).rejects.toMatchObject({statusCode:404,code:'FILE_NOT_FOUND'});
+ });
+
  test('rejects a spoofed browser MIME type before storing content',async()=>{
   query.mockClear();
   const buffer=Buffer.from('not-an-image');
