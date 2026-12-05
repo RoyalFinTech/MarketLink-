@@ -10,13 +10,22 @@ const {getDeliveryHistory,getEarnings,updateLocation,register,approve,updateProf
 
 describe('rider profile updates',()=>{
  const userId='33333333-3333-4333-8333-333333333333';
- beforeEach(()=>jest.clearAllMocks());
- test('binds rider profile field and owner ID as parameters',async()=>{
-  query.mockResolvedValueOnce({rows:[{user_id:userId,whatsapp_number:'+220831234567'}]});
+ let clientQuery;
+ beforeEach(()=>{
+  jest.clearAllMocks();
+  clientQuery=jest.fn();
+  withTransaction.mockImplementation(callback=>callback({query:clientQuery}));
+ });
+ test('locks rider profile updates and binds fields and owner ID',async()=>{
+  clientQuery.mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,whatsapp_number:'+220831234567'}]});
   const result=await updateProfile(userId,{whatsappNumber:'+220831234567'});
   expect(result.whatsapp_number).toBe('+220831234567');
-  expect(query.mock.calls[0][0]).toContain('whatsapp_number = $1 WHERE user_id = $2 RETURNING *');
-  expect(query.mock.calls[0][1]).toEqual(['+220831234567',userId]);
+  expect(withTransaction).toHaveBeenCalledTimes(1);
+  expect(clientQuery.mock.calls[0][0]).toContain('FOR UPDATE');
+  expect(clientQuery.mock.calls[2][0]).toContain('whatsapp_number = $1 WHERE user_id = $2 RETURNING *');
+  expect(clientQuery.mock.calls[2][1]).toEqual(['+220831234567',userId]);
  });
 });
 
@@ -304,19 +313,24 @@ describe('rider application registration and approval',()=>{
   expect(clientQuery.mock.calls[8][0]).toContain('rider_application_submitted');
  });
 
- test('marks a corrected rider licence as resubmitted without approving the application',async()=>{
-  query
-   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
-   .mockResolvedValueOnce({rows:[{action:'rider.correction_requested'}]})
-   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+ test('does not mark a rider correction resubmitted until all replacement documents are uploaded',async()=>{
+  const baseline={id_document_url:'old-id',license_document_url:'old-license',vehicle_photo_url:'old-vehicle'};
+  const pending={user_id:userId,kyc_status:'pending',...baseline};
+  clientQuery
+   .mockResolvedValueOnce({rows:[pending]}).mockResolvedValueOnce({rows:[{action:'rider.correction_requested',before_data:baseline}]})
+   .mockResolvedValueOnce({rows:[{...pending,license_document_url:'new-license'}]})
+   .mockResolvedValueOnce({rows:[{...pending,license_document_url:'new-license'}]}).mockResolvedValueOnce({rows:[{action:'rider.correction_requested',before_data:baseline}]})
+   .mockResolvedValueOnce({rows:[{...pending,id_document_url:'new-id',license_document_url:'new-license'}]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending',id_document_url:'new-id',license_document_url:'new-license'}]}).mockResolvedValueOnce({rows:[{action:'rider.correction_requested',before_data:baseline}]})
+   .mockResolvedValueOnce({rows:[{...pending,id_document_url:'new-id',license_document_url:'new-license',vehicle_photo_url:'new-vehicle'}]})
    .mockResolvedValueOnce({rows:[]});
-  const result=await updateProfile(userId,{licenseDocumentUrl:'https://api.marketlink.test/new-license.pdf'});
-  expect(result).toMatchObject({kyc_status:'pending'});
-  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-license.pdf',userId,'license-document','document','Rider driving licence');
-  expect(query.mock.calls[1][0]).toContain("action IN ('rider.correction_requested','rider.correction_resubmitted')");
-  expect(query.mock.calls[2][0]).toContain('UPDATE riders SET license_document_url = $1');
-  expect(query.mock.calls[3][0]).toContain('rider.correction_resubmitted');
-  expect(query.mock.calls[2][0]).not.toContain("kyc_status = 'approved'");
+  await updateProfile(userId,{licenseDocumentUrl:'https://api.marketlink.test/new-license.pdf'});
+  expect(clientQuery.mock.calls[2][0]).toContain('UPDATE riders SET license_document_url = $1');
+  expect(clientQuery.mock.calls[2][0]).not.toContain('rider.correction_resubmitted');
+  await updateProfile(userId,{idDocumentUrl:'https://api.marketlink.test/new-id.pdf'});
+  const result=await updateProfile(userId,{vehiclePhotoUrl:'https://api.marketlink.test/new-vehicle.jpg'});
+  expect(result).toMatchObject({kyc_status:'pending',id_document_url:'new-id',license_document_url:'new-license',vehicle_photo_url:'new-vehicle'});
+  expect(clientQuery.mock.calls[8][0]).toContain('rider.correction_resubmitted');
  });
 
 });
