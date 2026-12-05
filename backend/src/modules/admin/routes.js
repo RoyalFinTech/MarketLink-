@@ -94,7 +94,12 @@ router.get('/credential-verifications', authenticate, authorize(...ADMIN), [
 router.post('/credential-verifications/:kind/:id/complete', authenticate, authorize(...ADMIN), [
   param('kind').isIn(['vendor','rider']),
   param('id').isUUID(),
-  body('notes').trim().isLength({min:5,max:1000}),
+  body('notes').trim().isLength({min:20,max:1000}),
+  body('checks').isObject(),
+  body('checks').custom((checks,{req})=>{
+    const required=req.params.kind==='vendor'?['identityDocument','businessDetails','shopEvidence']:['identityDocument','licenceDocument','vehicleEvidence'];
+    return checks && required.every(key=>checks[key]===true);
+  }),
 ], validate, ctrl.completeCredentialVerification);
 
 router.get('/approval-controls', authenticate, authorize(...ADMIN), ctrl.approvalControls);
