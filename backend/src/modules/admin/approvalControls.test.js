@@ -107,6 +107,7 @@ describe('post-auto-approval credential verification',()=>{
     expect(query.mock.calls[0][0]).toContain("credentials_verified");
     expect(query.mock.calls[1][0]).toContain("f.id::text=substring(v.id_document_url");
     expect(query.mock.calls[1][0]).toContain("f.id::text=substring(r.license_document_url");
+    expect(query.mock.calls[1][0]).toContain("f.file_url=v.id_document_url");
   });
 
   test('keeps the true total when the requested page is beyond the last result',async()=>{
@@ -131,6 +132,22 @@ describe('post-auto-approval credential verification',()=>{
     expect(JSON.parse(verificationTx.mock.calls[4][1][6])).toMatchObject({verified:true,kycStatusRemains:'approved'});
     expect(verificationTx.mock.calls[3][0]).toContain("f.uploaded_by=v.user_id");
     expect(verificationTx.mock.calls[3][0]).toContain("f.purpose='vendor-document'");
+  });
+
+  test('records rider verification only when all three owned evidence uploads match',async()=>{
+    verificationTx.mockResolvedValueOnce({rows:[{user_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',kyc_status:'approved'}]})
+      .mockResolvedValueOnce({rows:[{id:'audit-rider-auto',created_at:'2026-12-05T10:00:00.000Z'}]})
+      .mockResolvedValueOnce({rows:[]})
+      .mockResolvedValueOnce({rows:[{identity_document:'file-id',licence_document:'file-license',vehicle_evidence:'file-vehicle'}]})
+      .mockResolvedValueOnce({rows:[{id:'audit-rider-verified',created_at:'2026-12-05T11:00:00.000Z'}]});
+    const result=await require('./service').completeCredentialVerification('rider','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Identity, licence and vehicle evidence checked against applicant records.',{identityDocument:true,licenceDocument:true,vehicleEvidence:true},admin);
+    expect(result).toMatchObject({kind:'rider',verified:true,kycStatus:'approved'});
+    const evidenceSql=verificationTx.mock.calls[3][0];
+    expect(evidenceSql).toContain("f.purpose='rider-document'");
+    expect(evidenceSql).toContain("f.purpose='license-document'");
+    expect(evidenceSql).toContain("f.purpose='rider-photo'");
+    expect(evidenceSql).toContain("f.uploaded_by=r.user_id");
+    expect(evidenceSql).toContain("f.file_url=r.license_document_url");
   });
 
   test('rejects moderators and blank verification notes',async()=>{
