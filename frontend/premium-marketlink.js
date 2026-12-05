@@ -3081,7 +3081,7 @@
       if(idUpload&&idUpload.url)uploaded.push(idUpload.url);
       var shopPhotoUrl=null;
       if(f.photoFile){
-        var photoUpload=await ML_API.uploads.upload(f.photoFile,'vendor-logo');
+        var photoUpload=await ML_API.uploads.upload(f.photoFile,'vendor-shop-photo');
         shopPhotoUrl=photoUpload&&photoUpload.url||null;
         if(shopPhotoUrl)uploaded.push(shopPhotoUrl);
       }
@@ -4181,7 +4181,7 @@
     if(role==='vendor'){
       service=ML_API.vendors;
       if(kind==='identity'){purpose='vendor-document';field='idDocumentUrl';}
-      else if(kind==='shop'){purpose='vendor-logo';field='shopPhotoUrl';}
+      else if(kind==='shop'){purpose='vendor-shop-photo';field='shopPhotoUrl';}
     }else{
       service=ML_API.riders;
       if(kind==='identity'){purpose='rider-document';field='idDocumentUrl';}
