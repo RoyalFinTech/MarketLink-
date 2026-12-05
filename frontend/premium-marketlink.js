@@ -3110,12 +3110,12 @@
         closingTime:f.closeTime||undefined,
         idDocumentUrl:idUpload&&idUpload.url,
         shopPhotoUrl:shopPhotoUrl,
-        logoUrl:shopPhotoUrl,
+        logoUrl:null,
         description:businessDescription||undefined,
         socialLinks:f.socialLinks||{}
       });
       closeSheet('sh-vapp');
-      toast('Vendor application submitted. Your logo and documents have been saved for Admin review.','success');
+      toast('Vendor application submitted. Your shop photo and documents have been saved privately for Admin review.','success');
       S._vendorLiveLoaded=false;
       if(typeof renderPremiumProfile==='function')await renderPremiumProfile();
     }catch(e){
