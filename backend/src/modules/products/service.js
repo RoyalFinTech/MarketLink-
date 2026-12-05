@@ -134,7 +134,9 @@ async function updateInventory(id, vendorId, isAdmin, { quantity, variantId, low
   const { rows:[inv] } = await query(`INSERT INTO inventory (product_id,variant_id,quantity,low_stock_threshold) VALUES($1,$2,$3,$4) ON CONFLICT (product_id,variant_id) DO UPDATE SET quantity=EXCLUDED.quantity,low_stock_threshold=coalesce(EXCLUDED.low_stock_threshold,inventory.low_stock_threshold),updated_at=now() RETURNING *`, [id, variantId||null, quantity, lowStockThreshold||5]);
   return inv;
 }
-async function updateStatus(id, adminId, { status }) {
+async function updateStatus(id, actor, { status }) {
+  if(!actor||!actor.id||!['admin','super_admin'].includes(actor.role)) throw new AppError('Only an Admin or Super Admin can review product listings.',403,'PRODUCT_REVIEW_FORBIDDEN');
+  const adminId=actor.id;
   return withTransaction(async client => {
     const {rows:[before]}=await client.query(
       `SELECT p.*,c.id AS active_category_id,
@@ -157,8 +159,8 @@ async function updateStatus(id, adminId, { status }) {
        WHERE id=$3 RETURNING *`,[status,adminId,id]);
     await client.query(
       `INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data)
-       VALUES($1,'admin','product.status_changed','product',$2,$3,$4)`,
-      [adminId,String(id),JSON.stringify({status:before.status}),JSON.stringify({
+       VALUES($1,$2,'product.status_changed','product',$3,$4,$5)`,
+      [adminId,actor.role,String(id),JSON.stringify({status:before.status}),JSON.stringify({
         status:updated.status,categoryId:updated.category_id,price:updated.price,
         compareAtPrice:updated.compare_at_price,reviewedAt:updated.approved_at
       })]);
