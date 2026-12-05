@@ -284,14 +284,17 @@ describe('rider application registration and approval',()=>{
 
  test('marks a corrected rider licence as resubmitted without approving the application',async()=>{
   query
-   .mockResolvedValueOnce({rows:[{user_id:riderId,kyc_status:'pending',kyc_correction_state:'requested'}]})
-   .mockResolvedValueOnce({rows:[{user_id:riderId,kyc_status:'pending',kyc_correction_state:'resubmitted'}]});
+   .mockResolvedValueOnce({rows:[{user_id:riderId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[{action:'rider.correction_requested'}]})
+   .mockResolvedValueOnce({rows:[{user_id:riderId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[]});
   const result=await updateProfile(riderId,{licenseDocumentUrl:'https://api.marketlink.test/new-license.pdf'});
-  expect(result).toMatchObject({kyc_status:'pending',kyc_correction_state:'resubmitted'});
+  expect(result).toMatchObject({kyc_status:'pending'});
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-license.pdf',riderId,'license-document','document','Rider driving licence');
-  expect(query.mock.calls[1][0]).toContain("kyc_correction_state = CASE WHEN kyc_correction_state = 'requested' THEN 'resubmitted'");
-  expect(query.mock.calls[1][0]).toContain("kyc_resubmitted_at = CASE WHEN kyc_correction_state = 'requested' THEN now()");
-  expect(query.mock.calls[1][0]).not.toContain("kyc_status = 'approved'");
+  expect(query.mock.calls[1][0]).toContain("action IN ('rider.correction_requested','rider.correction_resubmitted')");
+  expect(query.mock.calls[2][0]).toContain('UPDATE riders SET license_document_url = $1');
+  expect(query.mock.calls[3][0]).toContain('rider.correction_resubmitted');
+  expect(query.mock.calls[2][0]).not.toContain("kyc_status = 'approved'");
  });
 
 });
