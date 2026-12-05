@@ -250,11 +250,22 @@ describe('rider application registration and approval',()=>{
   const clientQuery=jest.fn();withTransaction.mockImplementation(callback=>callback({query:clientQuery}));
   const before={user_id:userId,kyc_status:'pending'};const updated={...before,kyc_notes:'Upload a clearer driving licence'};
   clientQuery.mockResolvedValueOnce({rows:[before]}).mockResolvedValueOnce({rows:[updated]}).mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[]});
-  const result=await requestCorrection(userId,{id:adminId,role:'admin',meta:{ip:'127.0.0.1',ua:'test'}},'Upload a clearer driving licence');
+  const result=await requestCorrection(userId,{id:adminId,role:'admin',meta:{ip:'127.0.0.1',ua:'test'}},'Upload a clearer driving licence',['license_document_url']);
   expect(result).toEqual(updated);expect(withTransaction).toHaveBeenCalledTimes(1);
   expect(clientQuery.mock.calls[0][0]).toContain('FOR UPDATE');
   expect(clientQuery.mock.calls[2][0]).toContain('rider_correction_requested');
   expect(clientQuery.mock.calls[3][0]).toContain('rider.correction_requested');
+  expect(JSON.parse(clientQuery.mock.calls[3][1][3])._correction_required_documents).toEqual(['license_document_url']);
+ });
+ test('marks a rider correction resubmitted when only the specifically requested document is replaced',async()=>{
+  const baseline={id_document_url:'old-id',license_document_url:'old-license',vehicle_photo_url:'old-vehicle',_correction_required_documents:['license_document_url']};
+  const pending={user_id:userId,kyc_status:'pending',id_document_url:'old-id',license_document_url:'old-license',vehicle_photo_url:'old-vehicle'};
+  clientQuery.mockResolvedValueOnce({rows:[pending]}).mockResolvedValueOnce({rows:[{action:'rider.correction_requested',before_data:baseline}]})
+   .mockResolvedValueOnce({rows:[{...pending,license_document_url:'new-license'}]}).mockResolvedValueOnce({rows:[]});
+  const result=await updateProfile(userId,{licenseDocumentUrl:'https://api.marketlink.test/new-license.pdf'});
+  expect(result.license_document_url).toBe('new-license');
+  expect(clientQuery.mock.calls[3][0]).toContain('rider.correction_resubmitted');
+  expect(JSON.parse(clientQuery.mock.calls[3][1][2]).documentsUpdated).toEqual(['license_document_url']);
  });
  test('blocks Admin approval until a requested rider correction is resubmitted',async()=>{
   clientQuery.mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
