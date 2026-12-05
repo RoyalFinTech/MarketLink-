@@ -313,7 +313,7 @@ async function updateProfile(userId, data) {
     params
   );
   if (!updated) throw new AppError('Vendor not found.', 404, 'VENDOR_NOT_FOUND');
-  if(correctionResubmission) await actorLog({id:userId,role:'vendor',meta:{}},'vendor.correction_resubmitted',userId,null,updated);
+  if(correctionResubmission) await query(`INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,after_data) VALUES($1,'vendor','vendor.correction_resubmitted','vendor',$2,$3)`,[userId,String(userId),JSON.stringify({kyc_status:updated.kyc_status,documentsUpdated:['nationalId','idDocumentUrl','shopPhotoUrl'].filter(key=>data[key]!==undefined)})]);
   return updated;
 }
 
@@ -383,19 +383,24 @@ async function reject(vendorId, actor, reason) {
 async function requestCorrection(vendorId, actor, message) {
   const note=String(message||'').trim();
   if(!note) throw new AppError('Please explain what the vendor must correct.',400,'VALIDATION_ERROR');
-  const {rows:[before]}=await query('SELECT * FROM vendors WHERE user_id=$1',[vendorId]);
-  if(!before) throw new AppError('Vendor not found.',404,'VENDOR_NOT_FOUND');
-  if(before.kyc_status==='approved')throw new AppError('Approved vendor credentials must be reviewed through the suspension and compliance process.',409,'KYC_ALREADY_APPROVED');
-  const {rows:[updated]}=await query(
-    "UPDATE vendors SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 RETURNING *",
-    [actor.id,note,vendorId]
-  );
-  await query(
-    "INSERT INTO notifications(user_id,type,title,body,reference_type,reference_id) VALUES($1,'vendor_correction_requested','More information needed for your vendor application',$2,'vendor',$1)",
-    [vendorId,note]
-  );
-  await actorLog(actor,'vendor.correction_requested',vendorId,before,updated);
-  return updated;
+  return withTransaction(async client=>{
+    const {rows:[before]}=await client.query('SELECT * FROM vendors WHERE user_id=$1 FOR UPDATE',[vendorId]);
+    if(!before) throw new AppError('Vendor not found.',404,'VENDOR_NOT_FOUND');
+    if(before.kyc_status==='approved')throw new AppError('Approved vendor credentials must be reviewed through the suspension and compliance process.',409,'KYC_ALREADY_APPROVED');
+    const {rows:[updated]}=await client.query(
+      "UPDATE vendors SET kyc_status='pending',kyc_reviewed_by=$1,kyc_reviewed_at=now(),kyc_notes=$2 WHERE user_id=$3 RETURNING *",
+      [actor.id,note,vendorId]
+    );
+    await client.query(
+      "INSERT INTO notifications(user_id,type,title,body,reference_type,reference_id) VALUES($1,'vendor_correction_requested','More information needed for your vendor application',$2,'vendor',$1)",
+      [vendorId,note]
+    );
+    await client.query(
+      "INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data,ip_address,user_agent) VALUES($1,$2,'vendor.correction_requested','vendor',$3,$4,$5,$6,$7)",
+      [actor.id,actor.role,String(vendorId),JSON.stringify(before),JSON.stringify(updated),actor.meta?.ip||null,actor.meta?.ua||null]
+    );
+    return updated;
+  });
 }
 
 async function suspend(vendorId, actor, reason) {
