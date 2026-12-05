@@ -3210,11 +3210,12 @@
       var suggestion=payload.data||{};
       if(!suggestion.suggested||!suggestion.category){box.textContent=suggestion.reason||'No confident match. Please choose the category manually.';return;}
       var category=suggestion.category;
+      box.dataset.suggestedCategoryId=String(category.id);
       box.innerHTML='<b>Suggested category: '+esc(category.name)+'</b><div style="margin-top:3px">'+esc(suggestion.reason||'Please confirm this suggestion.')+'</div><button type="button" class="btn btn-s" style="margin-top:7px;padding:7px 11px;" id="vp-category-suggestion-apply">Use this category</button><span style="display:block;margin-top:4px;">Your category is not changed until you confirm.</span>';
       var apply=G('vp-category-suggestion-apply');
       if(apply)apply.onclick=async function(){
         await window.marketlinkLoadProductCategories();
-        if(select){var option=Array.from(select.options).find(function(o){return String(o.value)===String(category.id);});if(option){select.value=String(category.id);box.textContent='Category confirmed: '+category.name+'. You can still change it manually.';}else{box.textContent='Suggested category is not in the active list. Please choose manually.';}}
+        if(select){var option=Array.from(select.options).find(function(o){return String(o.value)===String(category.id);});if(option){select.value=String(category.id);select.dataset.suggestedCategoryId=String(category.id);box.textContent='Category confirmed: '+category.name+'. You can still change it manually; a different choice will be sent for Admin review.';}else{box.textContent='Suggested category is not in the active list. Please choose manually.';}}
       };
     }catch(e){box.textContent=e.message||'Could not suggest a category. Please choose manually.';}
   };
@@ -3288,6 +3289,7 @@
       if(!imageUrl)throw new Error('The product image was not saved. Please try again.');
       if(btn)btn.textContent='Saving product…';
       var payload={name:name,price:price,categoryId:categoryId,description:(desc&&desc.value.trim())||'',imageUrl:imageUrl};
+      if(cat&&cat.dataset.suggestedCategoryId)payload.suggestedCategoryId=Number(cat.dataset.suggestedCategoryId);
       if(compareAt!==null)payload.compareAtPrice=compareAt;
       var result=await ML_API.products.create(payload);
       created=Boolean(result&&result.data&&result.data.id);
