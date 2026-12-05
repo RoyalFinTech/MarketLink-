@@ -122,14 +122,17 @@ describe('vendor application registration and approval',()=>{
 
  test('marks a corrected vendor document as resubmitted without approving the application',async()=>{
   query
-   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending',kyc_correction_state:'requested'}]})
-   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending',kyc_correction_state:'resubmitted'}]});
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[{action:'vendor.correction_requested'}]})
+   .mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[]});
   const result=await updateProfile(userId,{idDocumentUrl:'https://api.marketlink.test/new-id.pdf'});
-  expect(result).toMatchObject({kyc_status:'pending',kyc_correction_state:'resubmitted'});
+  expect(result).toMatchObject({kyc_status:'pending'});
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-id.pdf',userId,'vendor-document','document','Vendor identity document');
-  expect(query.mock.calls[1][0]).toContain("kyc_correction_state = CASE WHEN kyc_correction_state = 'requested' THEN 'resubmitted'");
-  expect(query.mock.calls[1][0]).toContain("kyc_resubmitted_at = CASE WHEN kyc_correction_state = 'requested' THEN now()");
-  expect(query.mock.calls[1][0]).not.toContain("kyc_status = 'approved'");
+  expect(query.mock.calls[1][0]).toContain("action IN ('vendor.correction_requested','vendor.correction_resubmitted')");
+  expect(query.mock.calls[2][0]).toContain('UPDATE vendors SET id_document_url = $1');
+  expect(query.mock.calls[3][0]).toContain('vendor.correction_resubmitted');
+  expect(query.mock.calls[2][0]).not.toContain("kyc_status = 'approved'");
  });
 
 });
