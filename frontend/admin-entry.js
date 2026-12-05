@@ -427,12 +427,23 @@
   window.__ML_ADMIN_KYC_ACTION=async function(type,id,action){
     var base=type==='vendor'?'/vendors/':'/riders/';
     var message='';
-    if(action==='correction'){message=window.prompt('Explain exactly what the applicant must correct or upload:');if(!message||!message.trim())return;}
+    var requiredDocuments=[];
+    if(action==='correction'){
+      var documentChoices=type==='vendor'
+        ?[{key:'id_document_url',label:'Identity document'},{key:'shop_photo_url',label:'Shop verification photo'}]
+        :[{key:'id_document_url',label:'Identity document'},{key:'license_document_url',label:'Driving licence document'},{key:'vehicle_photo_url',label:'Vehicle verification photo'}];
+      var selection=window.prompt('Which documents must the applicant replace? Enter the numbers separated by commas:\\n'+documentChoices.map(function(x,i){return (i+1)+'. '+x.label;}).join('\\n')+'\\nLeave blank to request all listed documents.');
+      if(selection===null)return;
+      requiredDocuments=selection.trim()?selection.split(',').map(function(x){var n=Number(x.trim());return Number.isInteger(n)&&documentChoices[n-1]?documentChoices[n-1].key:null;}).filter(Boolean):documentChoices.map(function(x){return x.key;});
+      if(!requiredDocuments.length||new Set(requiredDocuments).size!==requiredDocuments.length){if(window.toast)window.toast('Select valid, unique document numbers.','error');return;}
+      message=window.prompt('Explain exactly what the applicant must correct or upload:');
+      if(!message||!message.trim())return;
+    }
     if(action==='reject'){message=window.prompt('Enter the reason for rejection:');if(!message||!message.trim())return;}
     if(action==='approve'&&!window.confirm('Confirm that you inspected the submitted credentials and want to approve this application?'))return;
     try{
       if(action==='approve')await adminRequest(base+encodeURIComponent(id)+'/approve','POST',{notes:'Credentials reviewed by Admin.'});
-      else if(action==='correction')await adminRequest(base+encodeURIComponent(id)+'/request-correction','POST',{message:message.trim()});
+      else if(action==='correction')await adminRequest(base+encodeURIComponent(id)+'/request-correction','POST',{message:message.trim(),requiredDocuments:requiredDocuments});
       else await adminRequest(base+encodeURIComponent(id)+'/reject','POST',{reason:message.trim()});
       if(window.toast)window.toast(action==='approve'?'Application approved.':action==='correction'?'Correction request sent.':'Application rejected.','success');
       await adminApprovalControlsView();
