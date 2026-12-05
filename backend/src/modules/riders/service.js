@@ -668,6 +668,26 @@ async function approve(riderId, actor, notes) {
   });
 }
 
+async function reject(riderId, actor, reason) {
+  if (!reason?.trim()) throw new AppError('Reason required.', 400, 'VALIDATION_ERROR');
+  const { rows } = await query('SELECT * FROM riders WHERE user_id = $1', [riderId]);
+  if (!rows.length) throw new AppError('Rider not found.', 404, 'RIDER_NOT_FOUND');
+
+  const { rows: [updated] } = await query(
+    `UPDATE riders SET kyc_status = 'rejected', kyc_reviewed_by = $1,
+                       kyc_reviewed_at = now(), kyc_notes = $2
+     WHERE user_id = $3 RETURNING *`,
+    [actor.id, reason.trim(), riderId]
+  );
+  await query(
+    `INSERT INTO notifications (user_id, type, title, body)
+     VALUES ($1,'rider_rejected','Application Update',$2)`,
+    [riderId, `Your rider application was not approved. Reason: ${reason.trim()}`]
+  );
+  await auditLog(actor, 'rider.rejected', riderId, rows[0], updated);
+  return updated;
+}
+
 async function requestCorrection(riderId, actor, message) {
   const note=String(message||'').trim();
   if(!note) throw new AppError('Please explain what the rider must correct.',400,'VALIDATION_ERROR');
