@@ -593,11 +593,13 @@ async function listCredentialVerificationQueue({page=1,limit=50}={}) {
   return {items:rows.map(({total:_total,...item})=>item),total,page:page_,limit:limit_,totalPages:Math.ceil(total/limit_)};
 }
 
-async function completeCredentialVerification(kind,applicantId,notes,actor) {
+async function completeCredentialVerification(kind,applicantId,notes,checks,actor) {
   const AppError=require('../../middleware/errorHandler').AppError;
   if(!['vendor','rider'].includes(kind)) throw new AppError('Choose a valid credential type.',400,'INVALID_CREDENTIAL_TYPE');
   const note=String(notes||'').trim();
-  if(note.length<5||note.length>1000) throw new AppError('Enter verification notes (5–1000 characters) describing the credential checks completed.',400,'VERIFICATION_NOTES_REQUIRED');
+  if(note.length<20||note.length>1000) throw new AppError('Enter verification notes (20–1000 characters) describing the evidence inspected and the result.',400,'VERIFICATION_NOTES_REQUIRED');
+  const requiredChecks=kind==='vendor'?['identityDocument','businessDetails','shopEvidence']:['identityDocument','licenceDocument','vehicleEvidence'];
+  if(!checks||typeof checks!=='object'||Array.isArray(checks)||requiredChecks.some(key=>checks[key]!==true)) throw new AppError('Complete every required document and detail check before recording verification.',400,'CREDENTIAL_CHECKLIST_INCOMPLETE');
   if(!actor||!actor.id||!['admin','super_admin'].includes(actor.role)) throw new AppError('Only an Admin or Super Admin can complete credential verification.',403,'CREDENTIAL_VERIFICATION_FORBIDDEN');
   return withTransaction(async client=>{
     const table=kind==='vendor'?'vendors':'riders';
@@ -616,7 +618,7 @@ async function completeCredentialVerification(kind,applicantId,notes,actor) {
     if(alreadyVerified) throw new AppError('Credentials have already been verified by an administrator.',409,'CREDENTIALS_ALREADY_VERIFIED');
     const {rows:[audit]}=await client.query(
       "INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,before_data,after_data) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id,created_at",
-      [actor.id,actor.role,kind+'.credentials_verified',kind,String(applicantId),JSON.stringify({humanVerificationRequired:true}),JSON.stringify({verified:true,notes:note,kycStatusRemains:'approved'})]
+      [actor.id,actor.role,kind+'.credentials_verified',kind,String(applicantId),JSON.stringify({humanVerificationRequired:true}),JSON.stringify({verified:true,checks:Object.fromEntries(requiredChecks.map(key=>[key,true])),notes:note,kycStatusRemains:'approved'})]
     );
     return {kind,applicantId,verified:true,verifiedAt:audit.created_at,auditId:audit.id,kycStatus:applicant.kyc_status};
   });
