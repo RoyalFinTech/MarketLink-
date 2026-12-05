@@ -242,8 +242,8 @@ async function list({ page = 1, limit = 20, search, kycStatus, category, isOpen,
               u.full_name AS owner_name
               ${isAdmin ? `, v.phone AS business_phone, v.email AS business_email,
                 v.id_document_url, v.shop_photo_url, v.kyc_notes, v.kyc_reviewed_at,
-                (SELECT f.id FROM file_uploads f WHERE f.file_url=v.id_document_url AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS id_document_file_id,
-                (SELECT f.id FROM file_uploads f WHERE f.file_url=v.shop_photo_url AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS shop_photo_file_id,
+                (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(v.id_document_url from '/uploads/([0-9a-f-]{36})/') AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS id_document_file_id,
+                (SELECT f.id FROM file_uploads f WHERE f.id::text=substring(v.shop_photo_url from '/uploads/([0-9a-f-]{36})/') AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS shop_photo_file_id,
                 COALESCE((SELECT CASE WHEN log.action='vendor.correction_requested' THEN 'requested' WHEN log.action='vendor.correction_resubmitted' THEN 'resubmitted' ELSE 'none' END FROM admin_action_logs log WHERE log.entity_type='vendor' AND log.entity_id=v.user_id::text AND log.action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY log.created_at DESC,log.id DESC LIMIT 1),'none') AS kyc_correction_state,
                 u.phone AS owner_phone, u.email AS owner_email` : ''}
               , (SELECT count(*) FROM products p
