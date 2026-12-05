@@ -374,6 +374,10 @@ assert.match(html, /@media\(min-width:721px\)\{#fab\.fab-visible\{position:fixed
 assert.match(html, /function initFAB\(\)[\s\S]*?document\.addEventListener\('mouseup',fabMouseEnd\);\s*\}\s*initFAB\(\);/, 'Draggable floating assistant must initialize its desktop mouse and touch handlers');
 // Auto-approved vendor/rider credentials require a separate audited human verification step.
 assert.match(adminEntry, /credentialVerification:\s*adminCredentialVerificationView/, 'Admin workspace must expose the auto-approved credential verification queue');
+assert.match(adminEntry, /async function adminNavigate\(key\)[\s\S]*?Loading this page from the MarketLink production services/, 'Admin navigation must show an explicit loading state while a page opens');
+assert.match(adminEntry, /catch \(error\) \{[\s\S]*?mlAdminActiveRoute === key[\s\S]*?could not load[\s\S]*?__ML_ADMIN_RETRY_ROUTE/, 'Admin page failures must show a visible error and retry action instead of leaving a blank page');
+assert.match(adminEntry, /window\.__ML_ADMIN_RETRY_ROUTE = function \(\) \{ return adminNavigate\(mlAdminActiveRoute \|\| 'overview'\); \}/, 'Admin navigation must provide a retry action for the currently selected page');
+
 assert.match(adminEntry, /adminRequest\('\/admin\/credential-verifications\?page=1&limit=100','GET'\)/, 'Credential queue must use the protected Admin API');
 assert.match(adminEntry, /__ML_ADMIN_CREDENTIAL_VERIFY[\s\S]*?credentials_verified|credential-verifications[\s\S]*?complete/, 'Admin credential verification must call the audited completion endpoint');
 
