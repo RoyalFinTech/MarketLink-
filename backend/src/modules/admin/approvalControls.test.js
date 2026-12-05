@@ -131,6 +131,7 @@ describe('post-auto-approval credential verification',()=>{
     expect(verificationTx.mock.calls[4][1][0]).toBe(admin.id);
     expect(JSON.parse(verificationTx.mock.calls[4][1][6])).toMatchObject({verified:true,kycStatusRemains:'approved'});
     expect(verificationTx.mock.calls[3][0]).toContain("f.uploaded_by=v.user_id");
+    expect(verificationTx.mock.calls[3][0].match(/FOR SHARE/g)).toHaveLength(2);
     expect(verificationTx.mock.calls[3][0]).toContain("f.purpose='vendor-document'");
   });
 
@@ -147,6 +148,7 @@ describe('post-auto-approval credential verification',()=>{
     expect(evidenceSql).toContain("f.purpose='license-document'");
     expect(evidenceSql).toContain("f.purpose='rider-photo'");
     expect(evidenceSql).toContain("f.uploaded_by=r.user_id");
+    expect(evidenceSql.match(/FOR SHARE/g)).toHaveLength(3);
     expect(evidenceSql).toContain("f.file_url=r.license_document_url");
   });
 
