@@ -205,6 +205,9 @@ async function list({ page = 1, limit = 20, search, kycStatus, isOnline, zone, i
               ${isAdmin ? `, r.plate_number, r.total_earnings, r.current_lat, r.current_lng, r.last_location_at,
                 u.phone, r.address, r.emergency_contact, r.license_number, r.national_id,
                 r.id_document_url, r.license_document_url, r.vehicle_photo_url, r.mobile_number, r.whatsapp_number, r.social_links, r.kyc_notes, r.kyc_reviewed_at,
+                (SELECT f.id FROM file_uploads f WHERE f.file_url=r.id_document_url AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS id_document_file_id,
+                (SELECT f.id FROM file_uploads f WHERE f.file_url=r.license_document_url AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS license_document_file_id,
+                (SELECT f.id FROM file_uploads f WHERE f.file_url=r.vehicle_photo_url AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS vehicle_photo_file_id,
                 COALESCE((SELECT CASE WHEN log.action='rider.correction_requested' THEN 'requested' WHEN log.action='rider.correction_resubmitted' THEN 'resubmitted' ELSE 'none' END FROM admin_action_logs log WHERE log.entity_type='rider' AND log.entity_id=r.user_id::text AND log.action IN ('rider.correction_requested','rider.correction_resubmitted') ORDER BY log.created_at DESC,log.id DESC LIMIT 1),'none') AS kyc_correction_state, u.email` : ''}
        FROM riders r
        JOIN users u ON u.id = r.user_id
