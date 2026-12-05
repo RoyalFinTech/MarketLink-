@@ -360,6 +360,30 @@ async function approve(vendorId, actor, notes) {
   });
 }
 
+async function reject(vendorId, actor, reason) {
+  if (!reason?.trim()) throw new AppError('Rejection reason is required.', 400, 'VALIDATION_ERROR');
+  const { rows } = await query('SELECT * FROM vendors WHERE user_id = $1', [vendorId]);
+  if (!rows.length) throw new AppError('Vendor not found.', 404, 'VENDOR_NOT_FOUND');
+  const before = rows[0];
+
+  const { rows: [updated] } = await query(
+    `UPDATE vendors
+     SET kyc_status = 'rejected', kyc_reviewed_by = $1, kyc_reviewed_at = now(), kyc_notes = $2
+     WHERE user_id = $3 RETURNING *`,
+    [actor.id, reason.trim(), vendorId]
+  );
+
+  await query(
+    `INSERT INTO notifications (user_id, type, title, body, reference_type, reference_id)
+     VALUES ($1,'vendor_rejected','Application Update',
+             $2,'vendor',$1)`,
+    [vendorId, `Your vendor application was not approved. Reason: ${reason.trim()}`]
+  );
+
+  await actorLog(actor, 'vendor.rejected', vendorId, before, updated);
+  return updated;
+}
+
 async function requestCorrection(vendorId, actor, message) {
   const note=String(message||'').trim();
   if(!note) throw new AppError('Please explain what the vendor must correct.',400,'VALIDATION_ERROR');
