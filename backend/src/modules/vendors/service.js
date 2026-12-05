@@ -197,6 +197,8 @@ async function getById(userId, includePrivate = false) {
       created_at: v.created_at
     };
   }
+  const {rows:[correction]}=await query("SELECT action FROM admin_action_logs WHERE entity_type='vendor' AND entity_id=$1 AND action IN ('vendor.correction_requested','vendor.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",[String(userId)]);
+  v.kyc_correction_state=correction?.action==='vendor.correction_requested'?'requested':correction?.action==='vendor.correction_resubmitted'?'resubmitted':'none';
   return v;
 }
 
