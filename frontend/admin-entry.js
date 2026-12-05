@@ -1503,50 +1503,78 @@
     if (drawerFoot) drawerFoot.textContent = 'Read-only credential review · Royal FinTech Company';
   }
 
-  function adminNavigate(key) {
+  var mlAdminActiveRoute = 'overview';
+  var mlAdminRouteTitles = {
+    overview:'Overview',moderatorVendors:'Vendor credential review',moderatorRiders:'Rider credential review',
+    dispatch:'Smart Rider Dispatcher',approvals:'Application & product approvals',credentialVerification:'Credential verification',
+    audit:'Audit trail',support:'Support desk',chat:'Customer chat',communications:'Communications',crm:'CRM directory',
+    access:'Staff & access',security:'Two-Factor Authenticator',settings:'System settings',vendors:'Vendor approvals',
+    riders:'Rider approvals',promotions:'Promotions',affiliates:'Affiliate partners',affiliateApplications:'Affiliate Marketer KYC',
+    reviews:'Reviews & ratings',analytics:'Analytics',revenue:'Revenue reports',payouts:'Withdrawals',
+    reconciliation:'Financial reconciliation',commission:'Commission control',pricing:'Pricing & overrides',
+    ledger:'DAHA ledger',exceptions:'Payment exceptions',users:'Users',ai:'AI operations'
+  };
+  function adminRouteAction(key) {
     var api = window.ML_Premium || {};
-    var routes = {
-      overview: function () { if (adminIsModeratorOnly()) return adminModeratorReviewView('vendor'); if (api.adminRefresh) api.adminRefresh(); },
+    var actions = {
+      overview: function () { if (adminIsModeratorOnly()) return adminModeratorReviewView('vendor'); if (typeof api.adminRefresh !== 'function') throw new Error('The Admin overview module is not ready. Reload the Admin portal and try again.'); return api.adminRefresh(); },
       moderatorVendors: function () { return adminModeratorReviewView('vendor'); },
       moderatorRiders: function () { return adminModeratorReviewView('rider'); },
-      dispatch: adminSmartRiderDispatchView,
-      approvals: adminApprovalControlsView,
-      credentialVerification: adminCredentialVerificationView,
-      audit: adminAuditView,
-      support: adminSupportQueue,
-      chat: adminChatView,
-      communications: adminCampaignView,
-      crm: adminCrmView,
-      access: adminAccessManagement,
-      security: adminTwoFactorView,
+      dispatch: adminSmartRiderDispatchView, approvals: adminApprovalControlsView,
+      credentialVerification: adminCredentialVerificationView, audit: adminAuditView,
+      support: adminSupportQueue, chat: adminChatView, communications: adminCampaignView,
+      crm: adminCrmView, access: adminAccessManagement, security: adminTwoFactorView,
       settings: adminSettingsView,
-      vendors: function () { if (api.adminApprovals) api.adminApprovals('vendor'); },
-      riders: function () { if (api.adminApprovals) api.adminApprovals('rider'); },
-      promotions: adminPromotionsView,
-      affiliates: adminAffiliateDirectory,
-      affiliateApplications: adminAffiliateMarketerQueue,
-      reviews: adminReviewsView,
-      analytics: function () { if (api.refreshAdminAnalytics) api.refreshAdminAnalytics(); },
-      revenue: function () { if (api.refreshAdminRevenue) api.refreshAdminRevenue(); },
-      payouts: function () { if (api.refreshAdminPayouts) api.refreshAdminPayouts(); },
-      reconciliation: function () { if (api.refreshFinancialReconciliation) api.refreshFinancialReconciliation(); },
-      commission: adminCommissionSettingsView,
-      pricing: adminPricingManagementView,
-      ledger: function () { if (api.refreshAdminTransactions) api.refreshAdminTransactions(1); },
-      exceptions: function () { if (api.refreshAdminFailedPayments) api.refreshAdminFailedPayments(1); },
-      users: function () { if (api.adminUsers) api.adminUsers(); },
+      vendors: function () { if (typeof api.adminApprovals !== 'function') throw new Error('Vendor approval module is unavailable. Reload the Admin portal and try again.'); return api.adminApprovals('vendor'); },
+      riders: function () { if (typeof api.adminApprovals !== 'function') throw new Error('Rider approval module is unavailable. Reload the Admin portal and try again.'); return api.adminApprovals('rider'); },
+      promotions: adminPromotionsView, affiliates: adminAffiliateDirectory,
+      affiliateApplications: adminAffiliateMarketerQueue, reviews: adminReviewsView,
+      analytics: function () { if (typeof api.refreshAdminAnalytics !== 'function') throw new Error('Analytics module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminAnalytics(); },
+      revenue: function () { if (typeof api.refreshAdminRevenue !== 'function') throw new Error('Revenue reports module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminRevenue(); },
+      payouts: function () { if (typeof api.refreshAdminPayouts !== 'function') throw new Error('Withdrawals module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminPayouts(); },
+      reconciliation: function () { if (typeof api.refreshFinancialReconciliation !== 'function') throw new Error('Financial reconciliation module is unavailable. Reload the Admin portal and try again.'); return api.refreshFinancialReconciliation(); },
+      commission: adminCommissionSettingsView, pricing: adminPricingManagementView,
+      ledger: function () { if (typeof api.refreshAdminTransactions !== 'function') throw new Error('DAHA ledger module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminTransactions(1); },
+      exceptions: function () { if (typeof api.refreshAdminFailedPayments !== 'function') throw new Error('Payment exceptions module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminFailedPayments(1); },
+      users: function () { if (typeof api.adminUsers !== 'function') throw new Error('User directory module is unavailable. Reload the Admin portal and try again.'); return api.adminUsers(); },
       ai: adminAiTrainingView
     };
-    var pendingRoute = routes[key] ? routes[key]() : null;
+    if (adminIsModeratorOnly() && key !== 'moderatorVendors' && key !== 'moderatorRiders' && key !== 'overview') {
+      throw new Error('This page is restricted to authorised administrators.');
+    }
+    if (typeof actions[key] !== 'function') throw new Error('This Admin page is not available in the current release.');
+    return actions[key]();
+  }
+  async function adminNavigate(key) {
+    var root = document.getElementById('adash-body');
+    var title = mlAdminRouteTitles[key] || 'Admin workspace';
+    mlAdminActiveRoute = key;
     document.querySelectorAll('[data-ml-admin-route]').forEach(function (el) {
       var active = el.getAttribute('data-ml-admin-route') === key;
       el.classList.toggle('is-active', active);
       el.setAttribute('aria-current', active ? 'page' : 'false');
     });
+    var heading = document.querySelector('#ml-admin-workspace .ml-admin-pagehead h1');
+    var crumb = document.querySelector('#ml-admin-workspace .ml-admin-crumb b');
+    if (heading) heading.textContent = title;
+    if (crumb) crumb.textContent = '/ ' + title;
     var drawer = document.getElementById('ml-admin-drawer');
     if (drawer) drawer.classList.remove('is-open');
-    return pendingRoute;
+    if (root) root.innerHTML = '<div class="ml-premium-home"><div class="ml-eyebrow">MARKETLINK ADMINISTRATION</div><h3>' + adminSafe(title) + '</h3><p role="status" aria-live="polite">Loading this page from the MarketLink production services…</p><div class="ml-loading" aria-hidden="true"></div></div>';
+    try {
+      await Promise.resolve().then(function () { return adminRouteAction(key); });
+    } catch (error) {
+      if (root && mlAdminActiveRoute === key) {
+        var message = String(error && (error.message || error.error) || 'The page could not be loaded.');
+        root.innerHTML = '<div class="ml-premium-home"><div class="ml-empty" role="alert"><b>' + adminSafe(title) + ' could not load</b><span>' + adminSafe(message) + '</span><button type="button" class="ml-btn ml-btn-primary" style="margin-top:12px" onclick="window.__ML_ADMIN_RETRY_ROUTE()">Retry page</button></div></div>';
+      }
+      if (window.console && console.error) console.error('[MarketLink Admin] Page load failed (' + key + '):', error);
+      if (typeof window.toast === 'function') window.toast((error && error.message) || (title + ' could not load.'), 'error');
+      return false;
+    }
+    return true;
   }
+  window.__ML_ADMIN_RETRY_ROUTE = function () { return adminNavigate(mlAdminActiveRoute || 'overview'); };
 
   function applyAdminTheme(){
     var root=document.getElementById('ml-admin-workspace');if(!root)return;
