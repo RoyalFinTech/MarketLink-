@@ -227,46 +227,45 @@ async function list({ page = 1, limit = 20, search, kycStatus, isOnline, zone, i
 // ── UPDATE PROFILE ───────────────────────────────────────────────────
 async function updateProfile(userId, data) {
   const kycUpdate=['nationalId','idDocumentUrl','licenseDocumentUrl','vehiclePhotoUrl','licenseNumber'].some(key=>data[key]!==undefined);
-  if(kycUpdate){
-    const {rows:[application]}=await query('SELECT kyc_status FROM riders WHERE user_id=$1',[userId]);
-    if(!application)throw new AppError('Rider application not found.',404,'RIDER_NOT_FOUND');
-    if(application.kyc_status!=='pending')throw new AppError('KYC documents can only be changed while your application is pending Admin review.',403,'KYC_UPDATE_NOT_ALLOWED');
-  }
-  let correctionResubmission=false;
-  if(kycUpdate){
-    const {rows:[lastCorrection]}=await query("SELECT action FROM admin_action_logs WHERE entity_type='rider' AND entity_id=$1 AND action IN ('rider.correction_requested','rider.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",[String(userId)]);
-    correctionResubmission=lastCorrection?.action==='rider.correction_requested';
-  }
   if (data.profilePhotoUrl !== undefined) await assertOwnedUploadReference(data.profilePhotoUrl,userId,'profile-photo','image','Rider profile photo');
   if (data.idDocumentUrl !== undefined && data.idDocumentUrl) await assertOwnedUploadReference(data.idDocumentUrl,userId,'rider-document','document','Rider identity document');
   if (data.licenseDocumentUrl !== undefined && data.licenseDocumentUrl) await assertOwnedUploadReference(data.licenseDocumentUrl,userId,'license-document','document','Rider driving licence');
   if (data.vehiclePhotoUrl !== undefined && data.vehiclePhotoUrl) await assertOwnedUploadReference(data.vehiclePhotoUrl,userId,'rider-photo','image','Rider vehicle photo');
-  const allowed = {
-    vehicleType: 'vehicle_type', plateNumber: 'plate_number',
-    licenseNumber: 'license_number', nationalId:'national_id', idDocumentUrl:'id_document_url',
-    licenseDocumentUrl:'license_document_url', vehiclePhotoUrl:'vehicle_photo_url', emergencyContact: 'emergency_contact',
-    address: 'address', deliveryZone: 'delivery_zone', mobileNumber: 'mobile_number', whatsappNumber: 'whatsapp_number',
-    profilePhotoUrl: 'profile_photo_url', socialLinks: 'social_links',
+  const allowed={
+    vehicleType:'vehicle_type',plateNumber:'plate_number',licenseNumber:'license_number',nationalId:'national_id',
+    idDocumentUrl:'id_document_url',licenseDocumentUrl:'license_document_url',vehiclePhotoUrl:'vehicle_photo_url',
+    emergencyContact:'emergency_contact',address:'address',deliveryZone:'delivery_zone',mobileNumber:'mobile_number',
+    whatsappNumber:'whatsapp_number',profilePhotoUrl:'profile_photo_url',socialLinks:'social_links'
   };
-  const sets = [], params = []; let pi = 1;
-  for (const [jsKey, col] of Object.entries(allowed)) {
-    if (data[jsKey] !== undefined) {
-      sets.push(col + ' = ' + String.fromCharCode(36) + pi++);
-      const value = jsKey === 'mobileNumber'
-        ? normalizeGambianContact(data[jsKey], 'Rider mobile number')
-        : jsKey === 'whatsappNumber'
-          ? normalizeGambianContact(data[jsKey], 'Rider WhatsApp contact')
-          : data[jsKey];
-      params.push(jsKey === 'socialLinks' ? JSON.stringify(value) : value);
-    }
+  const sets=[],params=[];let pi=1;
+  for(const [key,column] of Object.entries(allowed)) if(data[key]!==undefined) {
+    sets.push(column+' = $'+pi++);
+    const value=key==='mobileNumber'?normalizeGambianContact(data[key],'Rider mobile number')
+      :key==='whatsappNumber'?normalizeGambianContact(data[key],'Rider WhatsApp contact'):data[key];
+    params.push(key==='socialLinks'?JSON.stringify(value):value);
   }
-  if (!sets.length) throw new AppError('No valid fields to update.', 400, 'VALIDATION_ERROR');
-  params.push(userId);
-  const { rows: [updated] } = await query(
-    `UPDATE riders SET ${sets.join(', ')} WHERE user_id = $${pi} RETURNING *`, params);
-  if (!updated) throw new AppError('Rider not found.', 404, 'RIDER_NOT_FOUND');
-  if(correctionResubmission) await query(`INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,after_data) VALUES($1,'rider','rider.correction_resubmitted','rider',$2,$3)`,[userId,String(userId),JSON.stringify({kyc_status:updated.kyc_status,documentsUpdated:['nationalId','idDocumentUrl','licenseNumber','licenseDocumentUrl','vehiclePhotoUrl'].filter(key=>data[key]!==undefined)})]);
-  return updated;
+  if(!sets.length) throw new AppError('No valid fields to update.',400,'VALIDATION_ERROR');
+  return withTransaction(async client=>{
+    const {rows:[application]}=await client.query('SELECT * FROM riders WHERE user_id=$1 FOR UPDATE',[userId]);
+    if(!application) throw new AppError('Rider application not found.',404,'RIDER_NOT_FOUND');
+    if(kycUpdate && application.kyc_status!=='pending') throw new AppError('KYC documents can only be changed while your application is pending Admin review.',403,'KYC_UPDATE_NOT_ALLOWED');
+    const {rows:[correction]}=await client.query(
+      "SELECT action,before_data FROM admin_action_logs WHERE entity_type='rider' AND entity_id=$1 AND action IN ('rider.correction_requested','rider.correction_resubmitted') ORDER BY created_at DESC,id DESC LIMIT 1",
+      [String(userId)]);
+    params.push(userId);
+    const {rows:[updated]}=await client.query(
+      'UPDATE riders SET '+sets.join(', ')+' WHERE user_id=$'+pi+' RETURNING *',params);
+    if(!updated) throw new AppError('Rider not found.',404,'RIDER_NOT_FOUND');
+    if(kycUpdate && correction?.action==='rider.correction_requested') {
+      const baseline=typeof correction.before_data==='string'?JSON.parse(correction.before_data||'{}'):(correction.before_data||{});
+      const required=['id_document_url','license_document_url','vehicle_photo_url'];
+      const complete=required.every(field=>updated[field] && String(updated[field])!==String(baseline[field]||''));
+      if(complete) await client.query(
+        "INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,after_data) VALUES($1,'rider','rider.correction_resubmitted','rider',$2,$3)",
+        [userId,String(userId),JSON.stringify({kyc_status:updated.kyc_status,documentsUpdated:required})]);
+    }
+    return updated;
+  });
 }
 
 // ── AVAILABILITY TOGGLE ──────────────────────────────────────────────
