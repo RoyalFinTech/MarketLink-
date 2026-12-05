@@ -311,7 +311,7 @@ describe('rider application registration and approval',()=>{
   expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-license.pdf',userId,'license-document','document','Rider driving licence');
   expect(query.mock.calls[1][0]).toContain("action IN ('rider.correction_requested','rider.correction_resubmitted')");
   expect(query.mock.calls[2][0]).toContain('UPDATE riders SET license_document_url = $1');
-  expect(query.mock.calls[3][1][2]).toBe('rider.correction_resubmitted');
+  expect(query.mock.calls[3][0]).toContain('rider.correction_resubmitted');
   expect(query.mock.calls[2][0]).not.toContain("kyc_status = 'approved'");
  });
 
