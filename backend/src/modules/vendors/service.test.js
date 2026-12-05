@@ -63,22 +63,22 @@ describe('vendor application registration and approval',()=>{
   await expect(updateProfile(userId,{commissionPct:3.5})).rejects.toMatchObject({statusCode:400,code:'VALIDATION_ERROR'});
   expect(query).not.toHaveBeenCalled();
  });
- test('admin approval changes KYC state, notifies the vendor and writes an audit entry',async()=>{
+ test('admin approval changes KYC state and serializes the KYC decision',async()=>{
   const before={user_id:userId,kyc_status:'pending'};
   const updated={user_id:userId,kyc_status:'approved'};
-  query
-   .mockResolvedValueOnce({rows:[before]})
-   .mockResolvedValueOnce({rows:[]}) // no outstanding correction request
+  clientQuery.mockResolvedValueOnce({rows:[before]})
+   .mockResolvedValueOnce({rows:[]})
    .mockResolvedValueOnce({rows:[updated]})
    .mockResolvedValueOnce({rows:[]})
    .mockResolvedValueOnce({rows:[]});
   const result=await approve(userId,{id:adminId,role:'admin',meta:{}},'Documents reviewed');
   expect(result).toEqual(updated);
-  expect(query.mock.calls[1][0]).toContain("action IN ('vendor.correction_requested','vendor.correction_resubmitted')");
-  expect(query.mock.calls[2][0]).toContain("SET kyc_status = 'approved'");
-  expect(query.mock.calls[2][1]).toEqual([adminId,'Documents reviewed',userId]);
-  expect(query.mock.calls[3][0]).toContain('vendor_approved');
-  expect(query.mock.calls[4][1][2]).toBe('vendor.approved');
+  expect(withTransaction).toHaveBeenCalledTimes(1);
+  expect(clientQuery.mock.calls[0][0]).toContain('FOR UPDATE');
+  expect(clientQuery.mock.calls[1][0]).toContain("action IN ('vendor.correction_requested','vendor.correction_resubmitted')");
+  expect(clientQuery.mock.calls[2][0]).toContain("kyc_status='approved'");
+  expect(clientQuery.mock.calls[3][0]).toContain('vendor_approved');
+  expect(clientQuery.mock.calls[4][0]).toContain('vendor.approved');
  });
  test('records vendor correction request, notification and audit atomically',async()=>{
   const before={user_id:userId,kyc_status:'pending'};const updated={...before,kyc_notes:'Upload a clearer identity document'};
@@ -90,10 +90,13 @@ describe('vendor application registration and approval',()=>{
   expect(clientQuery.mock.calls[3][0]).toContain('vendor.correction_requested');
  });
  test('blocks Admin approval until a requested vendor correction is resubmitted',async()=>{
-  query.mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]}).mockResolvedValueOnce({rows:[{action:'vendor.correction_requested'}]});
-  await expect(approve(userId,{id:adminId,role:'admin',meta:{}},'Reviewed')).rejects.toMatchObject({statusCode:409,code:'KYC_CORRECTION_NOT_RESUBMITTED'});
-  expect(query).toHaveBeenCalledTimes(2);
-  expect(query.mock.calls[1][0]).toContain("ORDER BY created_at DESC,id DESC LIMIT 1");
+  clientQuery.mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
+   .mockResolvedValueOnce({rows:[{action:'vendor.correction_requested'}]});
+  await expect(approve(userId,{id:adminId,role:'admin',meta:{}},'Documents reviewed')).rejects.toMatchObject({statusCode:409,code:'KYC_CORRECTION_NOT_RESUBMITTED'});
+  expect(withTransaction).toHaveBeenCalledTimes(1);
+  expect(clientQuery).toHaveBeenCalledTimes(2);
+  expect(clientQuery.mock.calls[0][0]).toContain('FOR UPDATE');
+  expect(clientQuery.mock.calls[1][0]).toContain("ORDER BY created_at DESC,id DESC LIMIT 1");
  });
  test('auto-approves a vendor only when the switch is ON and every screening check passes',async()=>{
   query.mockResolvedValueOnce({rows:[{name:'Groceries',parent_name:'Food'}]}).mockResolvedValueOnce({rows:[]});
