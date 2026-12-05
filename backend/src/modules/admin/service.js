@@ -626,17 +626,17 @@ async function completeCredentialVerification(kind,applicantId,notes,checks,acto
     const evidenceSql=kind==='vendor'
       ? `SELECT
           (SELECT f.id FROM file_uploads f WHERE (f.id::text=substring(v.id_document_url from '/uploads/([0-9a-f-]{36})/') OR f.file_url=v.id_document_url)
-            AND f.uploaded_by=v.user_id AND f.purpose='vendor-document' AND f.file_type='document' AND f.deleted_at IS NULL LIMIT 1) AS identity_document,
+            AND f.uploaded_by=v.user_id AND f.purpose='vendor-document' AND f.file_type='document' AND f.deleted_at IS NULL LIMIT 1 FOR SHARE) AS identity_document,
           (SELECT f.id FROM file_uploads f WHERE (f.id::text=substring(v.shop_photo_url from '/uploads/([0-9a-f-]{36})/') OR f.file_url=v.shop_photo_url)
-            AND f.uploaded_by=v.user_id AND f.purpose='vendor-shop-photo' AND f.file_type='image' AND f.deleted_at IS NULL LIMIT 1) AS shop_evidence
+            AND f.uploaded_by=v.user_id AND f.purpose='vendor-shop-photo' AND f.file_type='image' AND f.deleted_at IS NULL LIMIT 1 FOR SHARE) AS shop_evidence
          FROM vendors v WHERE v.user_id=$1`
       : `SELECT
           (SELECT f.id FROM file_uploads f WHERE (f.id::text=substring(r.id_document_url from '/uploads/([0-9a-f-]{36})/') OR f.file_url=r.id_document_url)
-            AND f.uploaded_by=r.user_id AND f.purpose='rider-document' AND f.file_type='document' AND f.deleted_at IS NULL LIMIT 1) AS identity_document,
+            AND f.uploaded_by=r.user_id AND f.purpose='rider-document' AND f.file_type='document' AND f.deleted_at IS NULL LIMIT 1 FOR SHARE) AS identity_document,
           (SELECT f.id FROM file_uploads f WHERE (f.id::text=substring(r.license_document_url from '/uploads/([0-9a-f-]{36})/') OR f.file_url=r.license_document_url)
-            AND f.uploaded_by=r.user_id AND f.purpose='license-document' AND f.file_type='document' AND f.deleted_at IS NULL LIMIT 1) AS licence_document,
+            AND f.uploaded_by=r.user_id AND f.purpose='license-document' AND f.file_type='document' AND f.deleted_at IS NULL LIMIT 1 FOR SHARE) AS licence_document,
           (SELECT f.id FROM file_uploads f WHERE (f.id::text=substring(r.vehicle_photo_url from '/uploads/([0-9a-f-]{36})/') OR f.file_url=r.vehicle_photo_url)
-            AND f.uploaded_by=r.user_id AND f.purpose='rider-photo' AND f.file_type='image' AND f.deleted_at IS NULL LIMIT 1) AS vehicle_evidence
+            AND f.uploaded_by=r.user_id AND f.purpose='rider-photo' AND f.file_type='image' AND f.deleted_at IS NULL LIMIT 1 FOR SHARE) AS vehicle_evidence
          FROM riders r WHERE r.user_id=$1`;
     const {rows:[evidence]}=await client.query(evidenceSql,[applicantId]);
     if(!evidence||Object.values(evidence).some(fileId=>!fileId)) {
