@@ -563,7 +563,11 @@ async function listCredentialVerificationQueue({page=1,limit=50}={}) {
       SELECT 'vendor'::text AS kind,v.user_id AS applicant_id,u.full_name,u.phone,u.email,
         v.kyc_status,v.business_name AS business_or_vehicle,v.business_address AS address,
         v.national_id,v.id_document_url,v.shop_photo_url,NULL::text AS license_document_url,
-        NULL::text AS vehicle_photo_url,v.kyc_notes,unverified.auto_approved_at
+        NULL::text AS vehicle_photo_url,
+        (SELECT f.id FROM file_uploads f WHERE f.file_url=v.id_document_url AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS id_document_file_id,
+        (SELECT f.id FROM file_uploads f WHERE f.file_url=v.shop_photo_url AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS shop_photo_file_id,
+        NULL::uuid AS license_document_file_id,NULL::uuid AS vehicle_photo_file_id,
+        v.kyc_notes,unverified.auto_approved_at
       FROM unverified JOIN vendors v ON unverified.entity_type='vendor' AND unverified.entity_id=v.user_id::text
       JOIN users u ON u.id=v.user_id
       WHERE unverified.entity_type='vendor' AND v.kyc_status='approved'
@@ -571,7 +575,12 @@ async function listCredentialVerificationQueue({page=1,limit=50}={}) {
       SELECT 'rider'::text AS kind,r.user_id AS applicant_id,u.full_name,u.phone,u.email,
         r.kyc_status,r.vehicle_type AS business_or_vehicle,r.address,
         r.national_id,r.id_document_url,NULL::text AS shop_photo_url,
-        r.license_document_url,r.vehicle_photo_url,r.kyc_notes,unverified.auto_approved_at
+        r.license_document_url,r.vehicle_photo_url,
+        (SELECT f.id FROM file_uploads f WHERE f.file_url=r.id_document_url AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS id_document_file_id,
+        NULL::uuid AS shop_photo_file_id,
+        (SELECT f.id FROM file_uploads f WHERE f.file_url=r.license_document_url AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS license_document_file_id,
+        (SELECT f.id FROM file_uploads f WHERE f.file_url=r.vehicle_photo_url AND f.deleted_at IS NULL ORDER BY f.created_at DESC LIMIT 1) AS vehicle_photo_file_id,
+        r.kyc_notes,unverified.auto_approved_at
       FROM unverified JOIN riders r ON unverified.entity_type='rider' AND unverified.entity_id=r.user_id::text
       JOIN users u ON u.id=r.user_id
       WHERE unverified.entity_type='rider' AND r.kyc_status='approved'
