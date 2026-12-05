@@ -87,7 +87,7 @@ router.put('/smart-rider-dispatch/settings', authenticate, authorize(...ADMIN), 
   body('maxAutoDispatchAttempts').isInt({min:0,max:100}),
 ], validate, ctrl.updateSmartRiderDispatchSettings);
 
-router.get('/credential-verifications', authenticate, authorize('admin','super_admin','moderator'), [
+router.get('/credential-verifications', authenticate, authorize(...ADMIN), [
   query('page').optional().isInt({min:1}),
   query('limit').optional().isInt({min:1,max:100}),
 ], validate, ctrl.credentialVerificationQueue);
