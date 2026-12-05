@@ -87,11 +87,22 @@ describe('vendor application registration and approval',()=>{
  test('records vendor correction request, notification and audit atomically',async()=>{
   const before={user_id:userId,kyc_status:'pending'};const updated={...before,kyc_notes:'Upload a clearer identity document'};
   clientQuery.mockResolvedValueOnce({rows:[before]}).mockResolvedValueOnce({rows:[updated]}).mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[]});
-  const result=await requestCorrection(userId,{id:adminId,role:'admin',meta:{ip:'127.0.0.1',ua:'test'}},'Upload a clearer identity document');
+  const result=await requestCorrection(userId,{id:adminId,role:'admin',meta:{ip:'127.0.0.1',ua:'test'}},'Upload a clearer identity document',['id_document_url']);
   expect(result).toEqual(updated);expect(withTransaction).toHaveBeenCalledTimes(1);
   expect(clientQuery.mock.calls[0][0]).toContain('FOR UPDATE');
   expect(clientQuery.mock.calls[2][0]).toContain('vendor_correction_requested');
   expect(clientQuery.mock.calls[3][0]).toContain('vendor.correction_requested');
+  expect(JSON.parse(clientQuery.mock.calls[3][1][3])._correction_required_documents).toEqual(['id_document_url']);
+ });
+ test('marks a vendor correction resubmitted when only the specifically requested document is replaced',async()=>{
+  const baseline={id_document_url:'old-id',shop_photo_url:'old-shop',_correction_required_documents:['id_document_url']};
+  const pending={user_id:userId,kyc_status:'pending',id_document_url:'old-id',shop_photo_url:'old-shop'};
+  clientQuery.mockResolvedValueOnce({rows:[pending]}).mockResolvedValueOnce({rows:[{action:'vendor.correction_requested',before_data:baseline}]})
+   .mockResolvedValueOnce({rows:[{...pending,id_document_url:'new-id'}]}).mockResolvedValueOnce({rows:[]});
+  const result=await updateProfile(userId,{idDocumentUrl:'https://api.marketlink.test/new-id.pdf'});
+  expect(result.id_document_url).toBe('new-id');
+  expect(clientQuery.mock.calls[3][0]).toContain('vendor.correction_resubmitted');
+  expect(JSON.parse(clientQuery.mock.calls[3][1][2]).documentsUpdated).toEqual(['id_document_url']);
  });
  test('blocks Admin approval until a requested vendor correction is resubmitted',async()=>{
   clientQuery.mockResolvedValueOnce({rows:[{user_id:userId,kyc_status:'pending'}]})
