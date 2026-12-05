@@ -275,7 +275,7 @@ router.post('/:id/reject',
  */
 router.post('/:id/request-correction',
   authenticate, authorize(...ADMIN),
-  [param('id').isUUID(),body('message').trim().notEmpty().isLength({max:1000})],
+  [param('id').isUUID(),body('message').trim().notEmpty().isLength({max:1000}),body('requiredDocuments').optional().isArray({min:1,max:2}),body('requiredDocuments.*').optional().isIn(['id_document_url','shop_photo_url'])],
   validate, ctrl.requestCorrection
 );
 
