@@ -7,6 +7,11 @@ describe('approval screening is conservative',()=>{
     expect(r.outcome).toBe('FAIL');
     expect(r.requiresHumanReview).toBe(true);
   });
+  test('vendor with an unknown or inactive category cannot pass auto-approval screening',()=>{
+    const r=screenVendor({businessName:'Test Store',businessAddress:'Banjul',phone:'1234567',nationalId:'ID-1',idDocumentUrl:'https://cdn.example/id.pdf',shopPhotoUrl:'https://cdn.example/shop.jpg',businessCategory:'Unknown',businessCategoryIsActive:false});
+    expect(r.outcome).toBe('FAIL');
+    expect(r.checks.find(c=>c.code==='business_category').status).toBe('FAIL');
+  });
   test('complete vendor information passes completeness checks only',()=>{
     const r=screenVendor({businessName:'Test Store',businessAddress:'Banjul',phone:'1234567',nationalId:'ID-1',idDocumentUrl:'https://cdn.example/id.pdf',shopPhotoUrl:'https://cdn.example/shop.jpg',businessCategory:'Groceries'});
     expect(r.outcome).toBe('PASS');
