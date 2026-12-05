@@ -451,11 +451,19 @@
   window.__ML_ADMIN_CREDENTIAL_QUEUE=adminCredentialVerificationView;
   window.__ML_ADMIN_CREDENTIAL_VERIFY=async function(kind,id){
     if(adminIsModeratorOnly())return;
-    var notes=window.prompt('Describe the identity, licence, business or vehicle checks you completed (minimum 5 characters):');
+    var checklist=kind==='vendor'
+      ?[{key:'identityDocument',label:'Identity document matches the applicant and is valid'},{key:'businessDetails',label:'Business name, address and registration/details are consistent'},{key:'shopEvidence',label:'Shop photo/evidence is consistent with the business'}]
+      :[{key:'identityDocument',label:'Identity document matches the rider and is valid'},{key:'licenceDocument',label:'Driving licence is valid and matches the rider'},{key:'vehicleEvidence',label:'Vehicle photo, type and registration details are consistent'}];
+    var checks={};
+    for(var i=0;i<checklist.length;i++){
+      if(!window.confirm('Credential verification ('+(i+1)+'/'+checklist.length+')\\n\\n'+checklist[i].label+'?\\n\\nChoose OK only after opening and inspecting the relevant private evidence.'))return;
+      checks[checklist[i].key]=true;
+    }
+    var notes=window.prompt('Record your findings and any reference details (20–1000 characters):');
     if(notes===null)return;
-    if(String(notes).trim().length<5){if(window.toast)window.toast('Add meaningful verification notes before completing this action.','error');return;}
+    if(String(notes).trim().length<20){if(window.toast)window.toast('Add detailed verification findings (at least 20 characters).','error');return;}
     try{
-      await adminRequest('/admin/credential-verifications/'+encodeURIComponent(kind)+'/'+encodeURIComponent(id)+'/complete','POST',{notes:String(notes).trim()});
+      await adminRequest('/admin/credential-verifications/'+encodeURIComponent(kind)+'/'+encodeURIComponent(id)+'/complete','POST',{notes:String(notes).trim(),checks:checks});
       if(window.toast)window.toast('Human credential verification recorded. KYC approval status was not changed.','success');
       await adminCredentialVerificationView();
     }catch(e){if(window.toast)window.toast(e.message||'Could not record credential verification.','error');}
