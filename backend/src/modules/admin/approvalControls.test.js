@@ -94,29 +94,43 @@ describe('post-auto-approval credential verification',()=>{
   });
 
   test('lists only auto-approved applicants still awaiting human verification',async()=>{
-    query.mockResolvedValueOnce({rows:[{
-      kind:'vendor',applicant_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-      business_or_vehicle:'Bakoteh Shop',total:1,auto_approved_at:'2026-12-05T10:00:00.000Z'
-    }]});
+    query
+      .mockResolvedValueOnce({rows:[{total:1}]})
+      .mockResolvedValueOnce({rows:[{
+        kind:'vendor',applicant_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+        business_or_vehicle:'Bakoteh Shop',auto_approved_at:'2026-12-05T10:00:00.000Z'
+      }]});
     const result=await require('./service').listCredentialVerificationQueue({page:1,limit:20});
     expect(result.total).toBe(1);
     expect(result.items[0]).toMatchObject({kind:'vendor',business_or_vehicle:'Bakoteh Shop'});
     expect(query.mock.calls[0][0]).toContain("vendor.auto_approved");
     expect(query.mock.calls[0][0]).toContain("credentials_verified");
-    expect(query.mock.calls[0][0]).toContain("f.id::text=substring(v.id_document_url");
-    expect(query.mock.calls[0][0]).toContain("f.id::text=substring(r.license_document_url");
+    expect(query.mock.calls[1][0]).toContain("f.id::text=substring(v.id_document_url");
+    expect(query.mock.calls[1][0]).toContain("f.id::text=substring(r.license_document_url");
+  });
+
+  test('keeps the true total when the requested page is beyond the last result',async()=>{
+    query.mockResolvedValueOnce({rows:[{total:7}]}).mockResolvedValueOnce({rows:[]});
+    const result=await require('./service').listCredentialVerificationQueue({page:9,limit:2});
+    expect(result.items).toEqual([]);
+    expect(result.total).toBe(7);
+    expect(result.totalPages).toBe(4);
+    expect(query).toHaveBeenCalledTimes(2);
   });
 
   test('records a human verification audit without changing approved KYC status',async()=>{
     verificationTx.mockResolvedValueOnce({rows:[{user_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',kyc_status:'approved'}]})
       .mockResolvedValueOnce({rows:[{id:'audit-auto',created_at:'2026-12-05T10:00:00.000Z'}]})
       .mockResolvedValueOnce({rows:[]})
+      .mockResolvedValueOnce({rows:[{identity_document:'file-id',shop_evidence:'file-shop'}]})
       .mockResolvedValueOnce({rows:[{id:'audit-verified',created_at:'2026-12-05T11:00:00.000Z'}]});
     const result=await require('./service').completeCredentialVerification('vendor','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','National ID and shop details checked against submitted records.',{identityDocument:true,businessDetails:true,shopEvidence:true},admin);
     expect(result).toMatchObject({kind:'vendor',verified:true,kycStatus:'approved'});
-    expect(verificationTx.mock.calls[3][1][2]).toBe('vendor.credentials_verified');
-    expect(verificationTx.mock.calls[3][1][0]).toBe(admin.id);
-    expect(JSON.parse(verificationTx.mock.calls[3][1][6])).toMatchObject({verified:true,kycStatusRemains:'approved'});
+    expect(verificationTx.mock.calls[4][1][2]).toBe('vendor.credentials_verified');
+    expect(verificationTx.mock.calls[4][1][0]).toBe(admin.id);
+    expect(JSON.parse(verificationTx.mock.calls[4][1][6])).toMatchObject({verified:true,kycStatusRemains:'approved'});
+    expect(verificationTx.mock.calls[3][0]).toContain("f.uploaded_by=v.user_id");
+    expect(verificationTx.mock.calls[3][0]).toContain("f.purpose='vendor-document'");
   });
 
   test('rejects moderators and blank verification notes',async()=>{
@@ -131,6 +145,16 @@ describe('post-auto-approval credential verification',()=>{
     await expect(require('./service').completeCredentialVerification('vendor','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Identity document and business evidence reviewed.',{identityDocument:true,businessDetails:true},admin))
       .rejects.toMatchObject({statusCode:400,code:'CREDENTIAL_CHECKLIST_INCOMPLETE'});
     expect(withTransaction).not.toHaveBeenCalled();
+  });
+
+  test('blocks verification when evidence is deleted or not owned by the applicant',async()=>{
+    verificationTx.mockResolvedValueOnce({rows:[{user_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',kyc_status:'approved'}]})
+      .mockResolvedValueOnce({rows:[{id:'audit-auto',created_at:'2026-12-05T10:00:00.000Z'}]})
+      .mockResolvedValueOnce({rows:[]})
+      .mockResolvedValueOnce({rows:[{identity_document:null,shop_evidence:'file-shop'}]});
+    await expect(require('./service').completeCredentialVerification('vendor','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','National ID and shop details checked against submitted records.',{identityDocument:true,businessDetails:true,shopEvidence:true},admin))
+      .rejects.toMatchObject({statusCode:409,code:'CREDENTIAL_EVIDENCE_UNAVAILABLE'});
+    expect(verificationTx).toHaveBeenCalledTimes(4);
   });
 
   test('prevents completing the same verification twice',async()=>{
