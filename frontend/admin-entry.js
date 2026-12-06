@@ -387,7 +387,7 @@
   // Load every server-paginated review page so Admin queues never silently
   // hide pending applications after an arbitrary first-page limit.
   async function adminLoadAllPages(path,limit){
-    var base=String(path||'').replace(/([?&])page=\\d+/,'$1').replace(/([?&])limit=\\d+/,'$1').replace(/[?&]$/,'');
+    var base=String(path||'').replace(/([?&])page=\d+/,'$1').replace(/([?&])limit=\d+/,'$1').replace(/[?&]$/,'');
     var separator=base.indexOf('?')>=0?'&':'?';
     var first=await adminRequest(base+separator+'page=1&limit='+limit,'GET')||{};
     var items=Array.isArray(first.items)?first.items.slice():[];
