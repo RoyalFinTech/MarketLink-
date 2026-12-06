@@ -301,11 +301,8 @@ async function assertOwnedUploadReference(url, uploaderId, expectedPurpose, expe
   let fileId = null;
   try {
     const pathname = new URL(value, publicApiBase()).pathname;
-    const parts = pathname.split('/').filter(Boolean);
-    const uploadsAt = parts.lastIndexOf('uploads');
-    if (uploadsAt >= 0 && parts[uploadsAt + 1] && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(parts[uploadsAt + 1])) {
-      fileId = parts[uploadsAt + 1];
-    }
+    const match = pathname.match(/\/uploads\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i);
+    if (match) fileId = match[1];
   } catch (e) {}
   // When an attachment is written inside a transaction, share-lock the
   // upload row until that reference commits. Deletion uses FOR UPDATE, so
