@@ -384,17 +384,34 @@
       (rows.length?'<div class="ml-profile-card">'+rows.map(function(x){return '<div class="ml-profile-row"><div class="ico">🛡️</div><div class="copy"><b>'+adminSafe(x.action||'Admin action')+'</b><span>'+adminSafe(x.actor_name||x.actor_id||'Administrator')+' · '+adminSafe(x.entity_type||'system')+'</span><small>'+adminSafe(x.created_at?new Date(x.created_at).toLocaleString():'')+'</small></div></div>';}).join('')+'</div>':'<div class="ml-empty"><b>No audit entries</b><span>No administrative activity was returned.</span></div>')+'</div>';
     }catch(e){root.innerHTML='<div class="ml-empty"><b>Audit trail unavailable</b><span>'+adminSafe(e.error||e.message||'Could not load audit records.')+'</span></div>';}
   }
+  // Load every server-paginated review page so Admin queues never silently
+  // hide pending applications after an arbitrary first-page limit.
+  async function adminLoadAllPages(path,limit){
+    var base=String(path||'').replace(/([?&])page=\\d+/,'$1').replace(/([?&])limit=\\d+/,'$1').replace(/[?&]$/,'');
+    var separator=base.indexOf('?')>=0?'&':'?';
+    var first=await adminRequest(base+separator+'page=1&limit='+limit,'GET')||{};
+    var items=Array.isArray(first.items)?first.items.slice():[];
+    var total=Number(first.total);
+    var totalPages=Number(first.totalPages)||Math.max(1,Math.ceil((Number.isFinite(total)&&total>=0?total:items.length)/limit));
+    for(var page=2;page<=totalPages;page++){
+      var next=await adminRequest(base+separator+'page='+page+'&limit='+limit,'GET')||{};
+      if(Array.isArray(next.items))items=items.concat(next.items);
+    }
+    first.items=items;
+    return first;
+  }
+
   async function adminApprovalControlsView(){
     var root=document.getElementById('adash-body');if(!root)return;
     root.innerHTML='<div class="ml-premium-home"><h3>Application & product approvals</h3><p>Loading approval controls…</p></div>';
     try{
       var p=await adminRequest('/admin/approval-controls','GET')||{};
-      var pendingResult=await adminRequest('/admin/vendor-product-pricing?page=1&limit=50&status=pending_review','GET')||{};
+      var pendingResult=await adminLoadAllPages('/admin/vendor-product-pricing?status=pending_review',50)||{};
       var pendingProducts=Array.isArray(pendingResult.items)?pendingResult.items:[];
       var categoryResult=await adminRequest('/categories?page=1&limit=100','GET')||{};
       var activeCategories=Array.isArray(categoryResult.items)?categoryResult.items:[];
-      var vendorQueue=await adminRequest('/vendors/admin/applications?page=1&limit=50&kycStatus=pending','GET')||{};
-      var riderQueue=await adminRequest('/riders/admin/applications?page=1&limit=50&kycStatus=pending','GET')||{};
+      var vendorQueue=await adminLoadAllPages('/vendors/admin/applications?kycStatus=pending',50)||{};
+      var riderQueue=await adminLoadAllPages('/riders/admin/applications?kycStatus=pending',50)||{};
       var pendingVendors=Array.isArray(vendorQueue.items)?vendorQueue.items:[];
       var pendingRiders=Array.isArray(riderQueue.items)?riderQueue.items:[];
       function docLink(url,label,fileId){
@@ -429,7 +446,7 @@
     var root=document.getElementById('adash-body');if(!root)return;
     root.innerHTML='<div class="ml-premium-home"><h3>Credential verification</h3><p>Loading auto-approved vendor and rider credentials…</p></div>';
     try{
-      var result=await adminRequest('/admin/credential-verifications?page=1&limit=100','GET')||{};
+      var result=await adminLoadAllPages('/admin/credential-verifications',100)||{};
       var rows=Array.isArray(result.items)?result.items:[];
       function secureDoc(url,label,fileId){
         var match=String(url||'').match(/\/uploads\/([0-9a-f-]{36})\/content(?:$|[?#])/i);
