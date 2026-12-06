@@ -2,7 +2,7 @@ jest.mock('../../config/db',()=>({query:jest.fn(),withTransaction:jest.fn()}));
 jest.mock('../../utils/logger',()=>({info:jest.fn(),warn:jest.fn(),error:jest.fn()}));
 
 const {query,withTransaction}=require('../../config/db');
-const {deleteFile,deleteFileByUrl,upload,uploadProfilePhoto,getFile,getPublicProfileContent,assertOwnedUploadReference,validateFile}=require('./service');
+const {deleteFile,deleteFileByUrl,upload,uploadProfilePhoto,removeProfilePhoto,getFile,getPublicProfileContent,assertOwnedUploadReference,validateFile}=require('./service');
 
 const fileId='66666666-6666-4666-8666-666666666666';
 const riderId='33333333-3333-4333-8333-333333333333';
@@ -60,6 +60,17 @@ describe('COD receipt retention',()=>{
   const refsSql=query.mock.calls.find(([sql])=>sql.includes('AS product_ref'))[0];
   expect(refsSql).toContain('EXISTS(SELECT 1 FROM product_images WHERE image_url=$1)');
   expect(query).not.toHaveBeenCalledWith(expect.stringContaining('UPDATE file_uploads'),expect.anything());
+ });
+
+ test('removes a customer photo using a locked read and atomic profile detach',async()=>{
+  query.mockImplementation(async(sql)=>{
+   if(sql.includes('SELECT profile_photo_url FROM customers'))return{rows:[{profile_photo_url:file.file_url}]};
+   if(sql.startsWith('SELECT * FROM file_uploads'))return{rows:[]};
+   return{rows:[]};
+  });
+  await expect(removeProfilePhoto(riderId)).resolves.toMatchObject({removed:true,profilePhotoUrl:null});
+  expect(query).toHaveBeenCalledWith(expect.stringContaining('SELECT profile_photo_url FROM customers WHERE user_id=$1 FOR UPDATE'),[riderId]);
+  expect(query).toHaveBeenCalledWith(expect.stringContaining('UPDATE customers SET profile_photo_url=NULL WHERE user_id=$1'),[riderId]);
  });
 
  test('allows deletion of an unreferenced database-backed file',async()=>{
