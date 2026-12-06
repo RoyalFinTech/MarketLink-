@@ -275,11 +275,18 @@ async function upload(file, purpose, uploaderId) {
 async function uploadProfilePhoto(file, uploaderId) {
   const uploaded = await upload(file, 'profile-photo', uploaderId);
   try {
-    const { rows:[profile] } = await query(
-      'UPDATE customers SET profile_photo_url=$1, updated_at=now() WHERE user_id=$2 RETURNING user_id',
-      [uploaded.url, uploaderId]
-    );
-    if (!profile) throw new AppError('A customer profile could not be found for this account.',404,'CUSTOMER_NOT_FOUND');
+    await withTransaction(async (client) => {
+      // Keep the upload row share-locked until the customer reference commits,
+      // matching the FOR UPDATE lock used by deletion.
+      await assertOwnedUploadReference(
+        uploaded.url, uploaderId, 'profile-photo', 'image', 'Profile photo', client
+      );
+      const { rows:[profile] } = await client.query(
+        'UPDATE customers SET profile_photo_url=$1, updated_at=now() WHERE user_id=$2 RETURNING user_id',
+        [uploaded.url, uploaderId]
+      );
+      if (!profile) throw new AppError('A customer profile could not be found for this account.',404,'CUSTOMER_NOT_FOUND');
+    });
     return Object.assign({}, uploaded, { profilePhotoUrl: uploaded.url });
   } catch (error) {
     // Do not leave an unreferenced object behind if the profile link cannot be saved.
