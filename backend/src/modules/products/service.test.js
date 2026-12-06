@@ -143,17 +143,17 @@ describe('product category filtering',()=>{
 
 
  test('rejects arbitrary external product image URLs that are not registered MarketLink uploads',async()=>{
-  query.mockResolvedValueOnce({rows:[]});
+  const tx=jest.fn().mockResolvedValueOnce({rows:[]});
+  withTransaction.mockImplementation(callback=>callback({query:tx}));
   await expect(create({
    vendorId:'22222222-2222-4222-8222-222222222222',categoryId:17,
    name:'Fresh tomatoes',price:100,imageUrl:'https://images.example.test/tomatoes.jpg'
   })).rejects.toMatchObject({statusCode:400,code:'UPLOAD_NOT_FOUND'});
-  expect(withTransaction).not.toHaveBeenCalled();
+  expect(tx.mock.calls[0][0]).toContain('FOR SHARE');
  });
 
  test('auto-approves a product only when the switch is ON and the listing passes screening',async()=>{
-  query.mockResolvedValueOnce({rows:[{id:'66666666-6666-4666-8666-666666666666',uploaded_by:'22222222-2222-4222-8222-222222222222',purpose:'product-image',file_type:'image'}]});
-  const tx=jest.fn();
+  const tx=jest.fn().mockResolvedValueOnce({rows:[{id:'66666666-6666-4666-8666-666666666666',uploaded_by:'22222222-2222-4222-8222-222222222222',purpose:'product-image',file_type:'image'}]});
   withTransaction.mockImplementation(callback=>callback({query:tx}));
   tx
    .mockResolvedValueOnce({rows:[]}) // shared settings lock
@@ -169,8 +169,8 @@ describe('product category filtering',()=>{
    description:'Fresh local tomatoes',price:100,compareAtPrice:130,imageUrl:'https://api.marketlink.test/api/v1/uploads/66666666-6666-4666-8666-666666666666/profile-content'
   });
   expect(result).toMatchObject({id:'product-1',status:'active'});
-  expect(tx.mock.calls[4][1][9]).toBe('active');
-  expect(tx.mock.calls[7][0]).toContain('product.auto_approved');
+  expect(tx.mock.calls[5][1][9]).toBe('active');
+  expect(tx.mock.calls[8][0]).toContain('product.auto_approved');
  });
 
  test('keeps a product pending when the old price is invalid even if auto-approval is ON',async()=>{
@@ -191,8 +191,8 @@ describe('product category filtering',()=>{
    description:'Fresh local tomatoes',price:100,compareAtPrice:80,imageUrl:'https://api.marketlink.test/api/v1/uploads/66666666-6666-4666-8666-666666666666/profile-content'
   });
   expect(result.status).toBe('pending_review');
-  expect(tx.mock.calls[4][1][9]).toBe('pending_review');
-  expect(tx.mock.calls[7][0]).toContain('product_pending_review');
+  expect(tx.mock.calls[5][1][9]).toBe('pending_review');
+  expect(tx.mock.calls[8][0]).toContain('product_pending_review');
  });
 
  test('keeps a listing pending when the vendor chooses a different category from the confirmed suggestion',async()=>{
