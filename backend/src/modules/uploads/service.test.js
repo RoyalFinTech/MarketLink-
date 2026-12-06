@@ -93,6 +93,7 @@ describe('vendor and rider onboarding uploads',()=>{
   logo.write('IHDR',12,'ascii');logo.writeUInt32BE(512,16);logo.writeUInt32BE(512,20);
   query.mockImplementation(async(sql,params)=>{
    if(sql.includes('INSERT INTO file_uploads'))return{rows:[{id:params[0],uploaded_by:params[1],file_url:params[2],file_type:params[3],purpose:params[4],content_bytes:params[6],content_type:params[7],storage_backend:params[8]}]};
+   if(sql.includes('FROM file_uploads WHERE id=$1 AND deleted_at IS NULL LIMIT 1'))return{rows:[{id:params[0],uploaded_by:customerId,purpose:'profile-photo',file_type:'image',deleted_at:null,file_url:'https://api.marketlink.test/api/v1/uploads/'+params[0]+'/profile-content'}]};
    if(sql.includes('SELECT f.content_bytes'))return{rows:[{content_bytes:logo,content_type:'image/png',purpose:'vendor-logo',file_type:'image',public_linked:true}]};
    return{rows:[]};
   });
@@ -234,6 +235,7 @@ describe('customer profile photo upload',()=>{
   expect(result.profilePhotoUrl).toBe(result.url);
   expect(result.url).toContain('/api/v1/uploads/');
   expect(result.url.endsWith('/profile-content')).toBe(true);
+  expect(query.mock.calls.some(([sql])=>sql.includes('FOR SHARE'))).toBe(true);
   expect(query).toHaveBeenCalledWith(expect.stringContaining('UPDATE customers SET profile_photo_url'),[result.url,customerId]);
   const image=await getPublicProfileContent(result.record.id);
   expect(image.contentType).toBe('image/png');
@@ -242,6 +244,7 @@ describe('customer profile photo upload',()=>{
  test('rejects profile photo upload when the account has no customer profile',async()=>{
   query.mockImplementation(async(sql,params=[])=>{
    if(sql.includes('INSERT INTO file_uploads'))return{rows:[{id:params[0],uploaded_by:params[1],file_url:params[2],file_type:params[3],purpose:params[4],file_size_kb:params[5],content_bytes:params[6],content_type:params[7],storage_backend:params[8]}]};
+   if(sql.includes('FROM file_uploads WHERE id=$1 AND deleted_at IS NULL LIMIT 1'))return{rows:[{id:params[0],uploaded_by:customerId,purpose:'profile-photo',file_type:'image',deleted_at:null,file_url:'https://api.marketlink.test/api/v1/uploads/'+params[0]+'/profile-content'}]};
    if(sql.includes('UPDATE customers SET profile_photo_url'))return{rows:[]};
    if(sql.includes('SELECT * FROM file_uploads'))return{rows:[{id:params[0],uploaded_by:customerId,file_url:'https://api.marketlink.test/api/v1/uploads/file/profile-content',storage_backend:'database'}]};
    return{rows:[]};
