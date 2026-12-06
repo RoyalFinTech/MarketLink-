@@ -227,6 +227,7 @@ describe('customer profile photo upload',()=>{
  test('uploads the photo, persists its URL on the customer and serves the same image',async()=>{
   query.mockImplementation(async(sql,params=[])=>{
    if(sql.includes('INSERT INTO file_uploads'))return{rows:[{id:params[0],uploaded_by:params[1],file_url:params[2],file_type:params[3],purpose:params[4],content_bytes:params[6],content_type:params[7],storage_backend:params[8]}]};
+   if(sql.includes('FROM file_uploads WHERE id=$1 AND deleted_at IS NULL LIMIT 1'))return{rows:[{id:params[0],uploaded_by:customerId,purpose:'profile-photo',file_type:'image',deleted_at:null,file_url:'https://api.marketlink.test/api/v1/uploads/'+params[0]+'/profile-content'}]};
    if(sql.includes('UPDATE customers SET profile_photo_url'))return{rows:[{user_id:customerId}]};
    if(sql.includes('SELECT f.content_bytes'))return{rows:[{content_bytes:png,content_type:'image/png',purpose:'profile-photo',file_type:'image',public_linked:true}]};
    return{rows:[]};
