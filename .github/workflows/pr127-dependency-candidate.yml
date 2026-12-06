@@ -25,18 +25,21 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - name: Prepare candidate dependency tree (runner only; does not modify repository)
         run: |
-          npm install --save-exact swagger-jsdoc@6.3.0
-          npm pkg set 'overrides.cross-spawn=7.1.1'
+          npm pkg set 'overrides.cross-spawn=7.1.1' 'overrides.glob=14.0.7'
           npm install --package-lock-only
           npm ci
-      - name: Verify OpenAPI generation
+      - name: Verify overridden glob API and OpenAPI generation
         run: |
           node - <<'NODE'
+          const glob = require('glob');
+          if (typeof glob.sync !== 'function') {
+            throw new Error('glob.sync compatibility is missing');
+          }
           const spec = require('./src/docs/swagger');
           if (!spec || spec.openapi !== '3.0.0' || !spec.paths || !Object.keys(spec.paths).length) {
             throw new Error('OpenAPI generation failed or produced no documented paths');
           }
-          console.log('OpenAPI generated:', Object.keys(spec.paths).length, 'paths');
+          console.log('glob.sync available; OpenAPI generated:', Object.keys(spec.paths).length, 'paths');
           NODE
       - name: Run backend unit suite
         run: npm test -- --runInBand
@@ -66,7 +69,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pr127-dependency-candidate
+          name: pr127-dependency-candidate-glob14
           path: |
             backend/package.json
             backend/package-lock.json
