@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   candidate:
@@ -58,13 +58,28 @@ jobs:
           }
           const all = JSON.parse(fs.readFileSync('audit-all.json','utf8'));
           const prod = JSON.parse(fs.readFileSync('audit-production.json','utf8'));
-          if ((all.metadata?.vulnerabilities?.critical || 0) > 0 ||
-              (all.metadata?.vulnerabilities?.high || 0) > 0 ||
-              (prod.metadata?.vulnerabilities?.critical || 0) > 0 ||
-              (prod.metadata?.vulnerabilities?.high || 0) > 0) {
+          if ((all.metadata?.vulnerabilities?.total || 0) > 0 ||
+              (prod.metadata?.vulnerabilities?.total || 0) > 0) {
             process.exitCode = 1;
           }
           NODE
+      - name: Commit verified dependency changes to PR 127 branch
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git fetch origin feat/central-approval-controls
+          git worktree add /tmp/pr127-dependency-fix FETCH_HEAD
+          cp backend/package.json /tmp/pr127-dependency-fix/backend/package.json
+          cp backend/package-lock.json /tmp/pr127-dependency-fix/backend/package-lock.json
+          cd /tmp/pr127-dependency-fix
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/package.json backend/package-lock.json
+          if git diff --cached --quiet; then
+            echo "No dependency changes to commit."
+          else
+            git commit -m "fix(deps): resolve glob and cross-spawn advisories"
+            git push origin HEAD:refs/heads/feat/central-approval-controls
+          fi
       - name: Upload candidate lockfile and audit reports
         if: always()
         uses: actions/upload-artifact@v4
