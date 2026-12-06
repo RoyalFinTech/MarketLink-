@@ -2,7 +2,7 @@ name: MarketLink dependency security audit (post-patch verification)
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/central-approval-controls]
     paths:
       - "backend/package.json"
       - "backend/package-lock.json"
