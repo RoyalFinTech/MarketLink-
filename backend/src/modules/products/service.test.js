@@ -221,10 +221,11 @@ describe('product category filtering',()=>{
   const tx=jest.fn();
   withTransaction.mockImplementation(callback=>callback({query:tx}));
   tx.mockResolvedValueOnce({rows:[{
-    id:'product-review-1',status:'pending_review',name:'Rice',price:'100.00',
+    id:'product-review-1',vendor_id:'22222222-2222-4222-8222-222222222222',status:'pending_review',name:'Rice',price:'100.00',
     compare_at_price:'130.00',category_id:17,active_category_id:17,
-    primary_image_url:'https://cdn.marketlink.test/rice.jpg',owned_primary_image_id:'66666666-6666-4666-8666-666666666666'
+    primary_image_url:'https://api.marketlink.test/api/v1/uploads/66666666-6666-4666-8666-666666666666/profile-content',owned_primary_image_id:'66666666-6666-4666-8666-666666666666'
   }]})
+   .mockResolvedValueOnce({rows:[{id:'66666666-6666-4666-8666-666666666666',uploaded_by:'22222222-2222-4222-8222-222222222222',purpose:'product-image',file_type:'image'}]})
    .mockResolvedValueOnce({rows:[{
     id:'product-review-1',status:'active',name:'Rice',price:'100.00',
     compare_at_price:'130.00',category_id:17,approved_at:'2026-12-05T21:00:00.000Z'
@@ -232,8 +233,9 @@ describe('product category filtering',()=>{
    .mockResolvedValueOnce({rows:[]});
   const result=await require('./service').updateStatus('product-review-1',{id:'admin-1',role:'super_admin'},{status:'active'});
   expect(result.status).toBe('active');
-  expect(tx.mock.calls[1][0]).toContain("CASE WHEN $1='active' THEN now() ELSE NULL END");
-  expect(tx.mock.calls[2][0]).toContain('product.status_changed');
+  expect(tx.mock.calls[1][0]).toContain('FOR SHARE');
+  expect(tx.mock.calls[2][0]).toContain("CASE WHEN $1='active' THEN now() ELSE NULL END");
+  expect(tx.mock.calls[3][0]).toContain('product.status_changed');
  });
 
  test('manual product approval refuses a primary photo not uploaded by the listing vendor',async()=>{
