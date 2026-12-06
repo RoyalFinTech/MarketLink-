@@ -212,8 +212,8 @@ describe('product category filtering',()=>{
    imageUrl:'https://api.marketlink.test/api/v1/uploads/66666666-6666-4666-8666-666666666666/profile-content'
   });
   expect(result.status).toBe('pending_review');
-  expect(tx.mock.calls[4][1][9]).toBe('pending_review');
-  expect(tx.mock.calls[7][0]).toContain('product_pending_review');
+  expect(tx.mock.calls[5][1][9]).toBe('pending_review');
+  expect(tx.mock.calls[8][0]).toContain('product_pending_review');
  });
 
  test('manual product approval requires an active category, valid photo and valid prices, then audits the decision',async()=>{
