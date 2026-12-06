@@ -212,8 +212,8 @@ describe('rider application registration and approval',()=>{
    idDocumentUrl:'https://api.marketlink.test/id.pdf',licenseDocumentUrl:'https://api.marketlink.test/license.pdf'
   });
   expect(result).toMatchObject({user_id:userId,kyc_status:'pending'});
-  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/id.pdf',userId,'rider-document','document','Rider identity document');
-  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/license.pdf',userId,'license-document','document','Rider driving licence');
+  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/id.pdf',userId,'rider-document','document','Rider identity document',expect.any(Object));
+  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/license.pdf',userId,'license-document','document','Rider driving licence',expect.any(Object));
   expect(clientQuery.mock.calls[4][0]).toContain("VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,'pending',FALSE)");
   expect(clientQuery.mock.calls[4][1]).toContain('+220871234567');
   expect(clientQuery.mock.calls[4][1]).toContain('+220831234567');
