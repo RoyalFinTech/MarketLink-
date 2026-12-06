@@ -159,6 +159,8 @@ async function updateStatus(id, actor, { status }) {
       if(!before.active_category_id) throw new AppError('A product must have an active MarketLink category before approval.',409,'PRODUCT_CATEGORY_NOT_APPROVABLE');
       if(!before.primary_image_url || !/^https:\/\//i.test(String(before.primary_image_url))) throw new AppError('A valid product photo is required before approval.',409,'PRODUCT_IMAGE_REQUIRED');
       if(!before.owned_primary_image_id) throw new AppError('The primary product photo must be an active MarketLink upload owned by this vendor.',409,'PRODUCT_IMAGE_NOT_OWNED');
+      // Hold the upload row until activation commits so concurrent deletion cannot invalidate it.
+      await assertOwnedUploadReference(before.primary_image_url,before.vendor_id,'product-image','image','Product photo',client);
       const price=Number(before.price);
       const compare=before.compare_at_price==null?null:Number(before.compare_at_price);
       if(!String(before.name||'').trim()||!Number.isFinite(price)||price<=0) throw new AppError('A valid product name and selling price are required before approval.',409,'PRODUCT_DETAILS_INCOMPLETE');
