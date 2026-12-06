@@ -195,8 +195,7 @@ describe('product category filtering',()=>{
  });
 
  test('keeps a listing pending when the vendor chooses a different category from the confirmed suggestion',async()=>{
-  query.mockResolvedValueOnce({rows:[{id:'66666666-6666-4666-8666-666666666666',uploaded_by:'22222222-2222-4222-8222-222222222222',purpose:'product-image',file_type:'image'}]});
-  const tx=jest.fn();
+  const tx=jest.fn().mockResolvedValueOnce({rows:[{id:'66666666-6666-4666-8666-666666666666',uploaded_by:'22222222-2222-4222-8222-222222222222',purpose:'product-image',file_type:'image'}]});
   withTransaction.mockImplementation(callback=>callback({query:tx}));
   tx
    .mockResolvedValueOnce({rows:[]})
