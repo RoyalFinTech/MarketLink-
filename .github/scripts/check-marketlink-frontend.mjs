@@ -378,7 +378,10 @@ assert.match(adminEntry, /async function adminNavigate\(key\)[\s\S]*?Loading thi
 assert.match(adminEntry, /catch \(error\) \{[\s\S]*?mlAdminActiveRoute === key[\s\S]*?could not load[\s\S]*?__ML_ADMIN_RETRY_ROUTE/, 'Admin page failures must show a visible error and retry action instead of leaving a blank page');
 assert.match(adminEntry, /window\.__ML_ADMIN_RETRY_ROUTE = function \(\) \{ return adminNavigate\(mlAdminActiveRoute \|\| 'overview'\); \}/, 'Admin navigation must provide a retry action for the currently selected page');
 
-assert.match(adminEntry, /adminRequest\('\/admin\/credential-verifications\?page=1&limit=100','GET'\)/, 'Credential queue must use the protected Admin API');
+assert.match(adminEntry, /adminLoadAllPages\('\/admin\/credential-verifications',100\)/, 'Credential queue must use the protected, fully paginated Admin API');
+assert.match(adminEntry, /adminLoadAllPages\('\/vendors\/admin\/applications\?kycStatus=pending',50\)/, 'Vendor review queue must load every pending application page');
+assert.match(adminEntry, /adminLoadAllPages\('\/riders\/admin\/applications\?kycStatus=pending',50\)/, 'Rider review queue must load every pending application page');
+assert.match(adminEntry, /adminLoadAllPages\('\/admin\/vendor-product-pricing\?status=pending_review',50\)/, 'Product review queue must load every pending listing page');
 assert.match(adminEntry, /__ML_ADMIN_CREDENTIAL_VERIFY[\s\S]*?credentials_verified|credential-verifications[\s\S]*?complete/, 'Admin credential verification must call the audited completion endpoint');
 
 // Admin two-factor security must be reachable from the hamburger drawer and resolve to its live view.
