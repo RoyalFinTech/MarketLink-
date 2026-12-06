@@ -43,13 +43,6 @@ async function register(userId, data) {
     [shopPhotoUrl, 'vendor-shop-photo', 'image', 'Vendor shop photo'],
     [logoUrl, 'vendor-logo', 'image', 'Vendor logo'],
   ];
-  const checkedVendorUrls = new Set();
-  for (const [url, purpose, type, label] of vendorFiles) {
-    if (url && !checkedVendorUrls.has(String(url))) {
-      checkedVendorUrls.add(String(url));
-      await assertOwnedUploadReference(url, userId, purpose, type, label);
-    }
-  }
   const normalizedBusinessPhone = normalizeGambianContact(phone, 'Business phone');
   const normalizedWhatsapp = normalizeGambianContact(whatsappNumber, 'WhatsApp contact');
   const safeSocialLinks = Object.fromEntries(['facebook','instagram','tiktok','youtube','whatsapp','website']
@@ -88,6 +81,13 @@ async function register(userId, data) {
   if (existing.length) throw new AppError('A vendor profile already exists for this account.', 409, 'VENDOR_EXISTS');
 
   return withTransaction(async (client) => {
+    const checkedVendorUrls = new Set();
+    for (const [url, purpose, type, label] of vendorFiles) {
+      if (url && !checkedVendorUrls.has(String(url))) {
+        checkedVendorUrls.add(String(url));
+        await assertOwnedUploadReference(url, userId, purpose, type, label, client);
+      }
+    }
     await client.query("SELECT pg_advisory_xact_lock_shared(hashtext('marketlink_approval_controls'))");
     const { rows:[approvalSetting] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' LIMIT 1");
     const controls = approvalSetting && approvalSetting.value && typeof approvalSetting.value === 'object' ? approvalSetting.value : {};
@@ -271,10 +271,6 @@ async function list({ page = 1, limit = 20, search, kycStatus, category, isOpen,
 // ── UPDATE STORE PROFILE ─────────────────────────────────────────────
 async function updateProfile(userId, data) {
   const kycUpdate=['nationalId','idDocumentUrl','shopPhotoUrl'].some(key=>data[key]!==undefined);
-  if (data.logoUrl !== undefined) await assertOwnedUploadReference(data.logoUrl,userId,'vendor-logo','image','Vendor logo');
-  if (data.bannerUrl !== undefined) await assertOwnedUploadReference(data.bannerUrl,userId,'banner','image','Vendor banner');
-  if (data.idDocumentUrl !== undefined && data.idDocumentUrl) await assertOwnedUploadReference(data.idDocumentUrl,userId,'vendor-document','document','Vendor identity document');
-  if (data.shopPhotoUrl !== undefined && data.shopPhotoUrl) await assertOwnedUploadReference(data.shopPhotoUrl,userId,'vendor-shop-photo','image','Vendor shop photo');
   const allowed = {
     businessName:'business_name',businessCategory:'business_category',nationalId:'national_id',
     idDocumentUrl:'id_document_url',shopPhotoUrl:'shop_photo_url',businessCategoryGroup:'business_category_group',
@@ -293,6 +289,10 @@ async function updateProfile(userId, data) {
   }
   if(!sets.length) throw new AppError('No valid fields to update.',400,'VALIDATION_ERROR');
   return withTransaction(async client=>{
+    if (data.logoUrl !== undefined) await assertOwnedUploadReference(data.logoUrl,userId,'vendor-logo','image','Vendor logo',client);
+    if (data.bannerUrl !== undefined) await assertOwnedUploadReference(data.bannerUrl,userId,'banner','image','Vendor banner',client);
+    if (data.idDocumentUrl !== undefined && data.idDocumentUrl) await assertOwnedUploadReference(data.idDocumentUrl,userId,'vendor-document','document','Vendor identity document',client);
+    if (data.shopPhotoUrl !== undefined && data.shopPhotoUrl) await assertOwnedUploadReference(data.shopPhotoUrl,userId,'vendor-shop-photo','image','Vendor shop photo',client);
     const {rows:[application]}=await client.query('SELECT * FROM vendors WHERE user_id=$1 FOR UPDATE',[userId]);
     if(!application) throw new AppError('Vendor application not found.',404,'VENDOR_NOT_FOUND');
     if(kycUpdate && application.kyc_status!=='pending') throw new AppError('KYC documents can only be changed while your application is pending Admin review.',403,'KYC_UPDATE_NOT_ALLOWED');
