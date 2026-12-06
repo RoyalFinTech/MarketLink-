@@ -29,17 +29,14 @@ Use long, different JWT secrets. Do not commit real secrets to `.env` or `.env.e
 
 ## PostgreSQL Or Supabase
 
-1. Create a PostgreSQL database using Render PostgreSQL, Supabase, or another managed provider.
+1. Create or select the managed PostgreSQL database.
 2. Copy the provider connection string into `DATABASE_URL`.
 3. Use `DB_SSL=true` unless your provider explicitly says SSL is not required.
-4. Deploy the Render service.
-5. Open a Render shell for the service and run:
+4. Deploy the Render service only after the database schema is prepared.
 
-```bash
-npm run migrate
-```
+**Important migration safety rule:** MarketLink's Supabase production database has a Supabase-managed migration history. Do not run `npm run migrate` against that database. The backend's legacy runner uses a separate `public.schema_migrations` ledger and can otherwise attempt to replay SQL already applied by Supabase. The runner now detects a populated `supabase_migrations.schema_migrations` ledger and exits without applying files.
 
-The migration runner reads SQL files from `backend/src/db/migrations/` and applies them in filename order.
+For an existing Supabase database, apply new schema changes only through the project's tracked Supabase migration workflow after checking the canonical migration history and SQL. Do not try to reconcile the two ledgers by inserting rows manually. The legacy `npm run migrate` command is reserved for a fresh standalone PostgreSQL database that is not managed by Supabase migrations.
 
 ## Test The Backend
 

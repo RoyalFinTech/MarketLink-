@@ -22,8 +22,8 @@ const ctrl = require('./controller');
  *               file: { type: string, format: binary }
  *               purpose:
  *                 type: string
- *                 enum: [profile_photo, product_image, vendor_logo, vendor_document,
- *                        rider_document, banner, general]
+ *                 enum: [profile_photo, product_image, vendor_logo, vendor_shop_photo, vendor_document,
+ *                        rider_document, rider_photo, banner, general]
  *     responses:
  *       201: { description: "File uploaded, returns url and record" }
  *       400: { description: Invalid file type or size }

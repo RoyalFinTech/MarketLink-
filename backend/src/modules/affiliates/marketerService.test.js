@@ -34,8 +34,8 @@ describe('Affiliate Marketer application and approval',()=>{
 
   expect(result).toMatchObject({id:'application-1',status:'pending'});
   expect(uploads.assertOwnedUploadReference).toHaveBeenCalledTimes(2);
-  expect(uploads.assertOwnedUploadReference).toHaveBeenNthCalledWith(1,expect.any(String),'user-1','affiliate-document',null,'Identity document');
-  expect(uploads.assertOwnedUploadReference).toHaveBeenNthCalledWith(2,expect.any(String),'user-1','affiliate-selfie',null,'KYC selfie');
+  expect(uploads.assertOwnedUploadReference).toHaveBeenNthCalledWith(1,expect.any(String),'user-1','affiliate-document',null,'Identity document',expect.objectContaining({query:expect.any(Function)}));
+  expect(uploads.assertOwnedUploadReference).toHaveBeenNthCalledWith(2,expect.any(String),'user-1','affiliate-selfie',null,'KYC selfie',expect.objectContaining({query:expect.any(Function)}));
   expect(clientQuery.mock.calls.some(([sql])=>sql.includes("UPDATE affiliates SET marketer_status='pending',commission_pct=0"))).toBe(true);
  });
 
@@ -62,8 +62,8 @@ describe('Affiliate Marketer application and approval',()=>{
    identityDocumentUrl:'https://api.marketlink.test/api/v1/uploads/identity-file/content',
    selfieUrl:'https://api.marketlink.test/api/v1/uploads/selfie-file/content'
   })).rejects.toMatchObject({code:'KYC_SELFIE_IMAGE_REQUIRED',statusCode:400});
-  expect(uploads.assertOwnedUploadReference).toHaveBeenNthCalledWith(2,expect.any(String),'user-1','affiliate-selfie',null,'KYC selfie');
-  expect(withTransaction).not.toHaveBeenCalled();
+  expect(uploads.assertOwnedUploadReference).toHaveBeenNthCalledWith(2,expect.any(String),'user-1','affiliate-selfie',null,'KYC selfie',expect.objectContaining({query:expect.any(Function)}));
+  expect(withTransaction).toHaveBeenCalledTimes(1);
  });
 
  test('grants the marketer role only after Admin approval and records an audit event',async()=>{

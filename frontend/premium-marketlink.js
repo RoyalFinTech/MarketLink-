@@ -705,7 +705,12 @@
       }
       var bottomNav=G('bnav'),floatingAction=G('fab');
       if(bottomNav)bottomNav.style.display='none';
-      if(floatingAction)floatingAction.classList.remove('fab-visible');
+      // Keep the draggable AI and contact shortcuts available in the desktop Admin workspace.
+      // The mobile Admin layout keeps its compact navigation and does not need the desktop FAB stack.
+      if(floatingAction){
+        if(window.matchMedia&&window.matchMedia('(min-width: 721px)').matches)floatingAction.classList.add('fab-visible');
+        else floatingAction.classList.remove('fab-visible');
+      }
       // This tab renderer is the premium MarketLink Admin control center.
       try{switchTab('admindash');}
       catch(routeError){
@@ -904,15 +909,17 @@
       (rows.length?'<div style="display:grid;gap:12px;">'+rows.map(function(a){
         var id=a.user_id||a.id,name=a.owner_name||a.full_name||'Applicant';
         var title=kind==='vendor'?(a.business_name||'Vendor application'):name;
-        var logo=kind==='vendor'?(a.logo_url||a.shop_photo_url||''):(a.profile_photo_url||a.vehicle_photo_url||'');
+        var logo=kind==='vendor'?(a.logo_url||''):(a.profile_photo_url||'');
         var image=logo?'<img src="'+esc(logo)+'" alt="" style="width:62px;height:62px;object-fit:cover;border-radius:12px;border:1px solid rgba(148,163,184,.2);background:#fff;">':'<div class="ico">'+(kind==='vendor'?'🏪':'🛵')+'</div>';
         var details=kind==='vendor'
           ?field('Owner',name)+field('Account phone',a.owner_phone||'')+field('Account email',a.owner_email||'')+field('Business name',a.business_name)+field('Shop phone',a.business_phone||'')+field('Business email',a.business_email||'')+field('Category',a.business_category)+field('Marketplace group',a.business_category_group)+field('WhatsApp',a.whatsapp_number)+field('Address',a.business_address)+field('GPS',a.latitude!=null&&a.longitude!=null?a.latitude+', '+a.longitude:'')+field('Description',a.description)+field('Social profiles',socialSummary(a.social_links))
           :field('Full name',name)+field('Phone',a.phone||a.mobile_number||'')+field('Email',a.email)+field('Residential address',a.address)+field('Emergency contact',a.emergency_contact)+field('WhatsApp',a.whatsapp_number)+field('GPS',a.current_lat!=null&&a.current_lng!=null?a.current_lat+', '+a.current_lng:'')+field('Vehicle type',a.vehicle_type)+field('Plate number',a.plate_number)+field('Licence number',a.license_number)+field('Delivery zone',a.delivery_zone)+field('Social profiles',socialSummary(a.social_links));
+        var correctionState=String(a.kyc_correction_state||'none');
+        details+=field('Correction status',correctionState==='requested'?'Awaiting applicant correction':correctionState==='resubmitted'?'Applicant resubmitted — Admin review required':'No correction requested')+field('Last Admin note',a.kyc_notes||'');
         var docs=kind==='vendor'
           ?doc('National ID / Passport',a.id_document_url)+doc('Shop photo',a.shop_photo_url)
           :doc('National ID / Passport',a.id_document_url)+doc('Driver licence',a.license_document_url)+doc('Rider profile photo',a.profile_photo_url)+doc('Vehicle photo',a.vehicle_photo_url);
-        return '<article class="ml-profile-card" style="padding:14px;"><div style="display:flex;align-items:center;gap:11px;margin-bottom:10px;">'+image+'<div style="min-width:0;flex:1;"><b style="color:#f6fafb;font-size:14px;">'+esc(title)+'</b><div style="color:#91a4b4;font-size:10px;margin-top:4px;">KYC: '+esc(a.kyc_status||'pending')+' · Submitted '+esc(a.created_at?new Date(a.created_at).toLocaleString():'date unavailable')+' · ID '+esc(id)+'</div></div></div>'+details+'<div style="margin-top:8px;">'+docs+'</div><div style="display:flex;gap:9px;margin-top:12px;"><button class="ml-btn ml-btn-primary" onclick="window.ML_Premium.approve(&quot;'+esc(id)+'&quot;,&quot;'+esc(kind)+'&quot;)">Approve</button><button class="ml-btn ml-btn-secondary" onclick="window.ML_Premium.rejectApplication(&quot;'+esc(id)+'&quot;,&quot;'+esc(kind)+'&quot;)">Reject</button></div></article>';
+        return '<article class="ml-profile-card" style="padding:14px;"><div style="display:flex;align-items:center;gap:11px;margin-bottom:10px;">'+image+'<div style="min-width:0;flex:1;"><b style="color:#f6fafb;font-size:14px;">'+esc(title)+'</b><div style="color:#91a4b4;font-size:10px;margin-top:4px;">KYC: '+esc(a.kyc_status||'pending')+' · Submitted '+esc(a.created_at?new Date(a.created_at).toLocaleString():'date unavailable')+' · ID '+esc(id)+'</div></div></div>'+details+'<div style="margin-top:8px;">'+docs+'</div><div style="display:flex;gap:9px;margin-top:12px;"><button class="ml-btn ml-btn-primary" '+(correctionState==='requested'?'disabled title="Wait for the applicant to resubmit the requested documents."':'')+' onclick="window.ML_Premium.approve(&quot;'+esc(id)+'&quot;,&quot;'+esc(kind)+'&quot;)">Approve</button><button class="ml-btn ml-btn-secondary" onclick="window.ML_Premium.rejectApplication(&quot;'+esc(id)+'&quot;,&quot;'+esc(kind)+'&quot;)">Reject</button></div></article>';
       }).join('')+'</div>':'<div class="ml-empty"><b>No pending applications</b><span>The live database currently returned no pending '+label+' applications. Use Refresh applications to check again.</span></div>')+'</div>';
     }catch(e){
       root.innerHTML='<div class="ml-premium-home"><div class="ml-section-head"><h3>Pending '+label+' applications</h3><button onclick="window.ML_Premium.adminRefresh()">← Dashboard</button></div><div class="ml-empty"><b>Could not load applications</b><span>'+esc(e.error||e.message||'The application service is temporarily unavailable.')+'</span><button class="ml-btn ml-btn-primary" style="margin-top:12px" onclick="window.ML_Premium.adminApprovals(\''+kind+'\')">Retry applications</button></div></div>';
@@ -2324,9 +2331,11 @@
   }
 
   var dahaWithdrawalServiceFeePct=2;
-  var dahaBalanceVisible=true;
+  var dahaBalanceVisible=false;
   async function renderPremiumWalletPage(root){
     if(!root)return;
+    // Re-mask balances whenever the wallet is opened or refreshed; revealing is session-local to this view.
+    dahaBalanceVisible=false;
     root.innerHTML='<div class="ml-profile-shell"><div class="ml-loading">Loading DAHA Wallet…</div></div>';
     try{
       var isVendor=(S.roles||[]).indexOf('vendor')>=0;
@@ -2388,14 +2397,14 @@
           '<button type="button" class="ml-btn ml-btn-secondary" onclick="window.ML_Premium.refreshWallet()">Refresh deposit status</button></div>';
       }
       root.innerHTML='<div class="ml-profile-shell ml-daha-shell">'+
-        '<div class="ml-daha-topbar"><button type="button" class="ml-btn ml-btn-secondary" onclick="window.ML_Premium.openProfilePage(null)">← Profile</button><div class="ml-daha-brand"><div><span>SECURE DIGITAL WALLET</span><h3>DAHA Wallet</h3><small>Powered by Royal FinTech</small></div><img src="./assets/daha-wallet-eagle.webp" alt="DAHA Wallet eagle logo" loading="eager"></div></div>'+
-        '<section class="ml-wallet-hero ml-daha-balance"><span>Available to spend</span><div class="ml-daha-balance-row"><strong id="ml-daha-balance-value">'+(dahaBalanceVisible?money(available):'********')+'</strong><button type="button" id="ml-daha-balance-toggle" class="ml-daha-balance-toggle" aria-label="'+(dahaBalanceVisible?'Hide balance':'Show balance')+'" aria-pressed="'+String(dahaBalanceVisible)+'" title="'+(dahaBalanceVisible?'Hide balance':'Show balance')+'">'+(dahaBalanceVisible?'👁':'🙈')+'</button></div><small>Your available DAHA Wallet balance</small><span class="ml-daha-ledger-note">Live balance from the secure MarketLink wallet ledger · GMD</span></section>'+
+        '<div class="ml-daha-topbar"><button type="button" class="ml-btn ml-btn-secondary" onclick="window.ML_Premium.openProfilePage(null)">← Profile</button><div class="ml-daha-brand"><div><span>SECURE DIGITAL WALLET</span><h3>DAHA Wallet</h3><small>Powered by Royal FinTech</small></div><img src="./assets/daha-wallet-eagle.webp" alt="DAHA Wallet eagle logo" loading="eager"></div><button type="button" class="ml-btn ml-btn-secondary ml-daha-top-refresh" aria-label="Refresh DAHA Wallet" title="Refresh wallet balance and activity" onclick="window.ML_Premium.refreshWallet()">↻ <span>Refresh</span></button></div>'+
+        '<section class="ml-wallet-hero ml-daha-balance"><span>Available to spend</span><div class="ml-daha-balance-row" style="display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap"><strong id="ml-daha-balance-value">'+(dahaBalanceVisible?money(available):'********')+'</strong><button type="button" id="ml-daha-balance-toggle" class="ml-daha-balance-toggle" style="display:inline-flex!important;align-items:center;justify-content:center;visibility:visible!important;opacity:1!important;min-width:46px;min-height:42px;padding:8px 12px;border:1px solid rgba(16,42,58,.22);border-radius:12px;background:rgba(255,255,255,.82);color:#102a3a;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(16,42,58,.10)" aria-label="'+(dahaBalanceVisible?'Hide balance':'Show balance')+'" aria-pressed="'+String(dahaBalanceVisible)+'" title="'+(dahaBalanceVisible?'Hide balance':'Show balance')+'">'+(dahaBalanceVisible?'👁':'🙈')+'</button></div><small>Your available DAHA Wallet balance</small><span class="ml-daha-ledger-note">Live balance from the secure MarketLink wallet ledger · GMD</span></section>'+
         '<section class="ml-daha-summary-grid" aria-label="DAHA Wallet overview">'+
           '<div><span>Total wallet balance</span><b id="ml-daha-total-balance-value">'+(dahaBalanceVisible?money(balance):'********')+'</b><small>Before pending reserves</small></div>'+
           '<div><span>Reserved balance</span><b id="ml-daha-reserved-balance-value">'+(dahaBalanceVisible?money(Number(wallet.reserved_balance||0)):'********')+'</b><small>Pending payout requests</small></div>'+
           '<div><span>Cash-out service fee</span><b>'+dahaWithdrawalServiceFeePct.toFixed(2)+'%</b><small>'+(dahaWithdrawalServiceFeePct>0?'Customer cash-outs only · no checkout fee':'No second fee on marketplace payee withdrawals')+'</small></div>'+
         '</section>'+
-        '<div class="ml-daha-actions"><button type="button" class="ml-btn ml-btn-primary" onclick="document.getElementById(\'ml-daha-deposit\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">＋ Add funds</button><button type="button" class="ml-btn ml-btn-secondary" onclick="document.getElementById(\'ml-daha-withdraw\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">↗ Cash out</button><button type="button" class="ml-btn ml-btn-secondary" onclick="document.getElementById(\'ml-daha-activity\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">↔ Activity</button><button type="button" class="ml-btn ml-btn-secondary" onclick="window.ML_Premium.refreshWallet()">↻ Refresh</button></div>'+
+        '<div class="ml-daha-actions"><button type="button" class="ml-btn ml-btn-primary" onclick="document.getElementById(\'ml-daha-deposit\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">＋ Add funds</button><button type="button" class="ml-btn ml-btn-secondary" onclick="document.getElementById(\'ml-daha-withdraw\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">↗ Cash out</button><button type="button" class="ml-btn ml-btn-secondary" onclick="document.getElementById(\'ml-daha-activity\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">↔ Activity</button></div>'+
         depositContextMarkup+
         '<section class="ml-profile-card ml-daha-panel" id="ml-daha-deposit"><div class="ml-daha-panel-head"><div><span>ADD MONEY</span><h4>Deposit into DAHA</h4></div><b>Secure payment</b></div>'+
         '<p class="ml-daha-copy">Choose an amount and payment rail. Wave, AfriMoney and QMoney are offered only when enabled by the active merchant payment configuration.</p>'+
@@ -2843,8 +2852,14 @@
       if(hasRole&&status==='approved')return '<button type="button" onclick="window.ML_Premium.openRoleDashboard(\''+role+'\')">'+roleVisual+'<span><b>'+title+'</b><span>'+description+reputation+'</span></span><span class="arrow">›</span></button>';
       if(hasRole&&status){
         var statusLabel=status==='pending'?'Pending Admin review':status==='rejected'?'Rejected':status==='suspended'?'Suspended':'Status: '+status;
-        var statusDescription=status==='pending'?'Your application is with Admin for review. Workspace access opens after approval.':'Please contact MarketLink support if you need help with this application.';
-        return '<button type="button" class="ml-role-application-state" onclick="window.ML_Premium.openProfilePage(\'help\')">'+roleVisual+'<span><b>'+esc(title.replace('Dashboard','application')+': '+statusLabel)+'</b><span>'+statusDescription+'</span></span><span class="arrow">›</span></button>';
+        var correctionState=String(application&&application.kyc_correction_state||'none');
+        var statusDescription=status!=='pending'?'Please contact MarketLink support if you need help with this application.':correctionState==='requested'?'Admin has requested updated documents. Upload the files listed in the Admin note below.':correctionState==='resubmitted'?'Your updated documents have been submitted. Your application is back with Admin for review.':'Your application is with Admin for review. Workspace access opens after approval.';
+        var correctionNote=status==='pending'&&correctionState==='requested'&&application&&application.kyc_notes?'<div style="padding:9px 11px;border-radius:9px;background:var(--sf);border:1px solid var(--bd);font-size:12px;margin:8px 0"><b>Admin correction request:</b> '+esc(application.kyc_notes)+'</div>':'';
+        var resubmit=status==='pending'&&correctionState==='requested'?'<div class="ml-profile-card" style="padding:12px;margin-top:8px"><b style="font-size:12px">Upload the requested replacement documents</b><p style="font-size:11px;color:var(--mu);margin:5px 0 9px">Replace only the document types named in the Admin note below. For security, your correction is marked resubmitted after every specifically requested document has been replaced.</p>'+
+          (role==='vendor'?'<label style="display:block;font-size:11px;margin:7px 0">National ID / passport<input type="file" accept="image/*,application/pdf" style="display:block;width:100%;margin-top:4px" onchange="window.ML_Premium.submitKycDocumentUpdate(\'vendor\',\'identity\',this)"></label><label style="display:block;font-size:11px;margin:7px 0">Shop photo<input type="file" accept="image/*" style="display:block;width:100%;margin-top:4px" onchange="window.ML_Premium.submitKycDocumentUpdate(\'vendor\',\'shop\',this)"></label>':'<label style="display:block;font-size:11px;margin:7px 0">National ID / passport<input type="file" accept="image/*,application/pdf" style="display:block;width:100%;margin-top:4px" onchange="window.ML_Premium.submitKycDocumentUpdate(\'rider\',\'identity\',this)"></label><label style="display:block;font-size:11px;margin:7px 0">Driving licence<input type="file" accept="image/*,application/pdf" style="display:block;width:100%;margin-top:4px" onchange="window.ML_Premium.submitKycDocumentUpdate(\'rider\',\'licence\',this)"></label><label style="display:block;font-size:11px;margin:7px 0">Vehicle photo<input type="file" accept="image/*" style="display:block;width:100%;margin-top:4px" onchange="window.ML_Premium.submitKycDocumentUpdate(\'rider\',\'vehicle\',this)"></label>')+'</div>':'';
+        var resubmittedNote=status==='pending'&&correctionState==='resubmitted'?'<div class="ml-profile-card" style="padding:12px;margin-top:8px"><b style="font-size:12px">Documents resubmitted</b><p style="font-size:11px;color:var(--mu);margin:5px 0 0">Your updated documents have been received. Please wait for Admin review; you will be contacted if anything else is needed.</p></div>':'';
+
+        return '<div><button type="button" class="ml-role-application-state" onclick="window.ML_Premium.openProfilePage(\'help\')">'+roleVisual+'<span><b>'+esc(title.replace('Dashboard','application')+': '+statusLabel)+'</b><span>'+statusDescription+'</span></span><span class="arrow">›</span></button>'+correctionNote+resubmit+resubmittedNote+'</div>';
       }
       if(hasRole)return '<button type="button" onclick="window.ML_Premium.openRoleDashboard(\''+role+'\')">'+roleVisual+'<span><b>Verify '+esc(role)+' approval</b><span>MarketLink checks your approval before opening this workspace.</span></span><span class="arrow">›</span></button>';
       if(application)return '<button type="button" class="ml-role-application-state" onclick="window.ML_Premium.openProfilePage(\'help\')">'+roleVisual+'<span><b>'+esc(title.replace('Dashboard','application')+': '+String(application.kyc_status||'pending'))+'</b><span>Check your application status or contact support.</span></span><span class="arrow">›</span></button>';
@@ -3073,7 +3088,7 @@
       if(idUpload&&idUpload.url)uploaded.push(idUpload.url);
       var shopPhotoUrl=null;
       if(f.photoFile){
-        var photoUpload=await ML_API.uploads.upload(f.photoFile,'vendor-logo');
+        var photoUpload=await ML_API.uploads.upload(f.photoFile,'vendor-shop-photo');
         shopPhotoUrl=photoUpload&&photoUpload.url||null;
         if(shopPhotoUrl)uploaded.push(shopPhotoUrl);
       }
@@ -3102,12 +3117,12 @@
         closingTime:f.closeTime||undefined,
         idDocumentUrl:idUpload&&idUpload.url,
         shopPhotoUrl:shopPhotoUrl,
-        logoUrl:shopPhotoUrl,
+        logoUrl:null,
         description:businessDescription||undefined,
         socialLinks:f.socialLinks||{}
       });
       closeSheet('sh-vapp');
-      toast('Vendor application submitted. Your logo and documents have been saved for Admin review.','success');
+      toast('Vendor application submitted. Your shop photo and documents have been saved privately for Admin review.','success');
       S._vendorLiveLoaded=false;
       if(typeof renderPremiumProfile==='function')await renderPremiumProfile();
     }catch(e){
@@ -3194,6 +3209,31 @@
     finally{select.dataset.loading='';}
   };
 
+  window.marketlinkSuggestProductCategory=async function(){
+    var name=G('vp-name'),description=G('vp-description'),select=G('vp-category'),box=G('vp-category-suggestion');
+    if(box)box.dataset.suggestedCategoryId='';
+    if(select)select.dataset.suggestedCategoryId='';
+    if(!name||!box||name.value.trim().length<2){if(box){box.style.display='none';box.textContent='';}return;}
+    if(!apiOk()){box.style.display='block';box.textContent='Sign in to receive a category suggestion.';return;}
+    box.style.display='block';box.textContent='Checking for a possible category…';
+    try{
+      var base=String(window.ML_API_URL||'https://marketlink-gambia.onrender.com/api/v1').replace(/\/+$/,'');
+      if(base.slice(-7)!=='/api/v1')base+='/api/v1';
+      var response=await fetch(base+'/products/category-suggestion',{method:'POST',headers:{Authorization:'Bearer '+ML_API.getAccessToken(),'Content-Type':'application/json'},body:JSON.stringify({name:name.value.trim(),description:description&&description.value.trim()||''})});
+      var payload=await response.json();if(!response.ok||payload.success===false)throw new Error(payload.error||'Suggestion service is unavailable.');
+      var suggestion=payload.data||{};
+      if(!suggestion.suggested||!suggestion.category){box.textContent=suggestion.reason||'No confident match. Please choose the category manually.';return;}
+      var category=suggestion.category;
+      box.dataset.suggestedCategoryId=String(category.id);
+      box.innerHTML='<b>Suggested category: '+esc(category.name)+'</b><div style="margin-top:3px">'+esc(suggestion.reason||'Please confirm this suggestion.')+'</div><button type="button" class="btn btn-s" style="margin-top:7px;padding:7px 11px;" id="vp-category-suggestion-apply">Use this category</button><span style="display:block;margin-top:4px;">Your category is not changed until you confirm.</span>';
+      var apply=G('vp-category-suggestion-apply');
+      if(apply)apply.onclick=async function(){
+        await window.marketlinkLoadProductCategories();
+        if(select){var option=Array.from(select.options).find(function(o){return String(o.value)===String(category.id);});if(option){select.value=String(category.id);select.dataset.suggestedCategoryId=String(category.id);box.textContent='Category confirmed: '+category.name+'. You can still change it manually; a different choice will be sent for Admin review.';}else{box.textContent='Suggested category is not in the active list. Please choose manually.';}}
+      };
+    }catch(e){box.textContent=e.message||'Could not suggest a category. Please choose manually.';}
+  };
+
   window.marketlinkProductImageSelected=async function(input){
     var preview=G('vp-photo-preview'),file=input&&input.files&&input.files[0];
     if(!preview)return;
@@ -3263,6 +3303,7 @@
       if(!imageUrl)throw new Error('The product image was not saved. Please try again.');
       if(btn)btn.textContent='Saving product…';
       var payload={name:name,price:price,categoryId:categoryId,description:(desc&&desc.value.trim())||'',imageUrl:imageUrl};
+      if(cat&&cat.dataset.suggestedCategoryId)payload.suggestedCategoryId=Number(cat.dataset.suggestedCategoryId);
       if(compareAt!==null)payload.compareAtPrice=compareAt;
       var result=await ML_API.products.create(payload);
       created=Boolean(result&&result.data&&result.data.id);
@@ -4141,7 +4182,32 @@
   var existingAdminGoTo=window.adminGoTo;
   window.__ML_ORIGINAL_ADMIN_GOTO=existingAdminGoTo;
   window.adminGoTo=adminGoToLive;
-    window.ML_Premium={openMessages:openMessages,openVendorChat:openVendorChat,toggleAppearance:togglePremiumAppearance,handleProfilePhoto:handleProfilePhotoInput,removeProfilePhoto:removeProfilePhoto,renderCategories:function(){S.activeCategoryId=null;S.activeCategoryName=null;switchTab('catpage');},openOrders:function(){switchTab('orders');},viewOrder:openOrderDetail,showProfileOverview:function(){S.profilePage=null;renderPremiumProfile();},openProfilePage:openProfilePage,searchAddressSuggestions:searchGambiaAddressSuggestions,selectAddressSuggestion:selectGambiaAddressSuggestion,useCurrentAddressLocation:useCurrentAddressLocation,cancelEditAddress:cancelEditAddress,choosePaymentFromSettings:choosePaymentFromSettings,openMarketLinkAI:openMarketLinkAI,askMarketLinkAI:openMarketLinkAIWithQuestion,askMarketLinkAIFromButton:openMarketLinkAIFromButton,applyLanguagePreference:function(){var v=G('ml-language-profile');if(v&&window.MarketLinkI18n)window.MarketLinkI18n.setLanguage(v.value);toast('Language preference saved.','success');},openRoleDashboard:openRoleDashboard,copyAffiliateProductLink:copyAffiliateProductLink,filterAffiliateProducts:filterAffiliatePromotionProducts,refreshWallet:function(){return renderPremiumWalletPage(G('profile-body'));},toggleWithdrawalNetwork:toggleDahaPayoutNetwork,selectWithdrawalNetwork:selectDahaPayoutNetwork,submitDahaDeposit:submitDahaDeposit,selectDahaDepositMethod:selectDahaDepositMethod,continueDahaDeposit:continueDahaDeposit,saveDahaPayoutProfile:saveDahaPayoutProfile,reviewDahaWithdrawal:reviewDahaWithdrawal,submitDahaWithdrawal:reviewDahaWithdrawal,confirmDahaWithdrawal:confirmDahaWithdrawal,cancelDahaWithdrawalReview:cancelDahaWithdrawalReview,beginDahaWithdrawal:beginDahaWithdrawal,markNotificationRead:markPremiumNotificationRead,markAllNotificationsRead:markAllPremiumNotificationsRead,removeWishlist:removePremiumWishlistItem,removeCompareItem:removePremiumCompareItem,goOnboardTo:goOnboardTo,promoAction:promoAction,goPromoTo:function(i){paintPromoCarousel(i);},promoNext:function(){paintPromoCarousel(mlPromoIndex+1);},promoPrev:function(){paintPromoCarousel(mlPromoIndex-1);},refresh:refresh,refreshCart:function(){S.deliveryQuoteCache=null;return renderLiveCart();},refreshAdmin:refreshAdmin,refreshAdminAnalytics:function(period){return renderLiveAdminAnalytics(period||'30d');},refreshAdminRevenue:renderLiveAdminRevenue,refreshAdminPayouts:renderLiveAdminPayouts,refreshFinancialReconciliation:renderFinancialReconciliation,retryFinancialSettlement:retryAdminSettlement,retryFinancialRefund:retryAdminRefund,refreshAdminTransactions:renderLiveAdminTransactions,refreshAdminFailedPayments:renderLiveAdminFailedPayments,approveDahaWithdrawal:approveDahaWithdrawal,rejectDahaWithdrawal:rejectDahaWithdrawal,reconcileDahaWithdrawal:reconcileDahaWithdrawal,selectAddress:selectAddress,selectDeliveryQuote:selectDeliveryQuote,selectPayment:selectPayment,setCoupon:setCoupon,manageAddresses:manageAddresses,editAddress:editAddress,addAddress:addAddress,setDefaultAddress:setDefaultAddress,deleteAddress:deleteAddress,renderAddresses:renderAddresses,approveApplicant:approveApplicant,rejectApplicant:rejectApplicant,openCategory:openCategory,openProduct:openProduct,openVendorStore:openVendorStore,add:add,placeOrder:placeLiveOrder,checkPaymentStatus:function(){return checkLivePaymentStatus(false);},continueModemPay:continueLiveModemPayment,restoreCartAndRetry:restoreLiveCartAfterPaymentFailure,finishPaidOrder:finishLivePaidOrder,editProfile:editProfileModal,saveProfile:saveProfile,saveProfilePhoto:saveProfilePhoto,pickPhoto:pickProfilePhoto,takePhoto:takeProfilePhoto,openPhotoViewer:openProfilePhotoViewer,closePhotoViewer:closeProfilePhotoViewer,renderProfile:renderPremiumProfile,submitVendor:submitVendor,submitRider:submitRider,toggleRiderOnline:toggleRiderOnline,load:loadLiveHome,adminRefresh:loadAdminDashboard,confirmCodPayment:confirmCodPayment,submitCodRemittance:submitCodRemittance,reviewCodRemittance:reviewCodRemittance,adminApprovals:adminApprovals,approve:approveAdmin,adminUsers:adminUsers,viewApplicationDocument:viewApplicationDocument,rejectApplication:rejectApplication,refreshAffiliateKyc:renderAdminAffiliateMarketers,viewAffiliateKycFile:viewAffiliateKycFile,reviewAffiliateMarketer:reviewAffiliateMarketerApplication};
+    async function submitKycDocumentUpdate(role,kind,input){
+    var file=input&&input.files&&input.files[0];if(!file)return;
+    var purpose,field,service;
+    if(role==='vendor'){
+      service=ML_API.vendors;
+      if(kind==='identity'){purpose='vendor-document';field='idDocumentUrl';}
+      else if(kind==='shop'){purpose='vendor-shop-photo';field='shopPhotoUrl';}
+    }else{
+      service=ML_API.riders;
+      if(kind==='identity'){purpose='rider-document';field='idDocumentUrl';}
+      else if(kind==='licence'){purpose='license-document';field='licenseDocumentUrl';}
+      else if(kind==='vehicle'){purpose='rider-photo';field='vehiclePhotoUrl';}
+    }
+    if(!purpose||!service||typeof service.updateProfile!=='function'){toast('This document update is not available right now. Please contact support.','error');return;}
+    input.disabled=true;
+    try{
+      var uploaded=await ML_API.uploads.upload(file,purpose);
+      if(!uploaded||!uploaded.url)throw new Error('The new document could not be uploaded.');
+      var update={};update[field]=uploaded.url;
+      await service.updateProfile(update);
+      toast('Your updated document has been submitted for Admin review.','success');
+      await renderPremiumProfile();
+    }catch(e){toast(e.error||e.message||'Could not update this document. Please try again.','error');}
+    finally{if(input&&input.isConnected){input.disabled=false;input.value='';}}
+  }
+  window.ML_Premium={openMessages:openMessages,openVendorChat:openVendorChat,toggleAppearance:togglePremiumAppearance,handleProfilePhoto:handleProfilePhotoInput,removeProfilePhoto:removeProfilePhoto,renderCategories:function(){S.activeCategoryId=null;S.activeCategoryName=null;switchTab('catpage');},openOrders:function(){switchTab('orders');},viewOrder:openOrderDetail,showProfileOverview:function(){S.profilePage=null;renderPremiumProfile();},openProfilePage:openProfilePage,searchAddressSuggestions:searchGambiaAddressSuggestions,selectAddressSuggestion:selectGambiaAddressSuggestion,useCurrentAddressLocation:useCurrentAddressLocation,cancelEditAddress:cancelEditAddress,choosePaymentFromSettings:choosePaymentFromSettings,openMarketLinkAI:openMarketLinkAI,askMarketLinkAI:openMarketLinkAIWithQuestion,askMarketLinkAIFromButton:openMarketLinkAIFromButton,applyLanguagePreference:function(){var v=G('ml-language-profile');if(v&&window.MarketLinkI18n)window.MarketLinkI18n.setLanguage(v.value);toast('Language preference saved.','success');},openRoleDashboard:openRoleDashboard,submitKycDocumentUpdate:submitKycDocumentUpdate,copyAffiliateProductLink:copyAffiliateProductLink,filterAffiliateProducts:filterAffiliatePromotionProducts,refreshWallet:function(){return renderPremiumWalletPage(G('profile-body'));},toggleWithdrawalNetwork:toggleDahaPayoutNetwork,selectWithdrawalNetwork:selectDahaPayoutNetwork,submitDahaDeposit:submitDahaDeposit,selectDahaDepositMethod:selectDahaDepositMethod,continueDahaDeposit:continueDahaDeposit,saveDahaPayoutProfile:saveDahaPayoutProfile,reviewDahaWithdrawal:reviewDahaWithdrawal,submitDahaWithdrawal:reviewDahaWithdrawal,confirmDahaWithdrawal:confirmDahaWithdrawal,cancelDahaWithdrawalReview:cancelDahaWithdrawalReview,beginDahaWithdrawal:beginDahaWithdrawal,markNotificationRead:markPremiumNotificationRead,markAllNotificationsRead:markAllPremiumNotificationsRead,removeWishlist:removePremiumWishlistItem,removeCompareItem:removePremiumCompareItem,goOnboardTo:goOnboardTo,promoAction:promoAction,goPromoTo:function(i){paintPromoCarousel(i);},promoNext:function(){paintPromoCarousel(mlPromoIndex+1);},promoPrev:function(){paintPromoCarousel(mlPromoIndex-1);},refresh:refresh,refreshCart:function(){S.deliveryQuoteCache=null;return renderLiveCart();},refreshAdmin:refreshAdmin,refreshAdminAnalytics:function(period){return renderLiveAdminAnalytics(period||'30d');},refreshAdminRevenue:renderLiveAdminRevenue,refreshAdminPayouts:renderLiveAdminPayouts,refreshFinancialReconciliation:renderFinancialReconciliation,retryFinancialSettlement:retryAdminSettlement,retryFinancialRefund:retryAdminRefund,refreshAdminTransactions:renderLiveAdminTransactions,refreshAdminFailedPayments:renderLiveAdminFailedPayments,approveDahaWithdrawal:approveDahaWithdrawal,rejectDahaWithdrawal:rejectDahaWithdrawal,reconcileDahaWithdrawal:reconcileDahaWithdrawal,selectAddress:selectAddress,selectDeliveryQuote:selectDeliveryQuote,selectPayment:selectPayment,setCoupon:setCoupon,manageAddresses:manageAddresses,editAddress:editAddress,addAddress:addAddress,setDefaultAddress:setDefaultAddress,deleteAddress:deleteAddress,renderAddresses:renderAddresses,approveApplicant:approveApplicant,rejectApplicant:rejectApplicant,openCategory:openCategory,openProduct:openProduct,openVendorStore:openVendorStore,add:add,placeOrder:placeLiveOrder,checkPaymentStatus:function(){return checkLivePaymentStatus(false);},continueModemPay:continueLiveModemPayment,restoreCartAndRetry:restoreLiveCartAfterPaymentFailure,finishPaidOrder:finishLivePaidOrder,editProfile:editProfileModal,saveProfile:saveProfile,saveProfilePhoto:saveProfilePhoto,pickPhoto:pickProfilePhoto,takePhoto:takeProfilePhoto,openPhotoViewer:openProfilePhotoViewer,closePhotoViewer:closeProfilePhotoViewer,renderProfile:renderPremiumProfile,submitVendor:submitVendor,submitRider:submitRider,toggleRiderOnline:toggleRiderOnline,load:loadLiveHome,adminRefresh:loadAdminDashboard,confirmCodPayment:confirmCodPayment,submitCodRemittance:submitCodRemittance,reviewCodRemittance:reviewCodRemittance,adminApprovals:adminApprovals,approve:approveAdmin,adminUsers:adminUsers,viewApplicationDocument:viewApplicationDocument,rejectApplication:rejectApplication,refreshAffiliateKyc:renderAdminAffiliateMarketers,viewAffiliateKycFile:viewAffiliateKycFile,reviewAffiliateMarketer:reviewAffiliateMarketerApplication};
   function switchTab(tab){
     if(tab!=='orders')stopCustomerOrderDetailPolling();
     S.curTab=tab;
@@ -4386,51 +4452,7 @@
   else installPremiumPullToRefresh();
 
   window.ML_Premium.refreshCurrentView=refreshCurrentView;
-  function installDesktopRefresh(){
-    if(window.__marketLinkDesktopRefreshInstalled||!document.body)return;
-    window.__marketLinkDesktopRefreshInstalled=true;
-    var app=G('scr-app');
-    var button=G('ml-global-refresh');
-    if(!button){
-      button=document.createElement('button');
-      button.type='button';
-      button.id='ml-global-refresh';
-      button.className='ml-global-refresh';
-      button.setAttribute('aria-label','Refresh current MarketLink view');
-      button.title='Refresh current MarketLink view';
-      button.innerHTML='<span aria-hidden="true">↻</span><span class="ml-global-refresh-label">Refresh</span>';
-      document.body.appendChild(button);
-    }
-    button.addEventListener('click',async function(){
-      if(button.disabled)return;
-      var label=button.querySelector('.ml-global-refresh-label');
-      button.disabled=true;
-      button.classList.add('is-refreshing');
-      if(label)label.textContent='Refreshing…';
-      try{await refreshCurrentView();}
-      catch(error){toast(error&&error.error||'Could not refresh this MarketLink view.','error');}
-      finally{
-        button.disabled=false;
-        button.classList.remove('is-refreshing');
-        if(label)label.textContent='Refresh';
-      }
-    });
-    function syncVisibility(){
-      var active=!!app&&app.classList.contains('active');
-      var tab=String(S.curTab||'home');
-      var homeHasOwnRefresh=tab==='home'&&!!document.querySelector('.ml-home-refresh');
-      button.hidden=!(active&&window.innerWidth>820&&!homeHasOwnRefresh);
-    }
-    if(app&&typeof MutationObserver==='function'){
-      var observer=new MutationObserver(syncVisibility);
-      observer.observe(app,{attributes:true,attributeFilter:['class'],subtree:true});
-      window.__marketLinkDesktopRefreshObserver=observer;
-    }
-    window.addEventListener('resize',syncVisibility,{passive:true});
-    syncVisibility();
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installDesktopRefresh,{once:true});
-  else installDesktopRefresh();
+  window.ML_Premium.refreshCurrentView=refreshCurrentView;
 
   // Session restoration may call goApp() before this deferred premium bundle runs.
   // Reconcile that boot order so returning users cannot remain on legacy markup.

@@ -62,6 +62,11 @@ router.put('/profile',
     ...['facebook','instagram','tiktok','youtube','whatsapp','website'].map(key => body('socialLinks.' + key).optional({ checkFalsy: true }).isURL({ require_protocol: true })),
     body('vehicleType').optional().isIn(['motorbike','tricycle','bicycle','car','van','truck','other']),
     body('plateNumber').optional().trim().isLength({ max: 30 }),
+    body('licenseNumber').optional({nullable:true}).trim().isLength({max:60}),
+    body('nationalId').optional({nullable:true}).trim().isLength({max:60}),
+    body('idDocumentUrl').optional({nullable:true}).isURL({require_protocol:true}),
+    body('licenseDocumentUrl').optional({nullable:true}).isURL({require_protocol:true}),
+    body('vehiclePhotoUrl').optional({nullable:true}).isURL({require_protocol:true}),
     body('emergencyContact').optional().trim().isLength({ max: 20 }),
     body('address').optional().trim().isLength({ max: 500 }),
     body('deliveryZone').optional().trim().isLength({ max: 120 }),
@@ -154,7 +159,7 @@ router.get('/:id',
 
 // ── Admin workflow ────────────────────────────────────────────────────
 router.post('/:id/approve',
-  authenticate, authorize(...ADMIN),
+  authenticate, authorize('admin','super_admin'),
   [
     param('id').isUUID().withMessage('Invalid rider ID.'),
     body('notes').optional().trim().isLength({ max: 1000 }),
@@ -163,13 +168,19 @@ router.post('/:id/approve',
 );
 
 router.post('/:id/reject',
-  authenticate, authorize(...ADMIN),
+  authenticate, authorize('admin','super_admin'),
   [
     param('id').isUUID().withMessage('Invalid rider ID.'),
     body('reason').trim().notEmpty().withMessage('Reason is required.')
       .isLength({ max: 1000 }),
   ],
   validate, ctrl.reject
+);
+
+router.post('/:id/request-correction',
+  authenticate, authorize(...ADMIN),
+  [param('id').isUUID(),body('message').trim().notEmpty().isLength({max:1000}),body('requiredDocuments').optional().isArray({min:1,max:3}),body('requiredDocuments.*').optional().isIn(['id_document_url','license_document_url','vehicle_photo_url'])],
+  validate, ctrl.requestCorrection
 );
 
 router.post('/:id/suspend',

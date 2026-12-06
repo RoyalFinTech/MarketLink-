@@ -4,6 +4,7 @@
 const { query, withTransaction } = require('../../config/db');
 const { AppError } = require('../../middleware/errorHandler');
 const logger = require('../../utils/logger');
+const { assertOwnedUploadReference } = require('../uploads/service');
 
 // ── GET PROFILE ──────────────────────────────────────────────────────
 async function getProfile(customerId) {
@@ -44,6 +45,15 @@ async function updateProfile(customerId, data) {
   }
 
   await withTransaction(async (client) => {
+    // Validate and lock a newly attached profile photo in the same transaction
+    // as the customer reference write. This rejects arbitrary URLs, other
+    // users' uploads, wrong purposes and non-image uploads, and serializes
+    // attachment against the upload deletion path.
+    if (profilePhotoUrl !== undefined && profilePhotoUrl !== null && String(profilePhotoUrl).trim() !== '') {
+      await assertOwnedUploadReference(
+        profilePhotoUrl, customerId, 'profile-photo', 'image', 'Profile photo', client
+      );
+    }
     if (userSets.length) {
       userParams.push(customerId);
       await client.query(`UPDATE users SET ${userSets.join(', ')} WHERE id = $${upi}`, userParams);
