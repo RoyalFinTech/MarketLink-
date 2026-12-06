@@ -288,7 +288,7 @@ async function uploadProfilePhoto(file, uploaderId) {
   }
 }
 
-async function assertOwnedUploadReference(url, uploaderId, expectedPurpose, expectedFileType, label) {
+async function assertOwnedUploadReference(url, uploaderId, expectedPurpose, expectedFileType, label, executor = null) {
   if (url == null || String(url).trim() === '') return null;
   const value = String(url).trim();
   let fileId = null;
@@ -300,9 +300,13 @@ async function assertOwnedUploadReference(url, uploaderId, expectedPurpose, expe
       fileId = parts[uploadsAt + 1];
     }
   } catch (e) {}
+  // When an attachment is written inside a transaction, share-lock the
+  // upload row until that reference commits. Deletion uses FOR UPDATE, so
+  // attachment and deletion now serialize on the same file row.
+  const db = executor || { query };
   const result = fileId
-    ? await query('SELECT id,uploaded_by,purpose,file_type,deleted_at,file_url FROM file_uploads WHERE id=$1 AND deleted_at IS NULL LIMIT 1', [fileId])
-    : await query('SELECT id,uploaded_by,purpose,file_type,deleted_at,file_url FROM file_uploads WHERE file_url=$1 AND deleted_at IS NULL LIMIT 1', [value]);
+    ? await db.query('SELECT id,uploaded_by,purpose,file_type,deleted_at,file_url FROM file_uploads WHERE id=$1 AND deleted_at IS NULL LIMIT 1' + (executor ? ' FOR SHARE' : ''), [fileId])
+    : await db.query('SELECT id,uploaded_by,purpose,file_type,deleted_at,file_url FROM file_uploads WHERE file_url=$1 AND deleted_at IS NULL LIMIT 1' + (executor ? ' FOR SHARE' : ''), [value]);
   const file = result.rows[0];
   if (!file) throw new AppError((label || 'Uploaded file') + ' was not found. Upload it again before submitting.', 400, 'UPLOAD_NOT_FOUND');
   if (String(file.uploaded_by) !== String(uploaderId)) {
