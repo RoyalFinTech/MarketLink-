@@ -34,8 +34,8 @@ describe('vendor application registration and approval',()=>{
    latitude:13.43313,longitude:-16.69101
   });
   expect(result).toMatchObject({user_id:userId,kyc_status:'pending'});
-  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/id.pdf',userId,'vendor-document','document','Vendor identity document');
-  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/shop.jpg',userId,'vendor-shop-photo','image','Vendor shop photo');
+  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/id.pdf',userId,'vendor-document','document','Vendor identity document',expect.any(Object));
+  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/shop.jpg',userId,'vendor-shop-photo','image','Vendor shop photo',expect.any(Object));
   expect(clientQuery.mock.calls[2][0]).toContain("VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,'pending')");
   expect(clientQuery.mock.calls[2][1]).toContain('+220871234567');
   expect(clientQuery.mock.calls[2][1]).toContain('+220831234567');
@@ -169,8 +169,8 @@ describe('vendor application registration and approval',()=>{
   expect(clientQuery.mock.calls[2][0]).not.toContain('vendor.correction_resubmitted');
   const result=await updateProfile(userId,{shopPhotoUrl:'https://api.marketlink.test/new-shop.jpg'});
   expect(result).toMatchObject({kyc_status:'pending',id_document_url:'new-id',shop_photo_url:'new-shop'});
-  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-id.pdf',userId,'vendor-document','document','Vendor identity document');
-  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-shop.jpg',userId,'vendor-shop-photo','image','Vendor shop photo');
+  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-id.pdf',userId,'vendor-document','document','Vendor identity document',expect.any(Object));
+  expect(assertOwnedUploadReference).toHaveBeenCalledWith('https://api.marketlink.test/new-shop.jpg',userId,'vendor-shop-photo','image','Vendor shop photo',expect.any(Object));
   expect(clientQuery.mock.calls[6][0]).toContain('vendor.correction_resubmitted');
  });
 
