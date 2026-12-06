@@ -533,10 +533,19 @@ async function deleteFileByUrl(url, requesterId) {
   });
 }
 async function removeProfilePhoto(requesterId) {
-  const {rows:[customer]}=await query('SELECT profile_photo_url FROM customers WHERE user_id=$1',[requesterId]);
-  if(!customer) throw new AppError('Customer profile not found.',404,'CUSTOMER_NOT_FOUND');
-  const oldUrl=customer.profile_photo_url;
-  await query('UPDATE customers SET profile_photo_url=NULL WHERE user_id=$1',[requesterId]);
+  // Lock and detach the currently saved photo atomically. A concurrent profile
+  // update must not be accidentally cleared using a stale URL read.
+  const oldUrl=await withTransaction(async(client)=>{
+    const {rows:[customer]}=await client.query(
+      'SELECT profile_photo_url FROM customers WHERE user_id=$1 FOR UPDATE',[requesterId]);
+    if(!customer) throw new AppError('Customer profile not found.',404,'CUSTOMER_NOT_FOUND');
+    await client.query('UPDATE customers SET profile_photo_url=NULL WHERE user_id=$1',[requesterId]);
+    return customer.profile_photo_url;
+  });
+  // Cleanup happens after the profile transaction commits. deleteFileByUrl
+  // rechecks every reference under the upload row lock, so a concurrent
+  // reattachment either wins first and preserves the file, or fails after
+  // deletion has marked the upload inactive.
   if(oldUrl) {
     try { await deleteFileByUrl(oldUrl,requesterId); }
     catch(err) { logger.warn('Profile image removed from account but old stored file could not be cleaned up',{requesterId,error:err.message}); }
