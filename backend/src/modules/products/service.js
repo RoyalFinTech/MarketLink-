@@ -54,10 +54,10 @@ async function getById(id) {
 async function create({ vendorId, categoryId, suggestedCategoryId, brandId, name, description, price, compareAtPrice, sku, imageUrl }) {
   // Product photos must be uploaded through MarketLink and belong to the
   // authenticated vendor; an arbitrary HTTPS URL is not proof of ownership.
-  if (imageUrl) await assertOwnedUploadReference(imageUrl, vendorId, 'product-image', 'image', 'Product photo');
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Date.now().toString(36);
   // Keep the product, inventory row, and primary photo atomic.
   return withTransaction(async (client) => {
+    if (imageUrl) await assertOwnedUploadReference(imageUrl, vendorId, 'product-image', 'image', 'Product photo', client);
     await client.query("SELECT pg_advisory_xact_lock_shared(hashtext('marketlink_approval_controls'))");
     const { rows:[approvalSetting] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' LIMIT 1");
     const approvalControls = approvalSetting && approvalSetting.value && typeof approvalSetting.value === 'object' ? approvalSetting.value : {};
