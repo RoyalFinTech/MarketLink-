@@ -34,8 +34,8 @@ describe('Affiliate Marketer application and approval',()=>{
 
   expect(result).toMatchObject({id:'application-1',status:'pending'});
   expect(uploads.assertOwnedUploadReference).toHaveBeenCalledTimes(2);
-  expect(uploads.assertOwnedUploadReference).toHaveBeenNthCalledWith(1,expect.any(String),'user-1','affiliate-document',null,'Identity document');
-  expect(uploads.assertOwnedUploadReference).toHaveBeenNthCalledWith(2,expect.any(String),'user-1','affiliate-selfie',null,'KYC selfie');
+  expect(uploads.assertOwnedUploadReference).toHaveBeenNthCalledWith(1,expect.any(String),'user-1','affiliate-document',null,'Identity document',expect.objectContaining({query:expect.any(Function)}));
+  expect(uploads.assertOwnedUploadReference).toHaveBeenNthCalledWith(2,expect.any(String),'user-1','affiliate-selfie',null,'KYC selfie',expect.objectContaining({query:expect.any(Function)}));
   expect(clientQuery.mock.calls.some(([sql])=>sql.includes("UPDATE affiliates SET marketer_status='pending',commission_pct=0"))).toBe(true);
  });
 
