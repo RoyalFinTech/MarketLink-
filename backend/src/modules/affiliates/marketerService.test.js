@@ -63,7 +63,7 @@ describe('Affiliate Marketer application and approval',()=>{
    selfieUrl:'https://api.marketlink.test/api/v1/uploads/selfie-file/content'
   })).rejects.toMatchObject({code:'KYC_SELFIE_IMAGE_REQUIRED',statusCode:400});
   expect(uploads.assertOwnedUploadReference).toHaveBeenNthCalledWith(2,expect.any(String),'user-1','affiliate-selfie',null,'KYC selfie',expect.objectContaining({query:expect.any(Function)}));
-  expect(withTransaction).not.toHaveBeenCalled();
+  expect(withTransaction).toHaveBeenCalledTimes(1);
  });
 
  test('grants the marketer role only after Admin approval and records an audit event',async()=>{
