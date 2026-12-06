@@ -47,3 +47,25 @@ jobs:
         run: npm ci
       - name: Exercise real PostgreSQL row-lock ordering through upload services
         run: node scripts/pr127-upload-concurrency.integration.js
+      - name: Smoke test backend HTTP startup on the isolated runner
+        run: |
+          PORT=4100 npm start > /tmp/marketlink-api-smoke.log 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --silent --show-error --fail http://127.0.0.1:4100/health > /tmp/marketlink-health.json; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/marketlink-api-smoke.log
+            exit 1
+          fi
+          node -e "const h=require('/tmp/marketlink-health.json'); if(h.status!=='ok'||h.service!=='marketlink-api') process.exit(1)"
+          curl --silent --show-error --fail http://127.0.0.1:4100/ > /dev/null
+          curl --silent --show-error --fail http://127.0.0.1:4100/api/v1 > /dev/null
+          curl --silent --show-error --fail http://127.0.0.1:4100/api-docs/ > /dev/null
+          echo "PASS backend /health, /, /api/v1 and /api-docs HTTP smoke checks"
