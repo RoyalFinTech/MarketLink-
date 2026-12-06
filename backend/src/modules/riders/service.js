@@ -46,9 +46,6 @@ async function register(userId, data) {
     [vehiclePhotoUrl, 'rider-photo', 'image', 'Rider vehicle photo'],
     [profilePhotoUrl, 'profile-photo', 'image', 'Rider profile photo'],
   ];
-  for (const [url, purpose, type, label] of riderFiles) {
-    if (url) await assertOwnedUploadReference(url, userId, purpose, type, label);
-  }
   const normalizedWhatsapp = normalizeGambianContact(whatsappNumber, 'Rider WhatsApp contact');
   const safeSocialLinks = Object.fromEntries(['facebook','instagram','tiktok','youtube','whatsapp','website']
     .map(key => [key, String(socialLinks?.[key] || '').trim()])
@@ -68,6 +65,9 @@ async function register(userId, data) {
   if (existing.length) throw new AppError('A rider profile already exists for this account.', 409, 'RIDER_EXISTS');
 
   return withTransaction(async (client) => {
+    for (const [url, purpose, type, label] of riderFiles) {
+      if (url) await assertOwnedUploadReference(url, userId, purpose, type, label, client);
+    }
     await client.query("SELECT pg_advisory_xact_lock_shared(hashtext('marketlink_approval_controls'))");
     const { rows:[approvalSetting] } = await client.query("SELECT value FROM system_settings WHERE key='approval_controls' LIMIT 1");
     const controls = approvalSetting && approvalSetting.value && typeof approvalSetting.value === 'object' ? approvalSetting.value : {};
@@ -230,10 +230,6 @@ async function list({ page = 1, limit = 20, search, kycStatus, isOnline, zone, i
 // ── UPDATE PROFILE ───────────────────────────────────────────────────
 async function updateProfile(userId, data) {
   const kycUpdate=['nationalId','idDocumentUrl','licenseDocumentUrl','vehiclePhotoUrl','licenseNumber'].some(key=>data[key]!==undefined);
-  if (data.profilePhotoUrl !== undefined) await assertOwnedUploadReference(data.profilePhotoUrl,userId,'profile-photo','image','Rider profile photo');
-  if (data.idDocumentUrl !== undefined && data.idDocumentUrl) await assertOwnedUploadReference(data.idDocumentUrl,userId,'rider-document','document','Rider identity document');
-  if (data.licenseDocumentUrl !== undefined && data.licenseDocumentUrl) await assertOwnedUploadReference(data.licenseDocumentUrl,userId,'license-document','document','Rider driving licence');
-  if (data.vehiclePhotoUrl !== undefined && data.vehiclePhotoUrl) await assertOwnedUploadReference(data.vehiclePhotoUrl,userId,'rider-photo','image','Rider vehicle photo');
   const allowed={
     vehicleType:'vehicle_type',plateNumber:'plate_number',licenseNumber:'license_number',nationalId:'national_id',
     idDocumentUrl:'id_document_url',licenseDocumentUrl:'license_document_url',vehiclePhotoUrl:'vehicle_photo_url',
@@ -249,6 +245,10 @@ async function updateProfile(userId, data) {
   }
   if(!sets.length) throw new AppError('No valid fields to update.',400,'VALIDATION_ERROR');
   return withTransaction(async client=>{
+    if (data.profilePhotoUrl !== undefined) await assertOwnedUploadReference(data.profilePhotoUrl,userId,'profile-photo','image','Rider profile photo',client);
+    if (data.idDocumentUrl !== undefined && data.idDocumentUrl) await assertOwnedUploadReference(data.idDocumentUrl,userId,'rider-document','document','Rider identity document',client);
+    if (data.licenseDocumentUrl !== undefined && data.licenseDocumentUrl) await assertOwnedUploadReference(data.licenseDocumentUrl,userId,'license-document','document','Rider driving licence',client);
+    if (data.vehiclePhotoUrl !== undefined && data.vehiclePhotoUrl) await assertOwnedUploadReference(data.vehiclePhotoUrl,userId,'rider-photo','image','Rider vehicle photo',client);
     const {rows:[application]}=await client.query('SELECT * FROM riders WHERE user_id=$1 FOR UPDATE',[userId]);
     if(!application) throw new AppError('Rider application not found.',404,'RIDER_NOT_FOUND');
     if(kycUpdate && application.kyc_status!=='pending') throw new AppError('KYC documents can only be changed while your application is pending Admin review.',403,'KYC_UPDATE_NOT_ALLOWED');
