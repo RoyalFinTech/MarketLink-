@@ -544,3 +544,9 @@ assert.match(frontendShell, /share=vendor|searchParams\.get\('share'\)[\s\S]{0,4
 assert.match(frontendShell, /if\(vendorShare\)[\s\S]*?S\.referredAffiliateCode=null[\s\S]*?localStorage\.removeItem\(affiliateStorageKey\(\)\)/, 'Vendor share links must clear stale affiliate attribution');
 assert.match(premiumBundle, /async function openProduct\(id,expectedVendorId\)/, 'Product deep links must accept an expected vendor owner');
 assert.match(premiumBundle, /p\.vendor_id\|\|p\.vendorId\|\|''\)!==String\(expectedVendorId\)/, 'Vendor share links must verify the product belongs to the named vendor');
+
+assert.match(premiumJs, /ml-public-vendor-logo-wrap[\s\S]*?ml-public-vendor-logo-fallback/, 'Product details must show a vendor identity fallback when the saved shop logo is missing or fails to load');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /\.ml-public-vendor-logo-fallback[\\s\\S]*?\.is-visible/, 'Product detail vendor identity fallback must preserve its 52px visual slot');
+assert.match(premiumJs, /ml-public-vendor-meta-title[\s\S]*?Store location/, 'Product detail vendor metadata must use theme-aware semantic classes');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#app\.lm \.ml-public-vendor-identity b[\s\S]*?#172B38/, 'Public vendor identity must use readable daylight-mode text colors');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#app\.lm \.ml-public-vendor-identity small[\s\S]*?#526975/, 'Public vendor secondary text must remain readable in daylight mode');
