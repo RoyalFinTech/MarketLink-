@@ -2,7 +2,7 @@ jest.mock('../../config/db',()=>({query:jest.fn(),withTransaction:jest.fn()}));
 jest.mock('../../utils/logger',()=>({info:jest.fn(),warn:jest.fn(),error:jest.fn()}));
 
 const {query,withTransaction}=require('../../config/db');
-const {getProfile,addAddress,updateAddress,getWishlist}=require('./service');
+const {getProfile,updateProfile,addAddress,updateAddress,getWishlist}=require('./service');
 
 describe('customer profile photo persistence',()=>{
  const customerId='77777777-7777-4777-8777-777777777777';
@@ -15,6 +15,39 @@ describe('customer profile photo persistence',()=>{
   expect(query.mock.calls[0][0]).toContain('SELECT c.*');
   expect(query.mock.calls[0][1]).toEqual([customerId]);
  });
+
+ test('validates and share-locks an owned profile-photo upload in the profile update transaction',async()=>{
+  const photoUrl='https://api.marketlink.test/api/v1/uploads/66666666-6666-4666-8666-666666666666/profile-content';
+  const clientQuery=jest.fn()
+   .mockResolvedValueOnce({rows:[{id:'66666666-6666-4666-8666-666666666666',uploaded_by:customerId,purpose:'profile-photo',file_type:'image',deleted_at:null,file_url:photoUrl}]})
+   .mockResolvedValueOnce({rows:[]});
+  withTransaction.mockImplementation(callback=>callback({query:clientQuery}));
+  query.mockResolvedValueOnce({rows:[{user_id:customerId,profile_photo_url:photoUrl}]});
+  await updateProfile(customerId,{profilePhotoUrl:photoUrl});
+  expect(clientQuery.mock.calls[0][0]).toContain('FROM file_uploads WHERE id=$1 AND deleted_at IS NULL LIMIT 1 FOR SHARE');
+  expect(clientQuery.mock.calls[1][0]).toContain('UPDATE customers SET profile_photo_url');
+  expect(clientQuery.mock.calls[1][1]).toEqual([photoUrl,customerId]);
+ });
+ test('rejects a profile-photo upload owned by another account before changing the profile',async()=>{
+  const photoUrl='https://api.marketlink.test/api/v1/uploads/66666666-6666-4666-8666-666666666666/profile-content';
+  const clientQuery=jest.fn().mockResolvedValueOnce({rows:[{id:'66666666-6666-4666-8666-666666666666',uploaded_by:'99999999-9999-4999-8999-999999999999',purpose:'profile-photo',file_type:'image',deleted_at:null,file_url:photoUrl}]});
+  withTransaction.mockImplementation(callback=>callback({query:clientQuery}));
+  await expect(updateProfile(customerId,{profilePhotoUrl:photoUrl})).rejects.toMatchObject({statusCode:403,code:'UPLOAD_NOT_OWNED'});
+  expect(clientQuery).toHaveBeenCalledTimes(1);
+ });
+ test('rejects wrong-purpose and non-image uploads as customer profile photos',async()=>{
+  const photoUrl='https://api.marketlink.test/api/v1/uploads/66666666-6666-4666-8666-666666666666/profile-content';
+  for (const upload of [
+   {uploaded_by:customerId,purpose:'vendor-logo',file_type:'image'},
+   {uploaded_by:customerId,purpose:'profile-photo',file_type:'document'},
+  ]) {
+   const clientQuery=jest.fn().mockResolvedValueOnce({rows:[{id:'66666666-6666-4666-8666-666666666666',...upload,deleted_at:null,file_url:photoUrl}]});
+   withTransaction.mockImplementation(callback=>callback({query:clientQuery}));
+   await expect(updateProfile(customerId,{profilePhotoUrl:photoUrl})).rejects.toMatchObject({statusCode:400});
+   expect(clientQuery).toHaveBeenCalledTimes(1);
+  }
+ });
+
 });
 
 describe('customer wishlist price privacy',()=>{

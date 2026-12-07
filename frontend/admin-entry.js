@@ -384,6 +384,167 @@
       (rows.length?'<div class="ml-profile-card">'+rows.map(function(x){return '<div class="ml-profile-row"><div class="ico">🛡️</div><div class="copy"><b>'+adminSafe(x.action||'Admin action')+'</b><span>'+adminSafe(x.actor_name||x.actor_id||'Administrator')+' · '+adminSafe(x.entity_type||'system')+'</span><small>'+adminSafe(x.created_at?new Date(x.created_at).toLocaleString():'')+'</small></div></div>';}).join('')+'</div>':'<div class="ml-empty"><b>No audit entries</b><span>No administrative activity was returned.</span></div>')+'</div>';
     }catch(e){root.innerHTML='<div class="ml-empty"><b>Audit trail unavailable</b><span>'+adminSafe(e.error||e.message||'Could not load audit records.')+'</span></div>';}
   }
+  // Load every server-paginated review page so Admin queues never silently
+  // hide pending applications after an arbitrary first-page limit.
+  async function adminLoadAllPages(path,limit){
+    var base=String(path||'').replace(/([?&])page=\d+/,'$1').replace(/([?&])limit=\d+/,'$1').replace(/[?&]$/,'');
+    var separator=base.indexOf('?')>=0?'&':'?';
+    var first=await adminRequest(base+separator+'page=1&limit='+limit,'GET')||{};
+    var items=Array.isArray(first.items)?first.items.slice():[];
+    var total=Number(first.total);
+    var totalPages=Number(first.totalPages)||Math.max(1,Math.ceil((Number.isFinite(total)&&total>=0?total:items.length)/limit));
+    for(var page=2;page<=totalPages;page++){
+      var next=await adminRequest(base+separator+'page='+page+'&limit='+limit,'GET')||{};
+      if(Array.isArray(next.items))items=items.concat(next.items);
+    }
+    first.items=items;
+    return first;
+  }
+
+  async function adminApprovalControlsView(){
+    var root=document.getElementById('adash-body');if(!root)return;
+    root.innerHTML='<div class="ml-premium-home"><h3>Application & product approvals</h3><p>Loading approval controls…</p></div>';
+    try{
+      var p=await adminRequest('/admin/approval-controls','GET')||{};
+      var pendingResult=await adminLoadAllPages('/admin/vendor-product-pricing?status=pending_review',50)||{};
+      var pendingProducts=Array.isArray(pendingResult.items)?pendingResult.items:[];
+      var categoryResult=await adminRequest('/categories?page=1&limit=100','GET')||{};
+      var activeCategories=Array.isArray(categoryResult.items)?categoryResult.items:[];
+      var vendorQueue=await adminLoadAllPages('/vendors/admin/applications?kycStatus=pending',50)||{};
+      var riderQueue=await adminLoadAllPages('/riders/admin/applications?kycStatus=pending',50)||{};
+      var pendingVendors=Array.isArray(vendorQueue.items)?vendorQueue.items:[];
+      var pendingRiders=Array.isArray(riderQueue.items)?riderQueue.items:[];
+      function docLink(url,label,fileId){
+        url=String(url||'');
+        var match=url.match(/\/uploads\/([0-9a-f-]{36})\/content(?:$|[?#])/i);
+        var id=String(fileId||(match&&match[1])||'');
+        if(!/^[0-9a-f-]{36}$/i.test(id))return '<span>'+label+': Not supplied or unavailable</span>';
+        return '<button type="button" class="ml-btn ml-btn-secondary" data-file-id="'+id+'" data-file-label="'+adminSafe(label)+'" onclick="window.__ML_ADMIN_VIEW_AFFILIATE_DOC(this.dataset.fileId,this.dataset.fileLabel)">'+label+'</button>';
+      }
+      function switchCard(id,title,description){return '<label class="ml-profile-card" style="display:flex;gap:13px;align-items:flex-start;padding:16px;margin:10px 0;cursor:pointer"><input type="checkbox" id="ml-approval-'+id+'" '+(p[id]===true?'checked':'')+' style="width:20px;height:20px;flex:0 0 auto;margin-top:2px"><span style="display:block"><b>'+title+'</b><small style="display:block;color:var(--mu);margin-top:5px;line-height:1.5">'+description+'</small></span></label>';}
+      root.innerHTML='<div class="ml-premium-home">'+
+        '<div class="ml-eyebrow">MARKETPLACE GOVERNANCE</div><div class="ml-section-head"><div><h3>Application & product approvals</h3><p style="color:var(--mu);margin:5px 0">Each switch controls the automatic decision path. It never bypasses the screening checks.</p></div><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_APPROVAL_CONTROLS()">↻ Refresh</button></div>'+
+        '<div class="ml-stat-grid"><div class="ml-stat"><div class="ml-stat-label">Vendor auto-approval</div><div class="ml-stat-value">'+(p.vendorAutoApprove?'ON':'OFF')+'</div></div><div class="ml-stat"><div class="ml-stat-label">Rider auto-approval</div><div class="ml-stat-value">'+(p.riderAutoApprove?'ON':'OFF')+'</div></div><div class="ml-stat"><div class="ml-stat-label">Product auto-approval</div><div class="ml-stat-value">'+(p.productAutoApprove?'ON':'OFF')+'</div></div></div>'+
+        '<div class="ml-profile-card" style="padding:16px;margin-top:14px"><h4 style="margin:0 0 5px">Vendor & rider applications</h4><p style="color:var(--mu);margin:0">Only complete submissions that pass required-field and consistency screening can be auto-approved. Missing or uncertain documents remain pending for Admin inspection.</p>'+
+        switchCard('vendorAutoApprove','Vendor auto-approval','When enabled, a vendor application is approved automatically only when all required checks pass. Possible duplicate identity records remain in the review queue.')+
+        switchCard('riderAutoApprove','Rider auto-approval','When enabled, a rider application is approved automatically only when identity/licence document fields, vehicle details and contact checks pass. Possible duplicate records remain pending.')+
+        '</div><div class="ml-profile-card" style="padding:16px;margin-top:14px"><div class="ml-section-head"><div><h4 style="margin:0">Vendor credential review</h4><p style="color:var(--mu);margin:5px 0">Private application details are visible to authorised Admins only.</p></div><b>'+pendingVendors.length+' pending</b></div>'+
+        (pendingVendors.length?'<div style="display:grid;gap:12px;margin-top:12px">'+pendingVendors.map(function(v){var photo='';var correctionState=String(v.kyc_correction_state||'none');var approvalBlocked=correctionState==='requested';var correctionLabel=correctionState==='requested'?'Awaiting applicant correction':correctionState==='resubmitted'?'Applicant resubmitted — Admin review required':'No correction requested';return '<article style="padding:13px;border:1px solid var(--bd);border-radius:12px"><div style="display:flex;gap:12px;align-items:flex-start">'+(photo?'<img src="'+adminSafe(photo)+'" alt="Vendor shop photo" style="width:76px;height:76px;object-fit:cover;border-radius:9px">':'<div style="width:76px;height:76px;display:grid;place-items:center;background:var(--sf);border-radius:9px">🏪</div>')+'<div style="min-width:0;flex:1"><b>'+adminSafe(v.business_name||'Unnamed business')+'</b><small style="display:block;color:var(--mu)">'+adminSafe(v.owner_name||'Applicant')+' · '+adminSafe(v.business_category||'Category not provided')+'</small><small style="display:block;color:var(--mu)">'+adminSafe(v.business_address||'Address not provided')+'</small><small style="display:block;color:var(--mu)">Phone: '+adminSafe(v.business_phone||v.owner_phone||'Not provided')+' · National ID: '+adminSafe(v.national_id||'Not provided')+'</small><small style="display:block;color:var(--mu);margin-top:4px">Correction status: '+adminSafe(correctionLabel)+'</small>'+(v.kyc_notes?'<small style="display:block;color:var(--mu);margin-top:4px">Last Admin note: '+adminSafe(v.kyc_notes)+'</small>':'')+'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:7px">'+docLink(v.id_document_url,'Open identity document',v.id_document_file_id)+' '+docLink(v.shop_photo_url,'Open shop photo',v.shop_photo_file_id)+'</div></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px"><button class="ml-btn ml-btn-primary" '+(approvalBlocked?'disabled title="Wait for the applicant to resubmit the requested correction."':'')+' onclick="window.__ML_ADMIN_KYC_ACTION(\'vendor\',\''+adminSafe(v.user_id)+'\',\'approve\')">Approve</button><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_KYC_ACTION(\'vendor\',\''+adminSafe(v.user_id)+'\',\'correction\')">Request correction</button><button class="ml-btn ml-btn-danger" onclick="window.__ML_ADMIN_KYC_ACTION(\'vendor\',\''+adminSafe(v.user_id)+'\',\'reject\')">Reject</button></div></article>';}).join('')+'</div>':'<div class="ml-empty" style="margin-top:12px"><b>No vendor applications awaiting review</b></div>')+
+        '</div><div class="ml-profile-card" style="padding:16px;margin-top:14px"><div class="ml-section-head"><div><h4 style="margin:0">Rider credential review</h4><p style="color:var(--mu);margin:5px 0">Check identity, licence and vehicle documents before approving.</p></div><b>'+pendingRiders.length+' pending</b></div>'+
+        (pendingRiders.length?'<div style="display:grid;gap:12px;margin-top:12px">'+pendingRiders.map(function(v){var photo='';var correctionState=String(v.kyc_correction_state||'none');var approvalBlocked=correctionState==='requested';var correctionLabel=correctionState==='requested'?'Awaiting applicant correction':correctionState==='resubmitted'?'Applicant resubmitted — Admin review required':'No correction requested';return '<article style="padding:13px;border:1px solid var(--bd);border-radius:12px"><div style="display:flex;gap:12px;align-items:flex-start">'+(photo?'<img src="'+adminSafe(photo)+'" alt="Rider vehicle photo" style="width:76px;height:76px;object-fit:cover;border-radius:9px">':'<div style="width:76px;height:76px;display:grid;place-items:center;background:var(--sf);border-radius:9px">🛵</div>')+'<div style="min-width:0;flex:1"><b>'+adminSafe(v.full_name||'Rider applicant')+'</b><small style="display:block;color:var(--mu)">'+adminSafe(v.vehicle_type||'Vehicle not supplied')+' · Plate: '+adminSafe(v.plate_number||'Not supplied')+'</small><small style="display:block;color:var(--mu)">Mobile: '+adminSafe(v.mobile_number||v.phone||'Not supplied')+' · National ID: '+adminSafe(v.national_id||'Not supplied')+'</small><small style="display:block;color:var(--mu)">Licence number: '+adminSafe(v.license_number||'Not supplied')+' · Zone: '+adminSafe(v.delivery_zone||'Not supplied')+'</small><small style="display:block;color:var(--mu);margin-top:4px">Correction status: '+adminSafe(correctionLabel)+'</small>'+(v.kyc_notes?'<small style="display:block;color:var(--mu);margin-top:4px">Last Admin note: '+adminSafe(v.kyc_notes)+'</small>':'')+'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:7px">'+docLink(v.id_document_url,'Open identity document',v.id_document_file_id)+' '+docLink(v.license_document_url,'Open driving licence',v.license_document_file_id)+' '+docLink(v.vehicle_photo_url,'Open vehicle photo',v.vehicle_photo_file_id)+'</div></div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px"><button class="ml-btn ml-btn-primary" '+(approvalBlocked?'disabled title="Wait for the applicant to resubmit the requested correction."':'')+' onclick="window.__ML_ADMIN_KYC_ACTION(\'rider\',\''+adminSafe(v.user_id)+'\',\'approve\')">Approve</button><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_KYC_ACTION(\'rider\',\''+adminSafe(v.user_id)+'\',\'correction\')">Request correction</button><button class="ml-btn ml-btn-danger" onclick="window.__ML_ADMIN_KYC_ACTION(\'rider\',\''+adminSafe(v.user_id)+'\',\'reject\')">Reject</button></div></article>';}).join('')+'</div>':'<div class="ml-empty" style="margin-top:12px"><b>No rider applications awaiting review</b></div>')+
+        '</div><div class="ml-profile-card" style="padding:16px;margin-top:14px"><h4 style="margin:0 0 5px">Product listings</h4><p style="color:var(--mu);margin:0">Auto-approval requires an active category, product image, valid name and price, sensible old-price relationship and description. Possible duplicates remain pending.</p>'+
+        switchCard('productAutoApprove','Product auto-approval','Approve only product listings that pass all automated screening checks. Admin review remains available for pending listings.')+
+        '</div><div class="ml-profile-card" style="padding:16px;margin-top:14px"><div class="ml-section-head"><div><h4 style="margin:0">Pending product listings</h4><p style="color:var(--mu);margin:5px 0">Inspect the submitted photo, category and price before approving or rejecting.</p></div><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_APPROVAL_CONTROLS()">Refresh</button></div>'+
+        (pendingProducts.length?'<div style="display:grid;gap:12px;margin-top:12px">'+pendingProducts.map(function(x){var img=String(x.image_url||'');if(!/^https:\/\//i.test(img))img='';return '<article style="display:flex;gap:12px;padding:12px;border:1px solid var(--bd);border-radius:14px;align-items:flex-start"><div style="width:88px;height:88px;flex:0 0 88px;border-radius:10px;overflow:hidden;background:var(--sf)">'+(img?'<img src="'+adminSafe(img)+'" alt="Product photo" style="width:100%;height:100%;object-fit:cover" loading="lazy" onerror="this.style.display=\'none\'">':'<div style="display:grid;place-items:center;height:100%;font-size:25px">📦</div>')+'</div><div style="min-width:0;flex:1"><b>'+adminSafe(x.name||'Untitled product')+'</b><small style="display:block;color:var(--mu);margin-top:3px">'+adminSafe(x.vendor_name||'Vendor')+' · '+adminSafe(x.category_name||'Category not set')+'</small><div style="margin-top:6px;font-weight:800">D'+Number(x.vendor_listed_price||0).toFixed(2)+(x.compare_at_price!=null&&Number(x.compare_at_price)>Number(x.vendor_listed_price)?' <s style="color:var(--mu);font-weight:500">D'+Number(x.compare_at_price).toFixed(2)+'</s>':'')+'</div><small style="display:block;color:var(--mu);margin-top:4px">'+adminSafe(x.description||'No description supplied')+'</small><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px"><select id="ml-product-category-'+adminSafe(x.id)+'" aria-label="Correct product category" style="max-width:210px"><option value="">Keep current category</option>'+activeCategories.map(function(cat){return '<option value="'+adminSafe(cat.id)+'" '+(String(cat.id)===String(x.category_id)?'selected':'')+'>'+adminSafe(cat.name)+'</option>';}).join('')+'</select><input id="ml-product-price-'+adminSafe(x.id)+'" type="number" min="0.01" step="0.01" value="'+Number(x.vendor_listed_price||0).toFixed(2)+'" aria-label="Correct selling price" title="Selling price" style="width:120px"><input id="ml-product-old-price-'+adminSafe(x.id)+'" type="number" min="0" step="0.01" value="'+(x.compare_at_price==null?'':Number(x.compare_at_price).toFixed(2))+'" aria-label="Correct old price (optional)" placeholder="Old price" title="Old price (optional)" style="width:120px"><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_PRODUCT_EDIT(\''+adminSafe(x.id)+'\')">Save corrections</button></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px"><button class="ml-btn ml-btn-primary" onclick="window.__ML_ADMIN_PRODUCT_REVIEW(\''+adminSafe(x.id)+'\',\'active\')">Approve</button><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_PRODUCT_REVIEW(\''+adminSafe(x.id)+'\',\'rejected\')">Reject</button></div></div></article>';}).join('')+'</div>':'<div class="ml-empty" style="margin-top:12px"><b>No pending product listings</b><span>New product submissions awaiting review will appear here.</span></div>')+
+        '</div><div class="ml-profile-card" style="padding:16px;margin-top:14px;border-color:rgba(217,154,42,.55)"><h4 style="margin:0 0 5px">Affiliate marketer applications</h4><p style="margin:0;color:var(--mu)">Manual approval only. This rule is enforced by the backend and cannot be enabled from this screen.</p><div style="margin-top:9px;font-weight:800;color:var(--tx)">Auto-approval: OFF · Locked</div></div>'+
+        '<div class="ml-profile-card" style="padding:14px;margin-top:14px"><p style="margin:0 0 12px;color:var(--mu)">Important: automated checks do not prove that government IDs, driving licences, business documents or vehicle documents are genuine. Admin verification is still required where authenticity is uncertain.</p><button class="ml-btn ml-btn-primary" id="ml-approval-controls-save" onclick="window.__ML_ADMIN_APPROVAL_CONTROLS_SAVE()">Save approval controls</button></div>'+
+        '<small style="display:block;color:var(--mu);margin-top:10px">Last updated: '+adminSafe(p.updatedAt?new Date(p.updatedAt).toLocaleString():'Not yet changed')+'</small></div>';
+    }catch(e){root.innerHTML='<div class="ml-empty"><b>Approval controls unavailable</b><span>'+adminSafe(e.message||'Could not load approval settings.')+'</span><button class="ml-btn ml-btn-primary" style="margin-top:10px" onclick="window.__ML_ADMIN_APPROVAL_CONTROLS()">Retry</button></div>';}
+  }
+
+  async function adminCredentialVerificationView(){
+    var root=document.getElementById('adash-body');if(!root)return;
+    root.innerHTML='<div class="ml-premium-home"><h3>Credential verification</h3><p>Loading auto-approved vendor and rider credentials…</p></div>';
+    try{
+      var result=await adminLoadAllPages('/admin/credential-verifications',100)||{};
+      var rows=Array.isArray(result.items)?result.items:[];
+      function secureDoc(url,label,fileId){
+        var match=String(url||'').match(/\/uploads\/([0-9a-f-]{36})\/content(?:$|[?#])/i);
+        var id=String(fileId||(match&&match[1])||'');
+        if(!/^[0-9a-f-]{36}$/i.test(id))return '<span style="color:var(--mu);font-size:11px">'+adminSafe(label)+': unavailable</span>';
+        return '<button type="button" class="ml-btn ml-btn-secondary" style="margin:3px" onclick="window.__ML_ADMIN_VIEW_AFFILIATE_DOC(\''+id+'\',\''+adminSafe(label)+'\')">'+adminSafe(label)+'</button>';
+      }
+      root.innerHTML='<div class="ml-premium-home"><div class="ml-eyebrow">HUMAN CREDENTIAL CHECK</div><div class="ml-section-head"><div><h3>Auto-approved credentials</h3><p style="color:var(--mu);margin:5px 0">These vendors and riders passed basic screening and were auto-approved. Their identity, licence, business and vehicle documents still require an independent human check.</p></div><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CREDENTIAL_QUEUE()">↻ Refresh</button></div>'+
+        '<div class="ml-stat-grid"><div class="ml-stat"><div class="ml-stat-label">Awaiting verification</div><div class="ml-stat-value">'+rows.length+'</div></div><div class="ml-stat"><div class="ml-stat-label">Verification authority</div><div class="ml-stat-value">Admin</div></div></div>'+
+        (rows.length?rows.map(function(a){
+          var docs=secureDoc(a.id_document_url,'Identity document',a.id_document_file_id)+(a.kind==='vendor'?secureDoc(a.shop_photo_url,'Shop verification photo',a.shop_photo_file_id):secureDoc(a.license_document_url,'Driving licence',a.license_document_file_id)+secureDoc(a.vehicle_photo_url,'Vehicle verification photo',a.vehicle_photo_file_id));
+          var action=adminIsModeratorOnly()?'<span style="color:var(--mu);font-size:11px">Read-only: Admin records final verification</span>':'<button class="ml-btn ml-btn-primary" onclick="window.__ML_ADMIN_CREDENTIAL_VERIFY(\''+a.kind+'\',\''+a.applicant_id+'\')">Record human verification</button>';
+          return '<article class="ml-profile-card" style="padding:15px;margin:12px 0"><div class="ml-section-head"><div><b>'+adminSafe(a.business_or_vehicle||a.full_name||'Applicant')+'</b><p style="margin:4px 0;color:var(--mu);font-size:11px">'+(a.kind==='vendor'?'Vendor':'Rider')+' · '+adminSafe(a.full_name||'')+' · '+adminSafe(a.phone||'No phone')+'</p></div><span class="ml-access-assigned">Auto-approved</span></div>'+
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0;font-size:11px;color:var(--mu)"><span>Email: '+adminSafe(a.email||'Not supplied')+'</span><span>National ID: '+adminSafe(a.national_id||'Not supplied')+'</span><span>Address: '+adminSafe(a.address||'Not supplied')+'</span><span>Auto-approved: '+adminSafe(a.auto_approved_at?new Date(a.auto_approved_at).toLocaleString():'Date unavailable')+'</span></div>'+
+            '<div style="margin:10px 0">'+docs+'</div><div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">'+action+'</div></article>';
+        }).join(''):'<div class="ml-empty"><b>No credentials awaiting verification</b><span>New auto-approved vendor and rider applications that require a human check will appear here.</span></div>')+'</div>';
+    }catch(e){root.innerHTML='<div class="ml-empty"><b>Credential verification queue unavailable</b><span>'+adminSafe(e.message||'Could not load credential checks.')+'</span><button class="ml-btn ml-btn-primary" style="margin-top:10px" onclick="window.__ML_ADMIN_CREDENTIAL_QUEUE()">Retry</button></div>';}
+  }
+  window.__ML_ADMIN_CREDENTIAL_QUEUE=adminCredentialVerificationView;
+  window.__ML_ADMIN_CREDENTIAL_VERIFY=async function(kind,id){
+    if(adminIsModeratorOnly())return;
+    var checklist=kind==='vendor'
+      ?[{key:'identityDocument',label:'Identity document matches the applicant and is valid'},{key:'businessDetails',label:'Business name, address and registration/details are consistent'},{key:'shopEvidence',label:'Shop photo/evidence is consistent with the business'}]
+      :[{key:'identityDocument',label:'Identity document matches the rider and is valid'},{key:'licenceDocument',label:'Driving licence is valid and matches the rider'},{key:'vehicleEvidence',label:'Vehicle photo, type and registration details are consistent'}];
+    var checks={};
+    for(var i=0;i<checklist.length;i++){
+      if(!window.confirm('Credential verification ('+(i+1)+'/'+checklist.length+')\\n\\n'+checklist[i].label+'?\\n\\nChoose OK only after opening and inspecting the relevant private evidence.'))return;
+      checks[checklist[i].key]=true;
+    }
+    var notes=window.prompt('Record your findings and any reference details (20–1000 characters):');
+    if(notes===null)return;
+    if(String(notes).trim().length<20){if(window.toast)window.toast('Add detailed verification findings (at least 20 characters).','error');return;}
+    try{
+      await adminRequest('/admin/credential-verifications/'+encodeURIComponent(kind)+'/'+encodeURIComponent(id)+'/complete','POST',{notes:String(notes).trim(),checks:checks});
+      if(window.toast)window.toast('Human credential verification recorded. KYC approval status was not changed.','success');
+      await adminCredentialVerificationView();
+    }catch(e){if(window.toast)window.toast(e.message||'Could not record credential verification.','error');}
+  };
+  window.__ML_ADMIN_APPROVAL_CONTROLS=adminApprovalControlsView;
+  window.__ML_ADMIN_KYC_ACTION=async function(type,id,action){
+    var base=type==='vendor'?'/vendors/':'/riders/';
+    var message='';
+    var requiredDocuments=[];
+    if(action==='correction'){
+      var documentChoices=type==='vendor'
+        ?[{key:'id_document_url',label:'Identity document'},{key:'shop_photo_url',label:'Shop verification photo'}]
+        :[{key:'id_document_url',label:'Identity document'},{key:'license_document_url',label:'Driving licence document'},{key:'vehicle_photo_url',label:'Vehicle verification photo'}];
+      var selection=window.prompt('Which documents must the applicant replace? Enter the numbers separated by commas:\\n'+documentChoices.map(function(x,i){return (i+1)+'. '+x.label;}).join('\\n')+'\\nLeave blank to request all listed documents.');
+      if(selection===null)return;
+      requiredDocuments=selection.trim()?selection.split(',').map(function(x){var n=Number(x.trim());return Number.isInteger(n)&&documentChoices[n-1]?documentChoices[n-1].key:null;}).filter(Boolean):documentChoices.map(function(x){return x.key;});
+      if(!requiredDocuments.length||new Set(requiredDocuments).size!==requiredDocuments.length){if(window.toast)window.toast('Select valid, unique document numbers.','error');return;}
+      message=window.prompt('Explain exactly what the applicant must correct or upload:');
+      if(!message||!message.trim())return;
+    }
+    if(action==='reject'){message=window.prompt('Enter the reason for rejection:');if(!message||!message.trim())return;}
+    if(action==='approve'&&!window.confirm('Confirm that you inspected the submitted credentials and want to approve this application?'))return;
+    try{
+      if(action==='approve')await adminRequest(base+encodeURIComponent(id)+'/approve','POST',{notes:'Credentials reviewed by Admin.'});
+      else if(action==='correction')await adminRequest(base+encodeURIComponent(id)+'/request-correction','POST',{message:message.trim(),requiredDocuments:requiredDocuments});
+      else await adminRequest(base+encodeURIComponent(id)+'/reject','POST',{reason:message.trim()});
+      if(window.toast)window.toast(action==='approve'?'Application approved.':action==='correction'?'Correction request sent.':'Application rejected.','success');
+      await adminApprovalControlsView();
+    }catch(e){if(window.toast)window.toast(e.message||'Could not update this application.','error');}
+  };
+  window.__ML_ADMIN_PRODUCT_EDIT=async function(id){
+    var category=document.getElementById('ml-product-category-'+id);
+    var price=document.getElementById('ml-product-price-'+id);
+    var oldPrice=document.getElementById('ml-product-old-price-'+id);
+    var payload={price:Number(price&&price.value),compareAtPrice:oldPrice&&oldPrice.value.trim()===''?null:Number(oldPrice&&oldPrice.value)};
+    if(category&&category.value)payload.categoryId=Number(category.value);
+    if(payload.compareAtPrice!==null&&(!Number.isFinite(payload.compareAtPrice)||payload.compareAtPrice<=payload.price)){if(window.toast)window.toast('Old price must be higher than the current selling price, or left blank.','error');return;}
+    if(!Number.isFinite(payload.price)||payload.price<=0){if(window.toast)window.toast('Enter a valid selling price.','error');return;}
+    try{
+      await adminRequest('/products/'+encodeURIComponent(id),'PUT',payload);
+      if(window.toast)window.toast('Product category and price corrections saved. The listing remains pending until you approve it.','success');
+      await adminApprovalControlsView();
+    }catch(e){if(window.toast)window.toast(e.message||'Could not save product corrections.','error');}
+  };
+  window.__ML_ADMIN_PRODUCT_REVIEW=async function(id,status){
+    var verb=status==='active'?'approve':'reject';
+    if(!window.confirm('Are you sure you want to '+verb+' this product listing?'))return;
+    try{
+      await adminRequest('/products/'+encodeURIComponent(id)+'/status','PATCH',{status:status});
+      if(window.toast)window.toast(status==='active'?'Product listing approved.':'Product listing rejected.','success');
+      await adminApprovalControlsView();
+    }catch(e){if(window.toast)window.toast(e.message||'Could not update this product listing.','error');}
+  };
+  window.__ML_ADMIN_APPROVAL_CONTROLS_SAVE=async function(){
+    var ids=['vendorAutoApprove','riderAutoApprove','productAutoApprove'];
+    var payload={};ids.forEach(function(id){var el=document.getElementById('ml-approval-'+id);payload[id]=!!(el&&el.checked);});
+    var button=document.getElementById('ml-approval-controls-save');if(button){button.disabled=true;button.textContent='Saving…';}
+    try{
+      await adminRequest('/admin/approval-controls','PUT',payload);
+      if(window.toast)window.toast('Approval controls saved. Screening requirements remain enforced.','success');
+      await adminApprovalControlsView();
+    }catch(e){if(window.toast)window.toast(e.message||'Could not save approval controls.','error');if(button){button.disabled=false;button.textContent='Save approval controls';}}
+  };
+
   async function adminCommissionSettingsView(){
     var root=document.getElementById('adash-body');if(!root)return;
     root.innerHTML='<div class="ml-premium-home"><h3>Commission control</h3><p>Loading protected finance settings…</p></div>';
@@ -1280,46 +1441,167 @@
     }catch(error){root.innerHTML='<div class="ml-empty"><b>Authenticator settings unavailable</b><span>'+adminSafe(error.error||error.message||'Could not load two-factor status.')+'</span></div>';}
   }
 
-  function adminNavigate(key) {
+
+  function adminCurrentRoles() {
+    var state = window.S || {};
+    return Array.isArray(state.roles) ? state.roles.map(function (role) { return String(role).toLowerCase(); }) : [];
+  }
+  function adminIsModeratorOnly() {
+    var roles = adminCurrentRoles();
+    return roles.indexOf('moderator') !== -1 && roles.indexOf('admin') === -1 && roles.indexOf('super_admin') === -1;
+  }
+  async function adminModeratorReviewView(kind) {
+    var root = document.getElementById('adash-body');
+    if (!root) return;
+    kind = kind === 'rider' ? 'rider' : 'vendor';
+    var label = kind === 'rider' ? 'Rider' : 'Vendor';
+    root.innerHTML = '<div class="ml-premium-home"><div class="ml-eyebrow">READ-ONLY CREDENTIAL REVIEW</div><h3>' + label + ' applications</h3><p>Loading authorised applications…</p></div>';
+    try {
+      var result = await adminRequest('/' + (kind === 'rider' ? 'riders' : 'vendors') + '/admin/applications?page=1&limit=50&kycStatus=pending', 'GET') || {};
+      var rows = Array.isArray(result.items) ? result.items : Array.isArray(result.data) ? result.data : [];
+      function field(name, value) {
+        if (value === null || value === undefined || String(value).trim() === '') return '';
+        return '<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd)"><b style="flex:0 0 118px;color:var(--mu);font-size:11px">' + adminSafe(name) + '</b><span style="min-width:0;overflow-wrap:anywhere;font-size:12px">' + adminSafe(value) + '</span></div>';
+      }
+      function documentButton(url, name) {
+        if (!url) return '<span style="color:var(--mu);font-size:11px"> ' + adminSafe(name) + ': not supplied</span>';
+        return '<button type="button" class="ml-btn ml-btn-secondary" style="margin:4px 6px 0 0" data-review-url="' + adminSafe(url) + '" data-review-label="' + adminSafe(name) + '" onclick="window.__ML_MODERATOR_OPEN_DOC(this)">View ' + adminSafe(name) + '</button>';
+      }
+      var cards = rows.map(function (item) {
+        var person = kind === 'vendor' ? (item.owner_name || item.full_name || 'Applicant') : (item.full_name || item.owner_name || 'Rider applicant');
+        var details = kind === 'vendor'
+          ? field('Applicant', person) + field('Account phone', item.owner_phone || item.phone) + field('Business', item.business_name) + field('Category', item.business_category) + field('Shop phone', item.business_phone) + field('Address', item.business_address) + field('National ID', item.national_id)
+          : field('Applicant', person) + field('Phone', item.mobile_number || item.phone) + field('Address', item.address) + field('Vehicle', item.vehicle_type) + field('Plate number', item.plate_number) + field('Licence number', item.license_number) + field('Delivery zone', item.delivery_zone) + field('National ID', item.national_id);
+        details += field('Correction status', item.kyc_correction_state || 'Not requested') + field('Admin note', item.kyc_notes || '');
+        var docs = kind === 'vendor'
+          ? documentButton(item.id_document_url, 'Identity document') + documentButton(item.shop_photo_url, 'Shop verification photo')
+          : documentButton(item.id_document_url, 'Identity document') + documentButton(item.license_document_url, 'Driving licence') + documentButton(item.vehicle_photo_url, 'Vehicle verification photo');
+        var id = item.user_id || item.id;
+        return '<article class="ml-profile-card" style="padding:16px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>' + adminSafe(kind === 'vendor' ? (item.business_name || person) : person) + '</b><small style="display:block;color:var(--mu);margin-top:4px">' + adminSafe(item.kyc_status || 'Pending review') + '</small></div><span class="badge" style="font-size:10px">Review only</span></div><div style="margin-top:10px">' + details + '</div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">' + docs + '</div><div style="margin-top:14px"><button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_MODERATOR_REQUEST_CORRECTION(\'' + adminSafe(kind) + '\',\'' + adminSafe(id) + '\')">Request correction</button></div></article>';
+      }).join('');
+      root.innerHTML = '<div class="ml-premium-home"><div class="ml-eyebrow">MODERATOR WORKSPACE</div><div class="ml-section-head"><div><h3>' + label + ' credential review</h3><p style="color:var(--mu);margin:5px 0">Inspect submitted information and documents. Moderators cannot approve or reject applications.</p></div><button class="ml-btn ml-btn-secondary" onclick="window.__ML_MODERATOR_REFRESH(\'' + kind + '\')">Refresh</button></div><div class="ml-stat-grid"><div class="ml-stat"><div class="ml-stat-label">Applications awaiting review</div><div class="ml-stat-value">' + rows.length + '</div></div><div class="ml-stat"><div class="ml-stat-label">Decision permissions</div><div class="ml-stat-value" style="font-size:16px">Read-only</div></div></div><div style="display:grid;gap:12px;margin-top:14px">' + (cards || '<div class="ml-empty"><b>No ' + label.toLowerCase() + ' applications awaiting review</b><span>New pending applications will appear here.</span></div>') + '</div></div>';
+    } catch (error) {
+      root.innerHTML = '<div class="ml-empty"><b>Application queue unavailable</b><span>' + adminSafe(error.message || 'Could not load authorised applications.') + '</span><button class="ml-btn ml-btn-secondary" style="margin-top:10px" onclick="window.__ML_MODERATOR_REFRESH(\'' + kind + '\')">Retry</button></div>';
+    }
+  }
+  window.__ML_MODERATOR_REFRESH = adminModeratorReviewView;
+  window.__ML_MODERATOR_OPEN_DOC = function (button) {
+    if (!button || !button.dataset.reviewUrl) return;
     var api = window.ML_Premium || {};
-    var routes = {
-      overview: function () { if (api.adminRefresh) api.adminRefresh(); },
-      dispatch: adminSmartRiderDispatchView,
-      audit: adminAuditView,
-      support: adminSupportQueue,
-      chat: adminChatView,
-      communications: adminCampaignView,
-      crm: adminCrmView,
-      access: adminAccessManagement,
-      security: adminTwoFactorView,
+    if (typeof api.viewApplicationDocument !== 'function') { if (window.toast) window.toast('Secure document viewer is unavailable.', 'error'); return; }
+    api.viewApplicationDocument(button.dataset.reviewUrl, button.dataset.reviewLabel || 'Application document');
+  };
+  window.__ML_MODERATOR_REQUEST_CORRECTION = async function (kind, id) {
+    var choices = kind === 'vendor'
+      ? [{key:'id_document_url',label:'Identity document'},{key:'shop_photo_url',label:'Shop verification photo'}]
+      : [{key:'id_document_url',label:'Identity document'},{key:'license_document_url',label:'Driving licence'},{key:'vehicle_photo_url',label:'Vehicle verification photo'}];
+    var selection = window.prompt('Enter the numbers of documents to replace, separated by commas:\n' + choices.map(function (item, index) { return (index + 1) + '. ' + item.label; }).join('\n') + '\nLeave blank to request all listed documents.');
+    if (selection === null) return;
+    var required = selection.trim() ? selection.split(',').map(function (value) { var index = Number(value.trim()) - 1; return Number.isInteger(index) && choices[index] ? choices[index].key : null; }).filter(Boolean) : choices.map(function (item) { return item.key; });
+    if (!required.length || new Set(required).size !== required.length) { if (window.toast) window.toast('Choose valid, unique document numbers.', 'error'); return; }
+    var message = window.prompt('Explain clearly what the applicant must correct or upload:');
+    if (!message || !message.trim()) return;
+    try {
+      await adminRequest('/' + (kind === 'rider' ? 'riders' : 'vendors') + '/' + encodeURIComponent(id) + '/request-correction', 'POST', {message:message.trim(), requiredDocuments:required});
+      if (window.toast) window.toast('Correction request sent. No approval decision was made.', 'success');
+      await adminModeratorReviewView(kind);
+    } catch (error) {
+      if (window.toast) window.toast(error.message || 'Could not send the correction request.', 'error');
+    }
+  };
+  function applyAdminRoleWorkspace(shell) {
+    if (!shell || !adminIsModeratorOnly()) return;
+    var nav = shell.querySelector('.ml-admin-nav');
+    var drawer = shell.querySelector('.ml-admin-drawer-links');
+    var mobile = shell.querySelector('.ml-admin-mobilebar');
+    var links = '<button data-ml-admin-route="moderatorVendors" class="is-active"><span>🏪</span>Vendor credential review</button><button data-ml-admin-route="moderatorRiders"><span>🛵</span>Rider credential review</button>';
+    if (nav) nav.innerHTML = '<div class="ml-admin-side-label">REVIEW WORKSPACE</div>' + links;
+    if (drawer) drawer.innerHTML = links;
+    if (mobile) mobile.innerHTML = '<button data-ml-admin-route="moderatorVendors" class="is-active"><b>🏪</b><span>Vendors</span></button><button data-ml-admin-route="moderatorRiders"><b>🛵</b><span>Riders</span></button><button id="ml-admin-more"><b>🧭</b><span>Menu</span></button>';
+    var title = shell.querySelector('.ml-admin-pagehead h1');
+    var subtitle = shell.querySelector('.ml-admin-pagehead p');
+    var crumb = shell.querySelector('.ml-admin-crumb b');
+    var refresh = shell.querySelector('#ml-admin-refresh');
+    if (title) title.textContent = 'Moderator review';
+    if (subtitle) subtitle.textContent = 'Review vendor and rider credentials and request corrections.';
+    if (crumb) crumb.textContent = '/ Moderator workspace';
+    if (refresh) refresh.style.display = 'none';
+    var drawerFoot = shell.querySelector('.ml-admin-drawer-foot');
+    if (drawerFoot) drawerFoot.textContent = 'Read-only credential review · Royal FinTech Company';
+  }
+
+  var mlAdminActiveRoute = 'overview';
+  var mlAdminRouteTitles = {
+    overview:'Overview',moderatorVendors:'Vendor credential review',moderatorRiders:'Rider credential review',
+    dispatch:'Smart Rider Dispatcher',approvals:'Application & product approvals',credentialVerification:'Credential verification',
+    audit:'Audit trail',support:'Support desk',chat:'Customer chat',communications:'Communications',crm:'CRM directory',
+    access:'Staff & access',security:'Two-Factor Authenticator',settings:'System settings',vendors:'Vendor approvals',
+    riders:'Rider approvals',promotions:'Promotions',affiliates:'Affiliate partners',affiliateApplications:'Affiliate Marketer KYC',
+    reviews:'Reviews & ratings',analytics:'Analytics',revenue:'Revenue reports',payouts:'Withdrawals',
+    reconciliation:'Financial reconciliation',commission:'Commission control',pricing:'Pricing & overrides',
+    ledger:'DAHA ledger',exceptions:'Payment exceptions',users:'Users',ai:'AI operations'
+  };
+  function adminRouteAction(key) {
+    var api = window.ML_Premium || {};
+    var actions = {
+      overview: function () { if (adminIsModeratorOnly()) return adminModeratorReviewView('vendor'); if (typeof api.adminRefresh !== 'function') throw new Error('The Admin overview module is not ready. Reload the Admin portal and try again.'); return api.adminRefresh(); },
+      moderatorVendors: function () { return adminModeratorReviewView('vendor'); },
+      moderatorRiders: function () { return adminModeratorReviewView('rider'); },
+      dispatch: adminSmartRiderDispatchView, approvals: adminApprovalControlsView,
+      credentialVerification: adminCredentialVerificationView, audit: adminAuditView,
+      support: adminSupportQueue, chat: adminChatView, communications: adminCampaignView,
+      crm: adminCrmView, access: adminAccessManagement, security: adminTwoFactorView,
       settings: adminSettingsView,
-      vendors: function () { if (api.adminApprovals) api.adminApprovals('vendor'); },
-      riders: function () { if (api.adminApprovals) api.adminApprovals('rider'); },
-      promotions: adminPromotionsView,
-      affiliates: adminAffiliateDirectory,
-      affiliateApplications: adminAffiliateMarketerQueue,
-      reviews: adminReviewsView,
-      analytics: function () { if (api.refreshAdminAnalytics) api.refreshAdminAnalytics(); },
-      revenue: function () { if (api.refreshAdminRevenue) api.refreshAdminRevenue(); },
-      payouts: function () { if (api.refreshAdminPayouts) api.refreshAdminPayouts(); },
-      reconciliation: function () { if (api.refreshFinancialReconciliation) api.refreshFinancialReconciliation(); },
-      commission: adminCommissionSettingsView,
-      pricing: adminPricingManagementView,
-      ledger: function () { if (api.refreshAdminTransactions) api.refreshAdminTransactions(1); },
-      exceptions: function () { if (api.refreshAdminFailedPayments) api.refreshAdminFailedPayments(1); },
-      users: function () { if (api.adminUsers) api.adminUsers(); },
+      vendors: function () { if (typeof api.adminApprovals !== 'function') throw new Error('Vendor approval module is unavailable. Reload the Admin portal and try again.'); return api.adminApprovals('vendor'); },
+      riders: function () { if (typeof api.adminApprovals !== 'function') throw new Error('Rider approval module is unavailable. Reload the Admin portal and try again.'); return api.adminApprovals('rider'); },
+      promotions: adminPromotionsView, affiliates: adminAffiliateDirectory,
+      affiliateApplications: adminAffiliateMarketerQueue, reviews: adminReviewsView,
+      analytics: function () { if (typeof api.refreshAdminAnalytics !== 'function') throw new Error('Analytics module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminAnalytics(); },
+      revenue: function () { if (typeof api.refreshAdminRevenue !== 'function') throw new Error('Revenue reports module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminRevenue(); },
+      payouts: function () { if (typeof api.refreshAdminPayouts !== 'function') throw new Error('Withdrawals module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminPayouts(); },
+      reconciliation: function () { if (typeof api.refreshFinancialReconciliation !== 'function') throw new Error('Financial reconciliation module is unavailable. Reload the Admin portal and try again.'); return api.refreshFinancialReconciliation(); },
+      commission: adminCommissionSettingsView, pricing: adminPricingManagementView,
+      ledger: function () { if (typeof api.refreshAdminTransactions !== 'function') throw new Error('DAHA ledger module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminTransactions(1); },
+      exceptions: function () { if (typeof api.refreshAdminFailedPayments !== 'function') throw new Error('Payment exceptions module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminFailedPayments(1); },
+      users: function () { if (typeof api.adminUsers !== 'function') throw new Error('User directory module is unavailable. Reload the Admin portal and try again.'); return api.adminUsers(); },
       ai: adminAiTrainingView
     };
-    var pendingRoute = routes[key] ? routes[key]() : null;
+    if (adminIsModeratorOnly() && key !== 'moderatorVendors' && key !== 'moderatorRiders' && key !== 'overview') {
+      throw new Error('This page is restricted to authorised administrators.');
+    }
+    if (typeof actions[key] !== 'function') throw new Error('This Admin page is not available in the current release.');
+    return actions[key]();
+  }
+  async function adminNavigate(key) {
+    var root = document.getElementById('adash-body');
+    var title = mlAdminRouteTitles[key] || 'Admin workspace';
+    mlAdminActiveRoute = key;
     document.querySelectorAll('[data-ml-admin-route]').forEach(function (el) {
       var active = el.getAttribute('data-ml-admin-route') === key;
       el.classList.toggle('is-active', active);
       el.setAttribute('aria-current', active ? 'page' : 'false');
     });
+    var heading = document.querySelector('#ml-admin-workspace .ml-admin-pagehead h1');
+    var crumb = document.querySelector('#ml-admin-workspace .ml-admin-crumb b');
+    if (heading) heading.textContent = title;
+    if (crumb) crumb.textContent = '/ ' + title;
     var drawer = document.getElementById('ml-admin-drawer');
     if (drawer) drawer.classList.remove('is-open');
-    return pendingRoute;
+    if (root) root.innerHTML = '<div class="ml-premium-home"><div class="ml-eyebrow">MARKETLINK ADMINISTRATION</div><h3>' + adminSafe(title) + '</h3><p role="status" aria-live="polite">Loading this page from the MarketLink production services…</p><div class="ml-loading" aria-hidden="true"></div></div>';
+    try {
+      await Promise.resolve().then(function () { return adminRouteAction(key); });
+    } catch (error) {
+      if (root && mlAdminActiveRoute === key) {
+        var message = String(error && (error.message || error.error) || 'The page could not be loaded.');
+        root.innerHTML = '<div class="ml-premium-home"><div class="ml-empty" role="alert"><b>' + adminSafe(title) + ' could not load</b><span>' + adminSafe(message) + '</span><button type="button" class="ml-btn ml-btn-primary" style="margin-top:12px" onclick="window.__ML_ADMIN_RETRY_ROUTE()">Retry page</button></div></div>';
+      }
+      if (window.console && console.error) console.error('[MarketLink Admin] Page load failed (' + key + '):', error);
+      if (typeof window.toast === 'function') window.toast((error && error.message) || (title + ' could not load.'), 'error');
+      return false;
+    }
+    return true;
   }
+  window.__ML_ADMIN_RETRY_ROUTE = function () { return adminNavigate(mlAdminActiveRoute || 'overview'); };
 
   function applyAdminTheme(){
     var root=document.getElementById('ml-admin-workspace');if(!root)return;
@@ -1344,6 +1626,7 @@
     if (mounted) {
       var mountedContent = mounted.querySelector('#ml-admin-content');
       if (mountedContent && body.parentNode !== mountedContent) mountedContent.appendChild(body);
+      applyAdminRoleWorkspace(mounted);
       applyAdminTheme();
       tab.setAttribute('data-ml-admin-workspace', '1');
       tab.style.cssText = 'display:block!important;position:relative!important;inset:auto!important;float:none!important;clear:both!important;left:0!important;right:auto!important;transform:none!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important;padding:0!important;height:auto!important;min-height:100vh!important;max-height:none!important;overflow:visible!important;overflow-y:visible!important;background:#f3f6fa;';
@@ -1363,6 +1646,8 @@
       '<button data-ml-admin-route="overview" class="is-active"><span>🏠</span>Overview</button>' +
       '<button data-ml-admin-route="vendors"><span>🏪</span>Vendor approvals</button>' +
       '<button data-ml-admin-route="riders"><span>🛵</span>Rider approvals</button>' +
+      '<button data-ml-admin-route="approvals"><span>🛡️</span>Approval controls</button>' +
+      '<button data-ml-admin-route="credentialVerification"><span>🪪</span>Credential verification</button>' +
       '<button data-ml-admin-route="dispatch"><span>⏱️</span>Smart Rider Dispatcher</button>' +
       '<button data-ml-admin-route="promotions"><span>🎯</span>Promotions</button>' +
       '<button data-ml-admin-route="affiliates"><span>🔗</span>Affiliate partners</button>' +
@@ -1399,6 +1684,7 @@
     var nav = shell.querySelector('.ml-admin-nav');
     var drawerLinks = shell.querySelector('.ml-admin-drawer-links');
     drawerLinks.innerHTML = nav.innerHTML;
+    applyAdminRoleWorkspace(shell);
     applyAdminTheme();
     shell.addEventListener('click', function (event) {
       if (event.target.closest('#ml-admin-drawer-brand') || event.target.closest('#ml-admin-drawer-close')) {
@@ -1563,6 +1849,15 @@
     if (typeof window.switchTab !== 'function' || window.switchTab.__mlAdminPremiumIsolated) return;
     var originalSwitchTab = window.switchTab;
     var isolatedSwitchTab = function (tabName) {
+      if (tabName === 'admindash' && adminIsModeratorOnly()) {
+        var tabs = ['home','catpage','store','cart','orders','profile','vendordash','riderdash','admindash'];
+        tabs.forEach(function (name) { var node = document.getElementById('tab-' + name); if (node) node.style.display = name === 'admindash' ? 'block' : 'none'; });
+        var bottomNav = document.getElementById('bnav'); if (bottomNav) bottomNav.style.display = 'none';
+        if (window.S) window.S.curTab = 'admindash';
+        ensureAdminWorkspace();
+        window.setTimeout(function () { ensureAdminWorkspace(); applyAdminRoleWorkspace(document.getElementById('ml-admin-workspace')); adminNavigate('moderatorVendors'); }, 0);
+        return true;
+      }
       var result = originalSwitchTab.apply(this, arguments);
       if (tabName === 'admindash') {
         // Let the shared app update its internal tab state, then force the

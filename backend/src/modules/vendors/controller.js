@@ -66,6 +66,11 @@ exports.reject = wrap(async (req, res) => {
   res.json({ success: true, message: 'Vendor application rejected.', data: vendor });
 });
 
+exports.requestCorrection = wrap(async (req,res) => {
+  const vendor=await svc.requestCorrection(req.params.id,actor(req),req.body.message,req.body.requiredDocuments);
+  res.json({success:true,message:'Correction request sent to vendor.',data:vendor});
+});
+
 // POST /vendors/:id/suspend
 exports.suspend = wrap(async (req, res) => {
   if (!req.body.reason?.trim()) throw new AppError('Suspension reason is required.', 400, 'VALIDATION_ERROR');

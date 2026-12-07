@@ -82,9 +82,10 @@ function validateFile(file, purpose) {
   const normalizedPurpose=p.replace(/_/g,'-');
   const productImage=normalizedPurpose==='product-image';
   const vendorLogo=normalizedPurpose==='vendor-logo';
+  const vendorShopPhoto=normalizedPurpose==='vendor-shop-photo';
   const riderPhoto=normalizedPurpose==='rider-photo';
   const isDoc=p.includes('document')||p.includes('doc')||file.mimetype==='application/pdf';
-  const roleImage=productImage||vendorLogo||riderPhoto;
+  const roleImage=productImage||vendorLogo||vendorShopPhoto||riderPhoto;
   const allowed=profilePhoto?['image/jpeg','image/png']:(roleImage?['image/jpeg','image/png','image/webp']:(isDoc?ALLOWED_DOC_TYPES:ALLOWED_IMAGE_TYPES));
   const maxSize=isDoc?MAX_DOC_SIZE:MAX_IMAGE_SIZE;
   if(!allowed.includes(file.mimetype)) throw new AppError(profilePhoto?'Profile photos must be JPG/JPEG or PNG.':'This file type is not supported for this upload.',400,'INVALID_FILE_TYPE');
@@ -211,7 +212,7 @@ async function uploadSupabase(file, purpose) {
   const config = supabaseConfig();
   if (!config.url || !config.key) throw new AppError('Supabase Storage credentials are missing on the backend.', 503, 'STORAGE_NOT_CONFIGURED');
   const purposeKey=safePurpose(purpose);
-  const privateFile = purposeKey==='affiliate-selfie' || purposeKey.includes('document') || purposeKey.includes('doc') || file.mimetype === 'application/pdf';
+  const privateFile = purposeKey==='affiliate-selfie' || purposeKey==='rider-photo' || purposeKey==='vendor-shop-photo' || purposeKey.includes('document') || purposeKey.includes('doc') || file.mimetype === 'application/pdf';
   const bucket = privateFile ? config.privateBucket : config.bucket;
   await ensureBucket(config, bucket, !privateFile);
   const key = safePurpose(purpose) + '/' + Date.now() + '-' + crypto.randomUUID() + (EXT_BY_MIME[file.mimetype] || '.bin');
@@ -229,7 +230,10 @@ async function uploadSupabase(file, purpose) {
   };
 }
 async function uploadLocal(file, purpose) {
-  const uploadsDir = path.join(process.cwd(), 'uploads', safePurpose(purpose));
+  const purposeKey=safePurpose(purpose);
+  const privateFile=purposeKey==='affiliate-selfie'||purposeKey==='rider-photo'||purposeKey==='vendor-shop-photo'||purposeKey.includes('document')||purposeKey.includes('doc')||file.mimetype==='application/pdf';
+  if(privateFile) throw new AppError('Private identity and verification files cannot use publicly served local storage. Configure private database or Supabase Storage.',503,'PRIVATE_STORAGE_NOT_CONFIGURED');
+  const uploadsDir = path.join(process.cwd(), 'uploads', purposeKey);
   fs.mkdirSync(uploadsDir, {recursive:true});
   const filename = Date.now() + '-' + crypto.randomUUID() + (EXT_BY_MIME[file.mimetype] || '.bin');
   fs.writeFileSync(path.join(uploadsDir, filename), file.buffer, {flag:'wx'});
@@ -243,8 +247,8 @@ async function upload(file, purpose, uploaderId) {
   const provider=getStorageProvider();
   let stored;
   if(provider==='database') {
-    const publicBanner=['banner','vendor-logo','rider-photo','product-image'].includes(safePurpose(purpose));
-    const privateOnboardingDoc=['vendor-document','rider-document','license-document','cod-remittance-document','affiliate-document','affiliate-selfie'].includes(safePurpose(purpose));
+    const publicBanner=['banner','vendor-logo','product-image'].includes(safePurpose(purpose));
+    const privateOnboardingDoc=['vendor-document','rider-document','license-document','rider-photo','vendor-shop-photo','cod-remittance-document','affiliate-document','affiliate-selfie'].includes(safePurpose(purpose));
     if(!isProfilePhoto(purpose)&&!publicBanner&&!privateOnboardingDoc) {
       throw new AppError('Secure cloud storage is not configured for this type of file. Please contact MarketLink support.',503,'STORAGE_NOT_CONFIGURED');
     }
@@ -271,11 +275,18 @@ async function upload(file, purpose, uploaderId) {
 async function uploadProfilePhoto(file, uploaderId) {
   const uploaded = await upload(file, 'profile-photo', uploaderId);
   try {
-    const { rows:[profile] } = await query(
-      'UPDATE customers SET profile_photo_url=$1, updated_at=now() WHERE user_id=$2 RETURNING user_id',
-      [uploaded.url, uploaderId]
-    );
-    if (!profile) throw new AppError('A customer profile could not be found for this account.',404,'CUSTOMER_NOT_FOUND');
+    await withTransaction(async (client) => {
+      // Keep the upload row share-locked until the customer reference commits,
+      // matching the FOR UPDATE lock used by deletion.
+      await assertOwnedUploadReference(
+        uploaded.url, uploaderId, 'profile-photo', 'image', 'Profile photo', client
+      );
+      const { rows:[profile] } = await client.query(
+        'UPDATE customers SET profile_photo_url=$1, updated_at=now() WHERE user_id=$2 RETURNING user_id',
+        [uploaded.url, uploaderId]
+      );
+      if (!profile) throw new AppError('A customer profile could not be found for this account.',404,'CUSTOMER_NOT_FOUND');
+    });
     return Object.assign({}, uploaded, { profilePhotoUrl: uploaded.url });
   } catch (error) {
     // Do not leave an unreferenced object behind if the profile link cannot be saved.
@@ -284,21 +295,22 @@ async function uploadProfilePhoto(file, uploaderId) {
   }
 }
 
-async function assertOwnedUploadReference(url, uploaderId, expectedPurpose, expectedFileType, label) {
+async function assertOwnedUploadReference(url, uploaderId, expectedPurpose, expectedFileType, label, executor = null) {
   if (url == null || String(url).trim() === '') return null;
   const value = String(url).trim();
   let fileId = null;
   try {
     const pathname = new URL(value, publicApiBase()).pathname;
-    const parts = pathname.split('/').filter(Boolean);
-    const uploadsAt = parts.lastIndexOf('uploads');
-    if (uploadsAt >= 0 && parts[uploadsAt + 1] && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(parts[uploadsAt + 1])) {
-      fileId = parts[uploadsAt + 1];
-    }
+    const match = pathname.match(/\/uploads\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i);
+    if (match) fileId = match[1];
   } catch (e) {}
+  // When an attachment is written inside a transaction, share-lock the
+  // upload row until that reference commits. Deletion uses FOR UPDATE, so
+  // attachment and deletion now serialize on the same file row.
+  const db = executor || { query };
   const result = fileId
-    ? await query('SELECT id,uploaded_by,purpose,file_type,deleted_at,file_url FROM file_uploads WHERE id=$1 AND deleted_at IS NULL LIMIT 1', [fileId])
-    : await query('SELECT id,uploaded_by,purpose,file_type,deleted_at,file_url FROM file_uploads WHERE file_url=$1 AND deleted_at IS NULL LIMIT 1', [value]);
+    ? await db.query('SELECT id,uploaded_by,purpose,file_type,deleted_at,file_url FROM file_uploads WHERE id=$1 AND deleted_at IS NULL LIMIT 1' + (executor ? ' FOR SHARE' : ''), [fileId])
+    : await db.query('SELECT id,uploaded_by,purpose,file_type,deleted_at,file_url FROM file_uploads WHERE file_url=$1 AND deleted_at IS NULL LIMIT 1' + (executor ? ' FOR SHARE' : ''), [value]);
   const file = result.rows[0];
   if (!file) throw new AppError((label || 'Uploaded file') + ' was not found. Upload it again before submitting.', 400, 'UPLOAD_NOT_FOUND');
   if (String(file.uploaded_by) !== String(uploaderId)) {
@@ -316,10 +328,34 @@ async function assertOwnedUploadReference(url, uploaderId, expectedPurpose, expe
 }
 
 async function getPublicProfileContent(fileId) {
-  const {rows:[f]}=await query("SELECT content_bytes,content_type,purpose,file_type FROM file_uploads WHERE id=$1 AND deleted_at IS NULL",[fileId]);
-  const purpose=String(f&&f.purpose||'').toLowerCase().replace(/_/g,'-');
-  const isPublicImage=['profile-photo','profile image','avatar','banner','vendor-logo','rider-photo','product-image'].includes(purpose);
-  if(!f || !f.content_bytes || !isPublicImage || f.file_type!=='image') {
+  // A public-looking upload purpose is not sufficient: KYC uploads can share
+  // image purposes with profile artwork. Only serve an image while it is
+  // actively attached to an approved/public-facing record.
+  const {rows:[f]}=await query(
+    `SELECT f.content_bytes,f.content_type,f.purpose,f.file_type,
+      (
+        (f.purpose='vendor-logo' AND EXISTS(
+          SELECT 1 FROM vendors v WHERE v.kyc_status='approved'
+            AND v.logo_url LIKE '%' || f.id::text || '/profile-content'))
+        OR (f.purpose='banner' AND EXISTS(
+          SELECT 1 FROM vendors v WHERE v.kyc_status='approved'
+            AND v.banner_url LIKE '%' || f.id::text || '/profile-content'))
+        OR (f.purpose='profile-photo' AND (
+          EXISTS(SELECT 1 FROM customers c
+            WHERE c.profile_photo_url LIKE '%' || f.id::text || '/profile-content')
+          OR EXISTS(SELECT 1 FROM riders r WHERE r.kyc_status='approved'
+            AND r.profile_photo_url LIKE '%' || f.id::text || '/profile-content')))
+        OR (f.purpose='product-image' AND EXISTS(
+          SELECT 1 FROM product_images pi
+          JOIN products p ON p.id=pi.product_id
+          JOIN vendors v ON v.user_id=p.vendor_id
+          WHERE p.status='active' AND v.kyc_status='approved'
+            AND pi.image_url LIKE '%' || f.id::text || '/profile-content'))
+      ) AS public_linked
+     FROM file_uploads f WHERE f.id=$1 AND f.deleted_at IS NULL`,
+    [fileId]
+  );
+  if(!f || !f.content_bytes || !f.public_linked || f.file_type!=='image') {
     throw new AppError('Public image not found.',404,'FILE_NOT_FOUND');
   }
   return {buffer:f.content_bytes,contentType:f.content_type || 'image/jpeg'};
@@ -377,17 +413,19 @@ async function moderatorCanReviewKycFile(file) {
   // Moderators may review vendor/rider onboarding evidence, but must never
   // receive broad access to affiliate, customer, payout, or other private files.
   const purpose=String(file && file.purpose || '').toLowerCase().replace(/_/g,'-');
-  const allowedPurposes=['vendor-document','rider-document','license-document'];
+  const allowedPurposes=['vendor-document','rider-document','license-document','vendor-shop-photo','rider-photo'];
   if(!allowedPurposes.includes(purpose)) return false;
   const {rows:[linked]}=await query(
     `SELECT (
        EXISTS(SELECT 1 FROM vendors v WHERE
-         v.id_document_url LIKE '%' || $1 || '/content%')
+         (v.id_document_url LIKE '%' || $1 || '/content%' AND $2='vendor-document')
+         OR (v.shop_photo_url LIKE '%' || $1 || '/content%' AND $2='vendor-shop-photo'))
        OR EXISTS(SELECT 1 FROM riders r WHERE
-         r.id_document_url LIKE '%' || $1 || '/content%'
-         OR r.license_document_url LIKE '%' || $1 || '/content%')
+         (r.id_document_url LIKE '%' || $1 || '/content%' AND $2='rider-document')
+         OR (r.license_document_url LIKE '%' || $1 || '/content%' AND $2='license-document')
+         OR (r.vehicle_photo_url LIKE '%' || $1 || '/content%' AND $2='rider-photo'))
      ) AS in_use`,
-    [String(file.id)]
+    [String(file.id),purpose]
   );
   return Boolean(linked && linked.in_use);
 }
@@ -451,8 +489,9 @@ async function deleteFile(fileId, requesterId, roles) {
     if(reference && reference.in_use) throw new AppError('This receipt is attached to a cash remittance and must be retained for payment audit records.',409,'FILE_IN_USE');
     const {rows:[attached]}=await client.query(
       "SELECT (EXISTS(SELECT 1 FROM customers WHERE profile_photo_url=$2) " +
-      "OR EXISTS(SELECT 1 FROM vendors WHERE id_document_url LIKE '%' || $1 || '/content' OR shop_photo_url=$2 OR logo_url=$2) " +
+      "OR EXISTS(SELECT 1 FROM vendors WHERE id_document_url LIKE '%' || $1 || '/content' OR shop_photo_url=$2 OR logo_url=$2 OR banner_url=$2) " +
       "OR EXISTS(SELECT 1 FROM riders WHERE id_document_url LIKE '%' || $1 || '/content' OR license_document_url LIKE '%' || $1 || '/content' OR vehicle_photo_url=$2 OR profile_photo_url=$2) " +
+      "OR EXISTS(SELECT 1 FROM product_images WHERE image_url=$2) " +
       "OR EXISTS(SELECT 1 FROM affiliate_marketer_applications WHERE identity_document_file_id=$1::uuid OR selfie_file_id=$1::uuid OR address_proof_file_id=$1::uuid)) AS in_use",
       [String(fileId), f.file_url]);
     if(attached && attached.in_use) throw new AppError('This file is attached to a customer profile or a vendor/rider application and must be retained for account and KYC records.',409,'FILE_IN_USE');
@@ -480,10 +519,11 @@ async function deleteFileByUrl(url, requesterId) {
     const {rows:[refs]}=await client.query(
       "SELECT EXISTS(SELECT 1 FROM customers WHERE profile_photo_url=$1) AS customer_ref, " +
       "EXISTS(SELECT 1 FROM riders WHERE profile_photo_url=$1 OR vehicle_photo_url=$1 OR id_document_url LIKE '%' || $2 || '/content' OR license_document_url LIKE '%' || $2 || '/content') AS rider_ref, " +
-      "EXISTS(SELECT 1 FROM vendors WHERE logo_url=$1 OR shop_photo_url=$1 OR id_document_url LIKE '%' || $2 || '/content') AS vendor_ref, " +
+      "EXISTS(SELECT 1 FROM vendors WHERE logo_url=$1 OR shop_photo_url=$1 OR banner_url=$1 OR id_document_url LIKE '%' || $2 || '/content') AS vendor_ref, " +
+      "EXISTS(SELECT 1 FROM product_images WHERE image_url=$1) AS product_ref, " +
       "EXISTS(SELECT 1 FROM affiliate_marketer_applications WHERE identity_document_file_id=$2::uuid OR selfie_file_id=$2::uuid OR address_proof_file_id=$2::uuid) AS affiliate_ref",
       [url,String(f.id)]);
-    if(refs && (refs.customer_ref || refs.rider_ref || refs.vendor_ref || refs.affiliate_ref)) return {deleted:false,reason:'STILL_IN_USE'};
+    if(refs && (refs.customer_ref || refs.rider_ref || refs.vendor_ref || refs.product_ref || refs.affiliate_ref)) return {deleted:false,reason:'STILL_IN_USE'};
     if(f.storage_backend==='database') await client.query('UPDATE file_uploads SET deleted_at=now(),content_bytes=NULL WHERE id=$1',[f.id]);
     else {
       await storageDelete(f.file_url);
@@ -493,10 +533,19 @@ async function deleteFileByUrl(url, requesterId) {
   });
 }
 async function removeProfilePhoto(requesterId) {
-  const {rows:[customer]}=await query('SELECT profile_photo_url FROM customers WHERE user_id=$1',[requesterId]);
-  if(!customer) throw new AppError('Customer profile not found.',404,'CUSTOMER_NOT_FOUND');
-  const oldUrl=customer.profile_photo_url;
-  await query('UPDATE customers SET profile_photo_url=NULL WHERE user_id=$1',[requesterId]);
+  // Lock and detach the currently saved photo atomically. A concurrent profile
+  // update must not be accidentally cleared using a stale URL read.
+  const oldUrl=await withTransaction(async(client)=>{
+    const {rows:[customer]}=await client.query(
+      'SELECT profile_photo_url FROM customers WHERE user_id=$1 FOR UPDATE',[requesterId]);
+    if(!customer) throw new AppError('Customer profile not found.',404,'CUSTOMER_NOT_FOUND');
+    await client.query('UPDATE customers SET profile_photo_url=NULL WHERE user_id=$1',[requesterId]);
+    return customer.profile_photo_url;
+  });
+  // Cleanup happens after the profile transaction commits. deleteFileByUrl
+  // rechecks every reference under the upload row lock, so a concurrent
+  // reattachment either wins first and preserves the file, or fails after
+  // deletion has marked the upload inactive.
   if(oldUrl) {
     try { await deleteFileByUrl(oldUrl,requesterId); }
     catch(err) { logger.warn('Profile image removed from account but old stored file could not be cleaned up',{requesterId,error:err.message}); }

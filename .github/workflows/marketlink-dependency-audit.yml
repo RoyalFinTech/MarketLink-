@@ -2,7 +2,7 @@ name: MarketLink dependency security audit (post-patch verification)
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/central-approval-controls]
     paths:
       - "backend/package.json"
       - "backend/package-lock.json"
@@ -32,14 +32,28 @@ jobs:
         run: npm audit --json > audit-all.json || true
       - name: Capture production dependency audit
         run: npm audit --omit=dev --json > audit-production.json || true
-      - name: Summarize security findings
+      - name: Enforce zero dependency vulnerabilities
         run: |
           node - <<'NODE'
           const fs = require('fs');
+          let failed = false;
           for (const file of ['audit-all.json', 'audit-production.json']) {
-            let report = {};
-            try { report = JSON.parse(fs.readFileSync(file, 'utf8')); } catch {}
-            const meta = report.metadata?.vulnerabilities || {};
+            let report;
+            try {
+              report = JSON.parse(fs.readFileSync(file, 'utf8'));
+            } catch (error) {
+              console.error(file + ': could not parse npm audit JSON:', error.message);
+              process.exitCode = 1;
+              failed = true;
+              continue;
+            }
+            const meta = report.metadata?.vulnerabilities;
+            if (!meta || typeof meta.total !== 'number') {
+              console.error(file + ': audit report is missing vulnerability totals');
+              process.exitCode = 1;
+              failed = true;
+              continue;
+            }
             console.log('\n' + file + ': ' + JSON.stringify(meta));
             for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
               console.log(JSON.stringify({
@@ -55,5 +69,12 @@ jobs:
                 }))
               }));
             }
+            if (meta.total !== 0) {
+              console.error(file + ': FAIL — ' + meta.total + ' vulnerability/vulnerabilities reported');
+              failed = true;
+            } else {
+              console.log(file + ': PASS — zero vulnerabilities');
+            }
           }
+          if (failed) process.exit(1);
           NODE
