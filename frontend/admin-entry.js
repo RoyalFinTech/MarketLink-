@@ -1550,17 +1550,17 @@
       });
       var filters = [['all','All categories'],['active','Active'],['inactive','Inactive']];
       var filterHtml = filters.map(function(item) {
-        return '<button type="button" class="ml-btn ' + (adminCategoryFilter === item[0] ? 'ml-btn-primary' : 'ml-btn-secondary') + '" onclick="window.__ML_ADMIN_CATEGORY_FILTER(\\'' + item[0] + '\\')">' + item[1] + '</button>';
+        return '<button type="button" class="ml-btn ' + (adminCategoryFilter === item[0] ? 'ml-btn-primary' : 'ml-btn-secondary') + '" onclick="window.__ML_ADMIN_CATEGORY_FILTER(\'' + item[0] + '\')">' + item[1] + '</button>';
       }).join('');
       var cards = rows.map(function(row) {
         var id = String(row.id);
         return '<article class="ml-profile-card" style="padding:14px;margin:10px 0">' +
           '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
-          (row.image_url ? '<img src="' + adminSafe(row.image_url) + '" alt="" loading="lazy" style="width:58px;height:58px;object-fit:cover;border-radius:12px" onerror="this.style.display=\\'none\\'">' : '<span style="font-size:28px">' + adminSafe(row.icon || '🗂️') + '</span>') +
+          (row.image_url ? '<img src="' + adminSafe(row.image_url) + '" alt="" loading="lazy" style="width:58px;height:58px;object-fit:cover;border-radius:12px" onerror="this.style.display=\'none\'">' : '<span style="font-size:28px">' + adminSafe(row.icon || '🗂️') + '</span>') +
           '<div style="flex:1;min-width:150px"><b>' + adminSafe(row.name) + '</b><small style="display:block;color:var(--mu)">' + adminSafe(row.slug || '') + ' · ID ' + adminSafe(id) + '</small><small style="color:var(--mu)">' + adminSafe(row.parent_name || 'Top-level category') + ' · Order ' + Number(row.sort_order || 0) + '</small></div>' +
           '<span class="ml-access-assigned">' + (row.is_active ? 'Active' : 'Inactive') + '</span>' +
-          '<button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORY_EDIT(\\'' + adminSafe(id) + '\\')">Edit</button>' +
-          '<button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORY_AUDIT(\\'' + adminSafe(id) + '\\')">History</button></div></article>';
+          '<button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORY_EDIT(\'' + adminSafe(id) + '\')">Edit</button>' +
+          '<button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORY_AUDIT(\'' + adminSafe(id) + '\')">History</button></div></article>';
       }).join('');
       root.innerHTML = '<div class="ml-premium-home"><div class="ml-eyebrow">CATALOGUE MANAGEMENT</div>' +
         '<div class="ml-section-head"><div><h3>Product categories</h3><p style="color:var(--mu)">Correct category details while preserving existing category IDs, slugs and product assignments.</p></div><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORIES()">↻ Refresh</button></div>' +
@@ -1585,7 +1585,7 @@
     var parentOptions = '<option value="">Top-level category</option>' + roots.map(function(item) {
       return '<option value="' + adminSafe(item.id) + '"' + (String(row.parent_id || '') === String(item.id) ? ' selected' : '') + '>' + adminSafe(item.name) + '</option>';
     }).join('');
-    editor.innerHTML = '<section class="ml-profile-card" style="padding:16px;margin:14px 0"><div class="ml-section-head"><h3>Edit ' + adminSafe(row.name) + '</h3><button class="ml-btn ml-btn-secondary" onclick="document.getElementById(\\'ml-admin-category-editor\\').innerHTML=\\'\\'">Close</button></div>' +
+    editor.innerHTML = '<section class="ml-profile-card" style="padding:16px;margin:14px 0"><div class="ml-section-head"><h3>Edit ' + adminSafe(row.name) + '</h3><button class="ml-btn ml-btn-secondary" onclick="document.getElementById(\'ml-admin-category-editor\').innerHTML=\'\'">Close</button></div>' +
       '<form id="ml-admin-category-form" onsubmit="return false" data-category-id="' + adminSafe(row.id) + '">' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">' +
       '<label>Category name' + adminCategoryField(row.name,100) + '</label>' +
@@ -1597,7 +1597,7 @@
       '</div><label style="display:block;margin-top:12px">Description<textarea class="inp" maxlength="500" data-field="description" style="display:block;width:100%;margin-top:5px">' + adminSafe(row.description || '') + '</textarea></label>' +
       '<label style="display:block;margin-top:12px">Meta description<textarea class="inp" maxlength="300" data-field="metaDescription" style="display:block;width:100%;margin-top:5px">' + adminSafe(row.meta_description || '') + '</textarea></label>' +
       '<label style="display:flex;align-items:center;gap:8px;margin:12px 0"><input type="checkbox" data-field="isActive"' + (row.is_active ? ' checked' : '') + '> Category is active</label>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ml-btn ml-btn-primary" onclick="window.__ML_ADMIN_CATEGORY_SAVE(this.closest(\\'form\\'))">Save category corrections</button><button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORY_AUDIT(\\'' + adminSafe(row.id) + '\\')">View audit history</button></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ml-btn ml-btn-primary" onclick="window.__ML_ADMIN_CATEGORY_SAVE(this.closest(\'form\'))">Save category corrections</button><button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORY_AUDIT(\'' + adminSafe(row.id) + '\')">View audit history</button></div>' +
       '<small style="display:block;color:var(--mu);margin-top:10px">Category ID and slug are preserved unless the name changes (the API regenerates the slug). Existing product links are not reassigned.</small></form></section>';
     editor.scrollIntoView({behavior:'smooth',block:'nearest'});
   };
@@ -1634,7 +1634,7 @@
     try {
       var rows = await adminRequest('/categories/' + encodeURIComponent(id) + '/audit?page=1&limit=20','GET');
       rows = Array.isArray(rows) ? rows : [];
-      editor.innerHTML = '<section class="ml-profile-card" style="padding:14px;margin:12px 0"><div class="ml-section-head"><h3>Category audit history · #' + adminSafe(id) + '</h3><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORY_EDIT(\\'' + adminSafe(id) + '\\')">Back to edit</button></div>' +
+      editor.innerHTML = '<section class="ml-profile-card" style="padding:14px;margin:12px 0"><div class="ml-section-head"><h3>Category audit history · #' + adminSafe(id) + '</h3><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORY_EDIT(\'' + adminSafe(id) + '\')">Back to edit</button></div>' +
         (rows.length ? rows.map(function(item) { return '<div class="ml-profile-row"><div class="ico">🛡️</div><div class="copy"><b>' + adminSafe(item.action || 'Category update') + '</b><span>' + adminSafe(item.actor_name || item.actor_id || 'Administrator') + ' · ' + adminSafe(item.actor_role || '') + '</span><small>' + adminSafe(item.created_at ? new Date(item.created_at).toLocaleString() : '') + '</small></div></div>'; }).join('') : '<div class="ml-empty"><b>No history entries</b><span>No category audit entries were returned.</span></div>') + '</section>';
     } catch (error) {
       editor.innerHTML = '<div class="ml-empty"><b>Audit history unavailable</b><span>' + adminSafe(error.message || 'Could not load category history.') + '</span></div>';
