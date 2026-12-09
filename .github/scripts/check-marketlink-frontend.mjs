@@ -565,7 +565,7 @@ assert.match(premiumJs, /ml-upgrade-visual[\s\S]*?ml-upgrade-fallback/, 'Vendor 
 assert.match(html, /vendorDashboardName[\s\S]*?sanitizeText\(vendorDashboardName\)/, 'Vendor dashboard must display the saved business name safely');
 assert.match(html, /ml-vendor-dashboard-logo[\s\S]*?ml-vendor-dashboard-logo-fallback/, 'Vendor dashboard must show one uploaded logo with a fallback');
 
-assert.match(html, /vendorProductPricing: function\\(qs\\)/, 'Admin product pricing list must use the authenticated API client');
+assert.match(html, /vendorProductPricing: function\(qs\)/, 'Admin product pricing list must use the authenticated API client');
 assert.match(html, /Product Pricing Review/, 'Admin navigation must expose product pricing review');
 assert.match(html, /adminProductPricingSave/, 'Admin product pricing page must support audited customer price overrides');
 assert.match(html, /adminProductPricingClear/, 'Admin product pricing page must support clearing overrides');
