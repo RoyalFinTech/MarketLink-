@@ -1766,6 +1766,8 @@ var ML_API = (function(){
 
   var admin = {
     dashboard: function(){return get('/admin/dashboard');},
+    vendorProductPricing: function(qs){return get('/admin/vendor-product-pricing',qs);},
+    setVendorProductPriceOverride: function(id,data){return put('/admin/vendor-product-pricing/'+encodeURIComponent(id)+'/override',data);},
     analytics: function(qs){return get('/admin/analytics',qs);},
     users: function(qs){return get('/admin/users',qs);},
     reports: function(qs){return get('/admin/reports',qs);},
@@ -5010,6 +5012,7 @@ var ADMIN_MENU=[
   {id:'u-vendors',icon:'🏪',label:'Vendors',group:'Main Operations'},
   {id:'u-riders',icon:'🛵',label:'Riders',group:'Main Operations'},
   {id:'appr-pv',icon:'✅',label:'Approvals Center',group:'Main Operations'},
+  {id:'product-pricing',icon:'🏷️',label:'Product Pricing Review',group:'Main Operations'},
   {id:'affiliate-marketers',icon:'📣',label:'Affiliate Marketers',group:'Main Operations'},
   {id:'c-customer',icon:'💬',label:'Communications',group:'Business Tools'},
   {id:'crm-customers',icon:'📋',label:'CRM',group:'Business Tools'},
@@ -5078,6 +5081,7 @@ function adminWidget(icon,value,label,color){
 }
 var ADMIN_CRUMB_ROOT={
   'Dashboard':'overview','Users':'u-customers','Approvals Center':'appr-pv','Affiliate Marketers':'affiliate-marketers','Orders':'o-active','Deliveries':'deliveries',
+  'Product Pricing Review':'product-pricing',
   'Communications':'c-customer','CRM':'crm-customers','Finance':'f-revenue','System':'s-settings',
   'Analytics':'analytics','AI Insights':'ai','Notifications':'adm-notifs','Platform Health':'health',
   'Reports':'reports','Security':'s-security'
@@ -5391,10 +5395,32 @@ function adminKnowledgeTeach(){
   }).catch(function(err){ toast((err&&err.error)||'Failed to generate a draft.','error'); });
 }
 
+
+var ADMIN_PRODUCT_PRICING={items:[],total:0,page:1,totalPages:1,search:'',status:'',loading:false,error:null};
+function adminProductPricingLoad(page){
+ var s=ADMIN_PRODUCT_PRICING;s.page=Math.max(1,Number(page)||1);s.loading=true;s.error=null;adminRefreshContent();
+ ML_API.admin.vendorProductPricing({page:s.page,limit:20,search:s.search,status:s.status}).then(function(r){var d=r&&r.data||{};s.items=Array.isArray(d.items)?d.items:[];s.total=Number(d.total)||0;s.page=Number(d.page)||s.page;s.totalPages=Math.max(1,Number(d.totalPages)||1);s.loading=false;adminRefreshContent();}).catch(function(e){s.loading=false;s.error=(e&&e.error)||'Unable to load product pricing.';adminRefreshContent();});
+}
+function adminProductPricingFilter(){var s=ADMIN_PRODUCT_PRICING;s.search=(G('adm-product-search')||{}).value||'';s.status=(G('adm-product-status')||{}).value||'';adminProductPricingLoad(1);}
+function adminProductPricingSave(id){
+ var s=ADMIN_PRODUCT_PRICING,price=Number((G('adm-price-'+id)||{}).value),note=String((G('adm-note-'+id)||{}).value||'').trim();
+ if(!Number.isFinite(price)||price<0.01||price>1000000||!note){toast('Enter a valid customer price and a reason.','error');return;}
+ ML_API.admin.setVendorProductPriceOverride(id,{enabled:true,price:price,note:note}).then(function(){toast('Customer price override saved. Vendor listed price is unchanged.','success');adminProductPricingLoad(s.page);}).catch(function(e){toast((e&&e.error)||'Could not save price override.','error');});
+}
+function adminProductPricingClear(id){if(!window.confirm('Remove the Admin override and restore the vendor listed price?'))return;var s=ADMIN_PRODUCT_PRICING;ML_API.admin.setVendorProductPriceOverride(id,{enabled:false}).then(function(){toast('Admin override removed.','success');adminProductPricingLoad(s.page);}).catch(function(e){toast((e&&e.error)||'Could not remove override.','error');});}
+function adminProductPricingHTML(){
+ var s=ADMIN_PRODUCT_PRICING;
+ var rows=s.items.map(function(p){var id=String(p.id),active=!!p.admin_price_override_enabled,money=function(v){return Number.isFinite(Number(v))?'D '+Number(v).toFixed(2):'—';};
+ return '<div class="adm-card" style="margin-bottom:10px;"><div style="display:flex;gap:12px;align-items:flex-start;">'+(p.image_url?'<img src="'+sanitizeText(p.image_url)+'" alt="" style="width:60px;height:60px;object-fit:cover;border-radius:9px;" onerror="this.style.display=\'none\';">':'')+'<div style="flex:1;min-width:0;"><b style="color:#fff;">'+sanitizeText(p.name||'Unnamed product')+'</b><div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:4px;">'+sanitizeText(p.vendor_name||'Vendor')+' · '+sanitizeText(p.category_name||'Uncategorised')+' · '+sanitizeText(p.status||'unknown')+'</div><div style="font-size:11px;color:rgba(255,255,255,.7);margin-top:6px;">Vendor: '+money(p.vendor_listed_price)+' · Compare-at: '+money(p.compare_at_price)+' · Customer: <b style="color:#F5A623;">'+money(p.effective_customer_price)+'</b></div>'+(active?'<div style="font-size:10px;color:#22C55E;margin-top:5px;">ADMIN OVERRIDE ACTIVE</div>':'')+'</div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px;"><input id="adm-price-'+sanitizeText(id)+'" type="number" min="0.01" max="1000000" step="0.01" value="'+(active?Number(p.admin_price_override):Number(p.vendor_listed_price||0))+'" placeholder="Customer price (GMD)" style="padding:9px;border-radius:8px;"><input id="adm-note-'+sanitizeText(id)+'" maxlength="500" value="'+sanitizeText(p.admin_price_override_note||'')+'" placeholder="Reason for override" style="padding:9px;border-radius:8px;"></div><div style="display:flex;gap:8px;margin-top:9px;"><button class="adm-btn adm-btn-primary" onclick="adminProductPricingSave(\''+sanitizeText(id)+'\')">Save customer price</button>'+(active?'<button class="adm-btn" onclick="adminProductPricingClear(\''+sanitizeText(id)+'\')">Remove override</button>':'')+'</div></div>';}).join('');
+ return adminSectionTitle('Product Pricing Review','Customer price controls')+'<div class="adm-card" style="margin-bottom:12px;color:rgba(255,255,255,.7);font-size:11px;">Admin overrides change the customer-facing price only. Vendor listed prices are preserved. A reason is required and changes are written to the Admin action log.</div><div class="adm-card" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px;"><input id="adm-product-search" value="'+sanitizeText(s.search)+'" placeholder="Search product or vendor" style="padding:10px;border-radius:8px;"><select id="adm-product-status" style="padding:10px;border-radius:8px;"><option value="">All statuses</option>'+['active','pending_review','rejected','archived'].map(function(x){return '<option value="'+x+'" '+(s.status===x?'selected':'')+'>'+x.replace('_',' ')+'</option>';}).join('')+'</select><button class="adm-btn adm-btn-primary" onclick="adminProductPricingFilter()">Apply filters</button></div>'+(s.loading?'<div class="adm-card">Loading products…</div>':'')+(s.error?'<div class="adm-card">'+sanitizeText(s.error)+'</div>':'')+(!s.loading&&!s.error&&!s.items.length?'<div class="adm-card">No matching products.</div>':rows)+'<div style="display:flex;justify-content:space-between;align-items:center;color:rgba(255,255,255,.65);font-size:11px;margin:12px 0;"><span>'+s.total+' products · Page '+s.page+' / '+s.totalPages+'</span><span><button class="adm-btn" '+(s.page<=1?'disabled':'')+' onclick="adminProductPricingLoad('+(s.page-1)+')">Previous</button> <button class="adm-btn" '+(s.page>=s.totalPages?'disabled':'')+' onclick="adminProductPricingLoad('+(s.page+1)+')">Next</button></span></div>';
+}
+
 function adminSectionHTML(){
   var s=ADMIN_STATE, tab=s.subTab;
   var totalOrders=47+(S.vOrders?S.vOrders.length:0);
   var revenue=18600, commission=Math.round(revenue*0.12), failedOrders=3;
+
+  if(tab==='product-pricing'){if(!ADMIN_PRODUCT_PRICING.loading&&!ADMIN_PRODUCT_PRICING.items.length&&!ADMIN_PRODUCT_PRICING.error)adminProductPricingLoad(1);return adminProductPricingHTML();}
 
   // ── DASHBOARD ──
   if(tab==='overview'){
