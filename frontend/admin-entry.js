@@ -1530,6 +1530,117 @@
     if (drawerFoot) drawerFoot.textContent = 'Read-only credential review · Royal FinTech Company';
   }
 
+
+  var adminCategoryRows = [];
+  var adminCategoryFilter = 'all';
+  var adminCategorySearch = '';
+  function adminCategoryField(value, max, type) {
+    return '<input class="inp" type="' + (type || 'text') + '" maxlength="' + max + '" value="' + adminSafe(value == null ? '' : value) + '" style="display:block;width:100%;margin-top:5px">';
+  }
+  async function adminCategoryManagementView() {
+    var root = document.getElementById('adash-body'); if (!root) return;
+    root.innerHTML = '<div class="ml-premium-home"><h3>Product categories</h3><p>Loading the live category catalogue…</p></div>';
+    try {
+      var params = new URLSearchParams({page:'1',limit:'200',includeInactive:'true'});
+      if (adminCategorySearch) params.set('search', adminCategorySearch);
+      var result = await adminRequest('/categories?' + params.toString(), 'GET');
+      adminCategoryRows = Array.isArray(result) ? result : (result && Array.isArray(result.items) ? result.items : []);
+      var rows = adminCategoryFilter === 'all' ? adminCategoryRows : adminCategoryRows.filter(function(row) {
+        return adminCategoryFilter === 'active' ? row.is_active === true : row.is_active !== true;
+      });
+      var filters = [['all','All categories'],['active','Active'],['inactive','Inactive']];
+      var filterHtml = filters.map(function(item) {
+        return '<button type="button" class="ml-btn ' + (adminCategoryFilter === item[0] ? 'ml-btn-primary' : 'ml-btn-secondary') + '" onclick="window.__ML_ADMIN_CATEGORY_FILTER(\\'' + item[0] + '\\')">' + item[1] + '</button>';
+      }).join('');
+      var cards = rows.map(function(row) {
+        var id = String(row.id);
+        return '<article class="ml-profile-card" style="padding:14px;margin:10px 0">' +
+          '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
+          (row.image_url ? '<img src="' + adminSafe(row.image_url) + '" alt="" loading="lazy" style="width:58px;height:58px;object-fit:cover;border-radius:12px" onerror="this.style.display=\\'none\\'">' : '<span style="font-size:28px">' + adminSafe(row.icon || '🗂️') + '</span>') +
+          '<div style="flex:1;min-width:150px"><b>' + adminSafe(row.name) + '</b><small style="display:block;color:var(--mu)">' + adminSafe(row.slug || '') + ' · ID ' + adminSafe(id) + '</small><small style="color:var(--mu)">' + adminSafe(row.parent_name || 'Top-level category') + ' · Order ' + Number(row.sort_order || 0) + '</small></div>' +
+          '<span class="ml-access-assigned">' + (row.is_active ? 'Active' : 'Inactive') + '</span>' +
+          '<button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORY_EDIT(\\'' + adminSafe(id) + '\\')">Edit</button>' +
+          '<button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORY_AUDIT(\\'' + adminSafe(id) + '\\')">History</button></div></article>';
+      }).join('');
+      root.innerHTML = '<div class="ml-premium-home"><div class="ml-eyebrow">CATALOGUE MANAGEMENT</div>' +
+        '<div class="ml-section-head"><div><h3>Product categories</h3><p style="color:var(--mu)">Correct category details while preserving existing category IDs, slugs and product assignments.</p></div><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORIES()">↻ Refresh</button></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><input id="ml-admin-category-search" class="inp" placeholder="Search categories…" value="' + adminSafe(adminCategorySearch) + '" style="flex:1;min-width:180px"><button class="ml-btn ml-btn-primary" onclick="window.__ML_ADMIN_CATEGORY_SEARCH()">Search</button>' + filterHtml + '</div>' +
+        '<div class="ml-wallet-note" style="padding:12px;margin:10px 0">Edits are recorded in the category audit log. This workspace does not delete categories, reorder the 22-category atlas, or change product assignments automatically.</div>' +
+        (cards || '<div class="ml-empty"><b>No matching categories</b><span>Try another search or filter.</span></div>') +
+        '<div id="ml-admin-category-editor"></div></div>';
+    } catch (error) {
+      root.innerHTML = '<div class="ml-empty"><b>Category catalogue unavailable</b><span>' + adminSafe(error.message || 'Could not load categories.') + '</span><button class="ml-btn ml-btn-primary" style="margin-top:10px" onclick="window.__ML_ADMIN_CATEGORIES()">Retry</button></div>';
+    }
+  }
+  window.__ML_ADMIN_CATEGORIES = adminCategoryManagementView;
+  window.__ML_ADMIN_CATEGORY_FILTER = function(value) { adminCategoryFilter = value; return adminCategoryManagementView(); };
+  window.__ML_ADMIN_CATEGORY_SEARCH = function() {
+    adminCategorySearch = String((document.getElementById('ml-admin-category-search') || {}).value || '').trim();
+    return adminCategoryManagementView();
+  };
+  window.__ML_ADMIN_CATEGORY_EDIT = function(id) {
+    var row = adminCategoryRows.find(function(item) { return String(item.id) === String(id); });
+    var editor = document.getElementById('ml-admin-category-editor'); if (!row || !editor) return;
+    var roots = adminCategoryRows.filter(function(item) { return !item.parent_id && String(item.id) !== String(row.id); });
+    var parentOptions = '<option value="">Top-level category</option>' + roots.map(function(item) {
+      return '<option value="' + adminSafe(item.id) + '"' + (String(row.parent_id || '') === String(item.id) ? ' selected' : '') + '>' + adminSafe(item.name) + '</option>';
+    }).join('');
+    editor.innerHTML = '<section class="ml-profile-card" style="padding:16px;margin:14px 0"><div class="ml-section-head"><h3>Edit ' + adminSafe(row.name) + '</h3><button class="ml-btn ml-btn-secondary" onclick="document.getElementById(\\'ml-admin-category-editor\\').innerHTML=\\'\\'">Close</button></div>' +
+      '<form id="ml-admin-category-form" onsubmit="return false" data-category-id="' + adminSafe(row.id) + '">' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">' +
+      '<label>Category name' + adminCategoryField(row.name,100) + '</label>' +
+      '<label>Icon / emoji' + adminCategoryField(row.icon,20) + '</label>' +
+      '<label>Parent category<select class="inp" data-field="parentId" style="display:block;width:100%;margin-top:5px">' + parentOptions + '</select></label>' +
+      '<label>Display order' + adminCategoryField(row.sort_order,10,'number') + '</label>' +
+      '<label>Artwork image URL' + adminCategoryField(row.image_url,2000,'url') + '</label>' +
+      '<label>Meta title' + adminCategoryField(row.meta_title,150) + '</label>' +
+      '</div><label style="display:block;margin-top:12px">Description<textarea class="inp" maxlength="500" data-field="description" style="display:block;width:100%;margin-top:5px">' + adminSafe(row.description || '') + '</textarea></label>' +
+      '<label style="display:block;margin-top:12px">Meta description<textarea class="inp" maxlength="300" data-field="metaDescription" style="display:block;width:100%;margin-top:5px">' + adminSafe(row.meta_description || '') + '</textarea></label>' +
+      '<label style="display:flex;align-items:center;gap:8px;margin:12px 0"><input type="checkbox" data-field="isActive"' + (row.is_active ? ' checked' : '') + '> Category is active</label>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ml-btn ml-btn-primary" onclick="window.__ML_ADMIN_CATEGORY_SAVE(this.closest(\\'form\\'))">Save category corrections</button><button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORY_AUDIT(\\'' + adminSafe(row.id) + '\\')">View audit history</button></div>' +
+      '<small style="display:block;color:var(--mu);margin-top:10px">Category ID and slug are preserved unless the name changes (the API regenerates the slug). Existing product links are not reassigned.</small></form></section>';
+    editor.scrollIntoView({behavior:'smooth',block:'nearest'});
+  };
+  window.__ML_ADMIN_CATEGORY_SAVE = async function(form) {
+    if (!form) return;
+    var id = form.getAttribute('data-category-id');
+    var fields = form.querySelectorAll('input,textarea,select');
+    var values = {};
+    fields.forEach(function(field) {
+      var label = field.getAttribute('data-field');
+      if (label) values[label] = field.type === 'checkbox' ? field.checked : field.value;
+    });
+    var inputs = form.querySelectorAll('input');
+    if (inputs[0]) values.name = inputs[0].value.trim();
+    if (inputs[1]) values.icon = inputs[1].value.trim();
+    if (inputs[2]) values.sortOrder = Number(inputs[2].value);
+    if (inputs[3]) values.imageUrl = inputs[3].value.trim() || null;
+    if (inputs[4]) values.metaTitle = inputs[4].value.trim() || null;
+    if (!values.name) { if (window.toast) window.toast('Category name is required.','error'); return; }
+    if (!Number.isInteger(values.sortOrder) || values.sortOrder < 0) { if (window.toast) window.toast('Display order must be a whole number of zero or higher.','error'); return; }
+    values.parentId = values.parentId ? Number(values.parentId) : null;
+    if (!window.confirm('Save these category corrections? The changes will be recorded in the Admin audit history.')) return;
+    try {
+      await adminRequest('/categories/' + encodeURIComponent(id), 'PUT', values);
+      if (window.toast) window.toast('Category corrections saved and audit logged.','success');
+      await adminCategoryManagementView();
+    } catch (error) {
+      if (window.toast) window.toast(error.message || 'Could not save category corrections.','error');
+    }
+  };
+  window.__ML_ADMIN_CATEGORY_AUDIT = async function(id) {
+    var editor = document.getElementById('ml-admin-category-editor');
+    if (!editor) return;
+    try {
+      var rows = await adminRequest('/categories/' + encodeURIComponent(id) + '/audit?page=1&limit=20','GET');
+      rows = Array.isArray(rows) ? rows : [];
+      editor.innerHTML = '<section class="ml-profile-card" style="padding:14px;margin:12px 0"><div class="ml-section-head"><h3>Category audit history · #' + adminSafe(id) + '</h3><button class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_CATEGORY_EDIT(\\'' + adminSafe(id) + '\\')">Back to edit</button></div>' +
+        (rows.length ? rows.map(function(item) { return '<div class="ml-profile-row"><div class="ico">🛡️</div><div class="copy"><b>' + adminSafe(item.action || 'Category update') + '</b><span>' + adminSafe(item.actor_name || item.actor_id || 'Administrator') + ' · ' + adminSafe(item.actor_role || '') + '</span><small>' + adminSafe(item.created_at ? new Date(item.created_at).toLocaleString() : '') + '</small></div></div>'; }).join('') : '<div class="ml-empty"><b>No history entries</b><span>No category audit entries were returned.</span></div>') + '</section>';
+    } catch (error) {
+      editor.innerHTML = '<div class="ml-empty"><b>Audit history unavailable</b><span>' + adminSafe(error.message || 'Could not load category history.') + '</span></div>';
+    }
+  };
+
   var mlAdminActiveRoute = 'overview';
   var mlAdminRouteTitles = {
     overview:'Overview',moderatorVendors:'Vendor credential review',moderatorRiders:'Rider credential review',
@@ -1538,7 +1649,7 @@
     access:'Staff & access',security:'Two-Factor Authenticator',settings:'System settings',vendors:'Vendor approvals',
     riders:'Rider approvals',promotions:'Promotions',affiliates:'Affiliate partners',affiliateApplications:'Affiliate Marketer KYC',
     reviews:'Reviews & ratings',analytics:'Analytics',revenue:'Revenue reports',payouts:'Withdrawals',
-    reconciliation:'Financial reconciliation',commission:'Commission control',pricing:'Pricing & overrides',
+    reconciliation:'Financial reconciliation',commission:'Commission control',pricing:'Pricing & overrides',categories:'Product categories',
     ledger:'DAHA ledger',exceptions:'Payment exceptions',users:'Users',ai:'AI operations'
   };
   function adminRouteAction(key) {
@@ -1560,7 +1671,7 @@
       revenue: function () { if (typeof api.refreshAdminRevenue !== 'function') throw new Error('Revenue reports module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminRevenue(); },
       payouts: function () { if (typeof api.refreshAdminPayouts !== 'function') throw new Error('Withdrawals module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminPayouts(); },
       reconciliation: function () { if (typeof api.refreshFinancialReconciliation !== 'function') throw new Error('Financial reconciliation module is unavailable. Reload the Admin portal and try again.'); return api.refreshFinancialReconciliation(); },
-      commission: adminCommissionSettingsView, pricing: adminPricingManagementView,
+      commission: adminCommissionSettingsView, pricing: adminPricingManagementView, categories: adminCategoryManagementView,
       ledger: function () { if (typeof api.refreshAdminTransactions !== 'function') throw new Error('DAHA ledger module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminTransactions(1); },
       exceptions: function () { if (typeof api.refreshAdminFailedPayments !== 'function') throw new Error('Payment exceptions module is unavailable. Reload the Admin portal and try again.'); return api.refreshAdminFailedPayments(1); },
       users: function () { if (typeof api.adminUsers !== 'function') throw new Error('User directory module is unavailable. Reload the Admin portal and try again.'); return api.adminUsers(); },
@@ -1660,6 +1771,7 @@
       '<button data-ml-admin-route="reconciliation"><span>🧾</span>Reconciliation</button>' +
       '<button data-ml-admin-route="commission"><span>⚖️</span>Commission control</button>' +
       '<button data-ml-admin-route="pricing"><span>🏷️</span>Pricing & overrides</button>' +
+      '<button data-ml-admin-route="categories"><span>🗂️</span>Product categories</button>' +
       '<button data-ml-admin-route="ledger"><span>📒</span>DAHA ledger</button>' +
       '<button data-ml-admin-route="exceptions"><span>🚨</span>Payment exceptions</button>' +
       '<div class="ml-admin-side-label">🛠️ MANAGEMENT</div>' +
