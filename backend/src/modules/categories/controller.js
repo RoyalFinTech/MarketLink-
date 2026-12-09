@@ -28,6 +28,18 @@ exports.list = wrap(async (req, res) => {
   res.json({ success: true, data: result });
 });
 
+exports.adminList = wrap(async (req, res) => {
+  const result = await svc.list({
+    page: req.query.page,
+    limit: req.query.limit,
+    search: req.query.search,
+    parentId: req.query.parentId,
+    includeInactive: true,
+    includeDeleted: false,
+  });
+  res.json({ success: true, data: result });
+});
+
 exports.getTree = wrap(async (req, res) => {
   const tree = await svc.getTree();
   res.json({ success: true, data: tree });
