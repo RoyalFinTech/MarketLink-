@@ -560,3 +560,7 @@ assert.match(vendorApplicationHtml, /reader\.readAsDataURL\(file\)/, 'Vendor sho
 assert.match(vendorApplicationCss, /\.ml-role-upload-preview img\{display:block;width:76px;height:76px/, 'Vendor shop image preview must have a constrained responsive frame');
 
 assert.match(vendorApplicationCss, /#rapp-body \.ml-role-upload-card/, 'Shared upload cards must retain rider application styling');
+
+assert.match(premiumJs, /ml-upgrade-visual[\s\S]*?ml-upgrade-fallback/, 'Vendor and rider profile cards must retain an icon fallback when uploaded identity images fail');
+assert.match(html, /vendorDashboardName[\s\S]*?sanitizeText\(vendorDashboardName\)/, 'Vendor dashboard must display the saved business name safely');
+assert.match(html, /ml-vendor-dashboard-logo[\s\S]*?ml-vendor-dashboard-logo-fallback/, 'Vendor dashboard must show one uploaded logo with a fallback');
