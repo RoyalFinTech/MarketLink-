@@ -72,6 +72,11 @@ router.get('/slug/:slug',
  *     summary: Get category by ID
  *     tags: [Categories]
  */
+router.get('/admin/list',
+  authenticate, authorize(...ADMIN),
+  ctrl.adminList
+);
+
 router.get('/:id',
   [param('id').isInt({ min: 1 }).withMessage('Category ID must be a positive integer.')],
   validate,
