@@ -1543,7 +1543,7 @@
     try {
       var params = new URLSearchParams({page:'1',limit:'200',includeInactive:'true'});
       if (adminCategorySearch) params.set('search', adminCategorySearch);
-      var result = await adminRequest('/categories?' + params.toString(), 'GET');
+      var result = await adminRequest('/categories/admin/list?' + params.toString(), 'GET');
       adminCategoryRows = Array.isArray(result) ? result : (result && Array.isArray(result.items) ? result.items : []);
       var rows = adminCategoryFilter === 'all' ? adminCategoryRows : adminCategoryRows.filter(function(row) {
         return adminCategoryFilter === 'active' ? row.is_active === true : row.is_active !== true;
