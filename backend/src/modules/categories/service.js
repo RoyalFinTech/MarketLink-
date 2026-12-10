@@ -44,7 +44,7 @@ async function list({ page = 1, limit = 50, search, parentId, includeInactive = 
   if (!includeDeleted)   conditions.push('c.deleted_at IS NULL');
   if (!includeInactive)  conditions.push('c.is_active = TRUE');
   if (search) {
-    conditions.push(`(name ILIKE $${pi} OR description ILIKE $${pi})`);
+    conditions.push(`(c.name ILIKE ${pi} OR c.description ILIKE ${pi})`);
     params.push(`%${search}%`); pi++;
   }
   if (parentId !== undefined) {
