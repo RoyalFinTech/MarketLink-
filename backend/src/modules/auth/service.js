@@ -30,8 +30,12 @@ async function issueOtp(destination,purpose,otp,userId=null){
  const devOtpEnabled=String(process.env.OTP_DEV_MODE||'').trim().toLowerCase()==='true';
  const isProduction=String(process.env.NODE_ENV||'').trim().toLowerCase()==='production' ||
    String(process.env.RENDER||'').trim().toLowerCase()==='true';
- if(devOtpEnabled && !isProduction)return{devOtp:otp,deliveryMode:'development'};
- if(devOtpEnabled && isProduction)logger.warn('OTP_DEV_MODE was ignored in production',{purpose});
+ const devOtpAllowedPhones=new Set(String(process.env.OTP_DEV_ALLOWED_PHONES||'').split(',').map(value=>value.trim()).filter(Boolean));
+ const isAllowlistedDevPhone=devOtpAllowedPhones.has(destination);
+ // On hosted Render, development OTP is restricted to explicitly allowlisted test numbers.
+ // All other users continue through the normal SMS delivery path.
+ if(devOtpEnabled && (!isProduction || isAllowlistedDevPhone))return{devOtp:otp,deliveryMode:'development'};
+ if(devOtpEnabled && isProduction && !isAllowlistedDevPhone)logger.warn('Development OTP withheld for non-allowlisted production number',{purpose});
  const minutes=parseInt(process.env.OTP_EXPIRY_MINUTES,10)||5,label=purpose==='pin_reset'?'PIN reset':'verification';
  const delivery=await notificationsService.sendSms({to:destination,message:'MarketLink '+label+' code: '+otp+'. Expires in '+minutes+' minutes. Do not share this code.'});
  if(!delivery||!delivery.sent){
