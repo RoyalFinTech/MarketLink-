@@ -569,3 +569,9 @@ assert.match(html, /vendorProductPricing: function\(qs\)/, 'Admin product pricin
 assert.match(html, /Product Pricing Review/, 'Admin navigation must expose product pricing review');
 assert.match(html, /adminProductPricingSave/, 'Admin product pricing page must support audited customer price overrides');
 assert.match(html, /adminProductPricingClear/, 'Admin product pricing page must support clearing overrides');
+
+const formContrastCss = fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8');
+assert.match(formContrastCss, /#scr-auth #auth-body input:not\(\[type="tel"\]\)[\s\S]*?-webkit-text-fill-color:#172B36!important/, 'Registration text fields must use readable dark entered text on the light auth surface');
+assert.match(formContrastCss, /#scr-auth #auth-body input:not\(\[type="tel"\]\)::placeholder[\s\S]*?color:#526B78!important/, 'Registration placeholders must remain readable on the light auth surface');
+assert.match(formContrastCss, /body\.lm #scr-vendor-onboard input::placeholder[\s\S]*?color:#526B78!important/, 'Vendor and rider onboarding placeholders must be dark enough in daylight mode');
+assert.match(formContrastCss, /body:not\(\.lm\) #scr-vendor-onboard input::placeholder[\s\S]*?color:#C5D4DE!important/, 'Vendor and rider onboarding placeholders must remain readable in dark mode');
