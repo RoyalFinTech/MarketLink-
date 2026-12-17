@@ -119,7 +119,7 @@ assert.doesNotMatch(html, /Modem Pay|Royal Wallet/i, 'Customer-facing HTML must 
 assert.match(html, /premium-canonical-r16/, 'Production shell version marker must be current');
 assert.match(html, /marketlink-premium-canonical-r60/, 'Premium JS URL must be revised');
 assert.match(html, /marketlink-premium-canonical-r39/, 'Premium CSS URL must be revised');
-assert.match(serviceWorker, /marketlink-shell-v72/, 'PWA cache must be bumped');
+assert.match(serviceWorker, /marketlink-shell-v73/, 'PWA cache must be bumped');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#scr-onboard\\.ml-onboard-screen\\{top:30px!important/, 'Onboarding screen must start below the fixed announcement ticker');
 
 
@@ -158,7 +158,7 @@ assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'),
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /@media\(min-width:821px\)\{\s*#app\{width:100%!important;max-width:none!important/, 'Desktop app must not remain trapped in the legacy 430px mobile frame');
 assert.doesNotMatch(html, /marketLinkRoles\.indexOf\('vendor'\)>-1\?'vendor':marketLinkRoles\.indexOf\('rider'\)>-1\?'rider'/, 'Role claims must not silently redirect users into legacy role dashboards');
 assert.match(fs.readFileSync(path.join(root, 'MarketLink (7).html'), 'utf8'), /ml_release=20261106-premium-r34/, 'Legacy HTML shortcut must force the current canonical app release');
-assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v72/, 'PWA shell cache must be invalidated for the current release');
+assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v73/, 'PWA shell cache must be invalidated for the current release');
 assert.doesNotMatch(premiumJs, /ml-global-refresh|installDesktopRefresh/, 'Desktop app-wide floating refresh button must be removed');
 assert.match(premiumJs, /if\(floatingAction\)\{[\s\S]*?window\.matchMedia&&window\.matchMedia\('\(min-width: 721px\)'\)\.matches[\s\S]*?floatingAction\.classList\.add\('fab-visible'\)/, 'Admin desktop workspace must keep floating AI and contact actions visible');
 assert.match(premiumJs, /var dahaBalanceVisible=false;/, 'DAHA wallet balances must be masked by default until the user reveals them');
@@ -576,3 +576,8 @@ assert.match(formContrastCss, /#scr-auth #auth-body input:not\(\[type="tel"\]\)[
 assert.match(formContrastCss, /#scr-auth #auth-body input:not\(\[type="tel"\]\)::placeholder[\s\S]*?color:#526B78!important/, 'Registration placeholders must remain readable on the light auth surface');
 assert.match(formContrastCss, /body\.lm #scr-vendor-onboard input::placeholder[\s\S]*?color:#526B78!important/, 'Vendor and rider onboarding placeholders must be dark enough in daylight mode');
 assert.match(formContrastCss, /body:not\(\.lm\) #scr-vendor-onboard input::placeholder[\s\S]*?color:#C5D4DE!important/, 'Vendor and rider onboarding placeholders must remain readable in dark mode');
+
+assert.match(html, /id="agree-box" role="checkbox"[\s\S]*?aria-checked=/, 'Terms and Privacy agreement control must be accessible and expose its checked state');
+assert.match(css, /#scr-auth #agree-box:focus-visible/, 'Agreement control must have a visible keyboard focus ring');
+assert.match(css, /#scr-auth #agree-box\[aria-checked="true"\]/, 'Checked agreement control must have a high-contrast selected state');
+assert.match(css, /#scr-auth\{top:30px!important;height:calc\(100% - 30px\)!important/, 'Authentication screen must clear the fixed announcement ticker');
