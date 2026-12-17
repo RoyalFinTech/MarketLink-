@@ -389,7 +389,7 @@ assert.match(adminEntry, /__ML_ADMIN_CREDENTIAL_VERIFY[\s\S]*?credentials_verifi
 assert.match(adminEntry, /data-ml-admin-route="security"[\s\S]*?Two-Factor Authenticator/, 'Admin navigation must expose Two-Factor Authenticator');
 assert.match(adminEntry, /security:\s*adminTwoFactorView/, 'The Two-Factor Authenticator menu entry must open its own settings view');
 assert.match(adminEntry, /drawerLinks\.innerHTML\s*=\s*nav\.innerHTML/, 'The mobile hamburger drawer must receive the same protected Admin navigation entries');
-assert.match(adminEntry, /event\.target\.closest\('\[data-ml-admin-route\]'\)/, 'Admin navigation buttons must use the delegated route handler');
+assert.match(adminEntry, /target\.closest\('\[data-ml-admin-route\]'\)/, 'Admin navigation buttons must use the delegated route handler');
 assert.match(adminEntry, /function installAdminWorkspaceEvents\(shell\)/, 'Admin workspace navigation events must have a reusable idempotent installer');
 assert.match(adminEntry, /if \(mounted\) \{[\s\S]*?installAdminWorkspaceEvents\(mounted\);[\s\S]*?return;/, 'An already-mounted Admin workspace must restore its navigation event handler before returning');
 assert.match(adminEntry, /installAdminWorkspaceEvents\(shell\);/, 'A newly-created Admin workspace must install its navigation event handler');
