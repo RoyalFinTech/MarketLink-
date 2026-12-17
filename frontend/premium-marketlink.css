@@ -3432,3 +3432,82 @@ body:not(.lm) .ml-rider-app input::placeholder {
 .ml-premium-home .ml-home-top:after{content:"";position:absolute;inset:0;z-index:1!important;background:linear-gradient(90deg,rgba(5,20,36,.96) 0%,rgba(5,20,36,.84) 42%,rgba(5,20,36,.48) 100%);pointer-events:none}
 .ml-premium-home .ml-home-top .ml-home-welcome,.ml-premium-home .ml-home-top .ml-home-top-actions{position:relative!important;z-index:2!important}
 @media(max-width:620px){.ml-premium-home .ml-home-top{min-height:270px!important;background-image:none!important}.ml-premium-home .ml-home-top .ml-home-market-photo{object-position:62% center!important}.ml-premium-home .ml-home-top:after{background:linear-gradient(90deg,rgba(5,20,36,.92) 0%,rgba(5,20,36,.76) 48%,rgba(5,20,36,.28) 100%)!important}}
+
+/* Mobile customer dashboard visual polish: clear ticker, brand row, photo and text. */
+#ml-live-promo-ticker{height:30px!important;max-height:30px!important;overflow:hidden!important}
+#ml-live-promo-ticker .ml-ticker-track{gap:22px!important;animation-duration:48s!important;align-items:center!important}
+@media(max-width:620px){
+  /* Keep the announcement ticker informational; the dashboard hero owns the main logo. */
+  #ml-live-promo-ticker .ml-ticker-brand{display:none!important}
+  #ml-live-promo-ticker .ml-ticker-track{padding-left:100%!important;gap:24px!important;font-size:10px!important}
+  .ml-premium-home{padding-top:14px!important}
+  .ml-premium-home .ml-home-top{
+    min-height:310px!important;display:flex!important;flex-direction:column!important;
+    justify-content:flex-start!important;gap:0!important;
+    padding:17px 15px 30px!important;margin-top:8px!important;
+    background-image:none!important;
+  }
+  .ml-premium-home .ml-home-top .ml-home-market-photo{
+    object-fit:cover!important;object-position:65% 42%!important;
+    filter:saturate(1.14) contrast(1.08) brightness(1.10)!important;
+    transform:scale(1.01);image-rendering:auto;
+  }
+  .ml-premium-home .ml-home-top:after{
+    background:linear-gradient(90deg,rgba(4,18,32,.82) 0%,rgba(4,18,32,.64) 48%,rgba(4,18,32,.24) 100%)!important;
+  }
+  .ml-premium-home .ml-home-top:before{z-index:3!important;right:11px!important;bottom:8px!important}
+  .ml-premium-home .ml-home-welcome{width:100%!important;min-width:0!important;z-index:2!important}
+  .ml-premium-home .ml-dashboard-brand{
+    display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+    gap:8px!important;margin:0 0 15px!important;min-height:38px!important;
+  }
+  .ml-premium-home .ml-dashboard-brand .ml-brand-wordmark{
+    display:block!important;width:clamp(105px,31vw,132px)!important;
+    max-width:none!important;max-height:34px!important;flex:0 0 auto!important;
+    object-fit:contain!important;
+  }
+  .ml-premium-home .ml-dashboard-brand>span{
+    display:block!important;flex:1 1 auto!important;min-width:0!important;
+    max-width:112px!important;padding-left:8px!important;
+    border-left:1px solid rgba(255,255,255,.35)!important;
+    color:#FFFFFF!important;font-size:10px!important;font-weight:750!important;
+    line-height:1.25!important;text-shadow:0 2px 5px rgba(0,0,0,.85)!important;
+  }
+  .ml-premium-home .ml-dashboard-brand .ml-gambia-market-mark{
+    width:30px!important;height:30px!important;flex:0 0 30px!important;
+    margin-left:auto!important;
+  }
+  .ml-premium-home .ml-home-top .ml-hero-title{
+    margin:7px 0 9px!important;font-size:clamp(25px,7vw,31px)!important;
+    line-height:1.08!important;max-width:100%!important;
+    color:#FFFFFF!important;text-shadow:0 2px 8px rgba(0,0,0,.8)!important;
+  }
+  .ml-premium-home .ml-home-top .ml-hero-sub{
+    max-width:34ch!important;font-size:14px!important;line-height:1.5!important;
+    font-weight:600!important;color:#FFFFFF!important;
+    text-shadow:0 2px 7px rgba(0,0,0,.9)!important;
+  }
+  .ml-premium-home .ml-home-top-actions{
+    position:relative!important;z-index:2!important;width:100%!important;
+    margin-top:auto!important;padding-top:16px!important;
+    display:flex!important;flex-direction:row!important;align-items:center!important;
+    justify-content:flex-start!important;gap:9px!important;
+  }
+  .ml-premium-home .ml-home-top-actions .ml-live-dot{
+    margin-right:auto!important;color:#FFFFFF!important;font-size:11px!important;
+    font-weight:750!important;background:rgba(5,25,37,.76)!important;
+    border:1px solid rgba(255,255,255,.38)!important;
+    text-shadow:0 1px 3px rgba(0,0,0,.6)!important;
+  }
+  .ml-premium-home .ml-home-refresh,.ml-premium-home .ml-dashboard-avatar{
+    width:42px!important;height:42px!important;min-width:42px!important;
+    flex:0 0 42px!important;border:1px solid rgba(255,255,255,.48)!important;
+    background:rgba(5,29,43,.78)!important;color:#FFFFFF!important;
+    box-shadow:0 3px 12px rgba(0,0,0,.22)!important;
+  }
+}
+@media(max-width:390px){
+  .ml-premium-home .ml-dashboard-brand .ml-brand-wordmark{width:98px!important}
+  .ml-premium-home .ml-dashboard-brand>span{font-size:9px!important;max-width:100px!important}
+  .ml-premium-home .ml-home-top{min-height:320px!important}
+}
