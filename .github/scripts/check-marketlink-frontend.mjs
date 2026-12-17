@@ -578,6 +578,6 @@ assert.match(formContrastCss, /body\.lm #scr-vendor-onboard input::placeholder[\
 assert.match(formContrastCss, /body:not\(\.lm\) #scr-vendor-onboard input::placeholder[\s\S]*?color:#C5D4DE!important/, 'Vendor and rider onboarding placeholders must remain readable in dark mode');
 
 assert.match(html, /id="agree-box" role="checkbox"[\s\S]*?aria-checked=/, 'Terms and Privacy agreement control must be accessible and expose its checked state');
-assert.match(css, /#scr-auth #agree-box:focus-visible/, 'Agreement control must have a visible keyboard focus ring');
-assert.match(css, /#scr-auth #agree-box\[aria-checked="true"\]/, 'Checked agreement control must have a high-contrast selected state');
-assert.match(css, /#scr-auth\{top:30px!important;height:calc\(100% - 30px\)!important/, 'Authentication screen must clear the fixed announcement ticker');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#scr-auth #agree-box:focus-visible/, 'Agreement control must have a visible keyboard focus ring');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#scr-auth #agree-box\[aria-checked="true"\]/, 'Checked agreement control must have a high-contrast selected state');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#scr-auth\{top:30px!important;height:calc\(100% - 30px\)!important/, 'Authentication screen must clear the fixed announcement ticker');
