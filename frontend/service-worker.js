@@ -1,7 +1,7 @@
 /* MarketLink Gambia PWA service worker. Keep app shell available offline without caching API responses. */
-// v48: refresh the customer dashboard market banner and Gambian emblem.
+// v49: bundle the fresh Gambian marketplace hero artwork for offline dashboard loading.
 'use strict';
-const CACHE_NAME = 'marketlink-shell-v74';
+const CACHE_NAME = 'marketlink-shell-v75';
 const APP_SHELL = [
   './',
   './index.html',
@@ -20,7 +20,8 @@ const APP_SHELL = [
   './assets/marketlink-app-icon.svg',
   './assets/marketlink-app-icon-maskable.svg',
   './assets/marketlink-og-preview.jpg',
-  './assets/gambia-market-emblem.svg'
+  './assets/gambia-market-emblem.svg',
+  './assets/marketlink-gambia-market-banner.webp'
 ];
 self.addEventListener('install', event => {
   event.waitUntil((async function(){
