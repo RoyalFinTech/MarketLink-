@@ -38,6 +38,17 @@ describe('OTP delivery mode',()=>{
  test('dev mode returns dashboard OTP and sends no SMS',async()=>{
   process.env.OTP_DEV_MODE='true';const r=await registerInitiate({fullName:'Test',phone:'871234567'});expect(r.devOtp).toMatch(/^\d{6}$/);expect(notifications.sendSms).not.toHaveBeenCalled();
  });
+ test('production development mode returns OTP only for allowlisted test phones',async()=>{
+  process.env.OTP_DEV_MODE='true';process.env.NODE_ENV='production';process.env.RENDER='true';process.env.OTP_DEV_ALLOWED_PHONES='+220871234567';
+  const r=await registerInitiate({fullName:'Test',phone:'871234567'});
+  expect(r.devOtp).toMatch(/^\\d{6}$/);expect(r.message).toBe('Development OTP ready.');expect(notifications.sendSms).not.toHaveBeenCalled();
+ });
+ test('production development mode still requires SMS for non-allowlisted customers',async()=>{
+  process.env.OTP_DEV_MODE='true';process.env.NODE_ENV='production';process.env.RENDER='true';process.env.OTP_DEV_ALLOWED_PHONES='+220871234567';
+  notifications.sendSms.mockResolvedValue({sent:true,provider:'twilio'});
+  const r=await registerInitiate({fullName:'Test',phone:'831234567'});
+  expect(r).not.toHaveProperty('devOtp');expect(r.message).toBe('OTP sent by SMS.');expect(notifications.sendSms).toHaveBeenCalledTimes(1);
+ });
  test('production never returns a development OTP even when the flag is left enabled',async()=>{
   process.env.OTP_DEV_MODE='true';process.env.NODE_ENV='production';process.env.RENDER='true';
   notifications.sendSms.mockResolvedValue({sent:true,provider:'twilio'});
