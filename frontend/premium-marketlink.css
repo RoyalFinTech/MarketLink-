@@ -3224,3 +3224,67 @@ body.ml-photo-viewer-open{overflow:hidden}
 .ml-vendor-dashboard-logo-fallback svg{display:block;width:26px;height:26px;}
 .ml-profile-upgrade button .ml-upgrade-fallback{display:none!important;}
 .ml-profile-upgrade button .ml-upgrade-fallback.is-visible{display:grid!important;}
+
+
+/* Global form readability fix — keep entered text and placeholders legible in both themes.
+   Auth uses a light form surface in either theme; preserve the intentionally dark Gambian phone control. */
+#scr-auth #auth-body input:not([type="tel"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#scr-auth #auth-body textarea,
+#scr-auth #auth-body select {
+  color:#172B36!important;
+  -webkit-text-fill-color:#172B36!important;
+  caret-color:#0D7377!important;
+  opacity:1!important;
+}
+#scr-auth #auth-body input:not([type="tel"])::placeholder,
+#scr-auth #auth-body textarea::placeholder {
+  color:#526B78!important;
+  -webkit-text-fill-color:#526B78!important;
+  opacity:1!important;
+}
+#scr-auth #auth-body input:not([type="tel"]):-webkit-autofill,
+#scr-auth #auth-body input:not([type="tel"]):-webkit-autofill:hover,
+#scr-auth #auth-body input:not([type="tel"]):-webkit-autofill:focus {
+  -webkit-text-fill-color:#172B36!important;
+  caret-color:#0D7377!important;
+  -webkit-box-shadow:inset 0 0 0 1000px #FFFFFF!important;
+  transition:background-color 99999s ease-out 0s!important;
+}
+
+/* Role application/onboarding placeholders follow the active surface instead of
+   inheriting the pale placeholder color that was nearly invisible on white fields. */
+body.lm #scr-vendor-onboard input::placeholder,
+body.lm #scr-rider-onboard input::placeholder,
+body.lm #scr-vendor-apply input::placeholder,
+body.lm #scr-rider-apply input::placeholder,
+body.lm .ml-vendor-app input::placeholder,
+body.lm .ml-rider-app input::placeholder {
+  color:#526B78!important;
+  -webkit-text-fill-color:#526B78!important;
+  opacity:1!important;
+}
+body:not(.lm) #scr-vendor-onboard input::placeholder,
+body:not(.lm) #scr-rider-onboard input::placeholder,
+body:not(.lm) #scr-vendor-apply input::placeholder,
+body:not(.lm) #scr-rider-apply input::placeholder,
+body:not(.lm) .ml-vendor-app input::placeholder,
+body:not(.lm) .ml-rider-app input::placeholder {
+  color:#C5D4DE!important;
+  -webkit-text-fill-color:#C5D4DE!important;
+  opacity:1!important;
+}
+
+/* Never dim form controls or their entered values because of inherited opacity. */
+#scr-auth #auth-body input,
+#scr-auth #auth-body textarea,
+#scr-auth #auth-body select,
+#scr-vendor-onboard input,
+#scr-vendor-onboard textarea,
+#scr-rider-onboard input,
+#scr-rider-onboard textarea,
+#scr-vendor-apply input,
+#scr-vendor-apply textarea,
+#scr-rider-apply input,
+#scr-rider-apply textarea {
+  opacity:1!important;
+}

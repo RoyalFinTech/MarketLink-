@@ -118,8 +118,8 @@ assert.ok(html.includes("location.replace('https://marketlink-gambia-frontend.on
 assert.doesNotMatch(html, /Modem Pay|Royal Wallet/i, 'Customer-facing HTML must use private payment branding and DAHA Wallet');
 assert.match(html, /premium-canonical-r16/, 'Production shell version marker must be current');
 assert.match(html, /marketlink-premium-canonical-r60/, 'Premium JS URL must be revised');
-assert.match(html, /marketlink-premium-canonical-r37/, 'Premium CSS URL must be revised');
-assert.match(serviceWorker, /marketlink-shell-v70/, 'PWA cache must be bumped');
+assert.match(html, /marketlink-premium-canonical-r38/, 'Premium CSS URL must be revised');
+assert.match(serviceWorker, /marketlink-shell-v71/, 'PWA cache must be bumped');
 
 
 assert.ok(premiumJs.includes("if(label==='DAHA Wallet')return 'wallet';"), 'DAHA Wallet must route through the backend wallet payment method');
@@ -157,7 +157,7 @@ assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'),
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /@media\(min-width:821px\)\{\s*#app\{width:100%!important;max-width:none!important/, 'Desktop app must not remain trapped in the legacy 430px mobile frame');
 assert.doesNotMatch(html, /marketLinkRoles\.indexOf\('vendor'\)>-1\?'vendor':marketLinkRoles\.indexOf\('rider'\)>-1\?'rider'/, 'Role claims must not silently redirect users into legacy role dashboards');
 assert.match(fs.readFileSync(path.join(root, 'MarketLink (7).html'), 'utf8'), /ml_release=20261106-premium-r34/, 'Legacy HTML shortcut must force the current canonical app release');
-assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v70/, 'PWA shell cache must be invalidated for the current release');
+assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v71/, 'PWA shell cache must be invalidated for the current release');
 assert.doesNotMatch(premiumJs, /ml-global-refresh|installDesktopRefresh/, 'Desktop app-wide floating refresh button must be removed');
 assert.match(premiumJs, /if\(floatingAction\)\{[\s\S]*?window\.matchMedia&&window\.matchMedia\('\(min-width: 721px\)'\)\.matches[\s\S]*?floatingAction\.classList\.add\('fab-visible'\)/, 'Admin desktop workspace must keep floating AI and contact actions visible');
 assert.match(premiumJs, /var dahaBalanceVisible=false;/, 'DAHA wallet balances must be masked by default until the user reveals them');
@@ -569,3 +569,9 @@ assert.match(html, /vendorProductPricing: function\(qs\)/, 'Admin product pricin
 assert.match(html, /Product Pricing Review/, 'Admin navigation must expose product pricing review');
 assert.match(html, /adminProductPricingSave/, 'Admin product pricing page must support audited customer price overrides');
 assert.match(html, /adminProductPricingClear/, 'Admin product pricing page must support clearing overrides');
+
+const formContrastCss = fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8');
+assert.match(formContrastCss, /#scr-auth #auth-body input:not\(\[type="tel"\]\)[\s\S]*?-webkit-text-fill-color:#172B36!important/, 'Registration text fields must use readable dark entered text on the light auth surface');
+assert.match(formContrastCss, /#scr-auth #auth-body input:not\(\[type="tel"\]\)::placeholder[\s\S]*?color:#526B78!important/, 'Registration placeholders must remain readable on the light auth surface');
+assert.match(formContrastCss, /body\.lm #scr-vendor-onboard input::placeholder[\s\S]*?color:#526B78!important/, 'Vendor and rider onboarding placeholders must be dark enough in daylight mode');
+assert.match(formContrastCss, /body:not\(\.lm\) #scr-vendor-onboard input::placeholder[\s\S]*?color:#C5D4DE!important/, 'Vendor and rider onboarding placeholders must remain readable in dark mode');
