@@ -3423,3 +3423,12 @@ body:not(.lm) .ml-rider-app input::placeholder {
   .ml-premium-home .ml-home-top .ml-hero-title{font-size:22px!important}
   .ml-premium-home .ml-promo-panel{min-height:270px!important}
 }
+
+/* Customer home banner: render the market artwork as a real image layer.
+   This avoids relying on a background-image declaration that can be masked
+   by theme/background shorthand rules or stale mobile CSS. */
+.ml-premium-home .ml-home-top{position:relative!important;isolation:isolate;overflow:hidden}
+.ml-premium-home .ml-home-top .ml-home-market-photo{position:absolute!important;inset:0!important;z-index:0!important;display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 42%!important;opacity:1!important;pointer-events:none!important}
+.ml-premium-home .ml-home-top:after{content:"";position:absolute;inset:0;z-index:1!important;background:linear-gradient(90deg,rgba(5,20,36,.96) 0%,rgba(5,20,36,.84) 42%,rgba(5,20,36,.48) 100%);pointer-events:none}
+.ml-premium-home .ml-home-top .ml-home-welcome,.ml-premium-home .ml-home-top .ml-home-top-actions{position:relative!important;z-index:2!important}
+@media(max-width:620px){.ml-premium-home .ml-home-top{min-height:270px!important;background-image:none!important}.ml-premium-home .ml-home-top .ml-home-market-photo{object-position:62% center!important}.ml-premium-home .ml-home-top:after{background:linear-gradient(90deg,rgba(5,20,36,.92) 0%,rgba(5,20,36,.76) 48%,rgba(5,20,36,.28) 100%)!important}}
