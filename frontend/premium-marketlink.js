@@ -1043,7 +1043,7 @@
   function mlOfficialBrandMarkup(){
     var icon=typeof logoSVG==='function'?logoSVG(34):'';
     var word=(typeof LOGO_WORDMARK_URI!=='undefined')?'<img class="ml-brand-wordmark" src="'+LOGO_WORDMARK_URI+'" alt="MarketLink">':'<strong>MarketLink</strong>';
-    return '<div class="ml-dashboard-brand">'+icon+word+'<span>The Gambia’s local marketplace</span></div>';
+    return '<div class="ml-dashboard-brand">'+icon+word+'<span>The Gambia’s local marketplace</span><img class="ml-gambia-market-mark" src="./assets/gambia-market-emblem.svg" alt="The Gambia flag and local market emblem" width="34" height="34" loading="eager"></div>';
   }
   function mlCategoryStyle(name){
     var n=String(name||'').toLowerCase().trim();
