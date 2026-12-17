@@ -20,8 +20,7 @@ const APP_SHELL = [
   './assets/marketlink-app-icon.svg',
   './assets/marketlink-app-icon-maskable.svg',
   './assets/marketlink-og-preview.jpg',
-  './assets/gambia-market-emblem.svg',
-  './assets/marketlink-gambia-market-banner.webp'
+  './assets/gambia-market-emblem.svg'
 ];
 self.addEventListener('install', event => {
   event.waitUntil((async function(){
