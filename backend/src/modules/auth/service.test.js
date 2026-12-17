@@ -33,7 +33,7 @@ describe('Affiliate Marketer phone and PIN login',()=>{
 
 describe('OTP delivery mode',()=>{
  const oldEnv={...process.env};
- beforeEach(()=>{jest.clearAllMocks();process.env.OTP_EXPIRY_MINUTES='5';process.env.NODE_ENV='test';process.env.RENDER='false';query.mockImplementation(async sql=>{if(sql.startsWith('SELECT id FROM users WHERE phone=$1'))return{rows:[]};if(sql.startsWith('INSERT INTO otp_verifications'))return{rows:[{id:'otp-id'}]};return{rows:[]};});});
+ beforeEach(()=>{jest.clearAllMocks();delete process.env.OTP_DEV_ALLOWED_PHONES;process.env.OTP_EXPIRY_MINUTES='5';process.env.NODE_ENV='test';process.env.RENDER='false';query.mockImplementation(async sql=>{if(sql.startsWith('SELECT id FROM users WHERE phone=$1'))return{rows:[]};if(sql.startsWith('INSERT INTO otp_verifications'))return{rows:[{id:'otp-id'}]};return{rows:[]};});});
  afterAll(()=>{process.env=oldEnv;});
  test('dev mode returns dashboard OTP and sends no SMS',async()=>{
   process.env.OTP_DEV_MODE='true';const r=await registerInitiate({fullName:'Test',phone:'871234567'});expect(r.devOtp).toMatch(/^\d{6}$/);expect(notifications.sendSms).not.toHaveBeenCalled();
@@ -41,7 +41,7 @@ describe('OTP delivery mode',()=>{
  test('production development mode returns OTP only for allowlisted test phones',async()=>{
   process.env.OTP_DEV_MODE='true';process.env.NODE_ENV='production';process.env.RENDER='true';process.env.OTP_DEV_ALLOWED_PHONES='+220871234567';
   const r=await registerInitiate({fullName:'Test',phone:'871234567'});
-  expect(r.devOtp).toMatch(/^\\d{6}$/);expect(r.message).toBe('Development OTP ready.');expect(notifications.sendSms).not.toHaveBeenCalled();
+  expect(r.devOtp).toMatch(/^\d{6}$/);expect(r.message).toBe('Development OTP ready.');expect(notifications.sendSms).not.toHaveBeenCalled();
  });
  test('production development mode still requires SMS for non-allowlisted customers',async()=>{
   process.env.OTP_DEV_MODE='true';process.env.NODE_ENV='production';process.env.RENDER='true';process.env.OTP_DEV_ALLOWED_PHONES='+220871234567';
