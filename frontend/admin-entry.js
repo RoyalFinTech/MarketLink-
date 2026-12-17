@@ -1729,12 +1729,47 @@
     root.classList.toggle('ml-admin-dark',next==='dark');applyAdminTheme();
   }
 
+  function installAdminWorkspaceEvents(shell) {
+    if (!shell || shell.getAttribute('data-ml-admin-events') === '1') return;
+    shell.setAttribute('data-ml-admin-events', '1');
+    shell.addEventListener('click', function (event) {
+      var target = event.target && event.target.nodeType === 1 ? event.target : (event.target && event.target.parentElement);
+      if (!target || typeof target.closest !== 'function') return;
+      if (target.closest('#ml-admin-drawer-brand') || target.closest('#ml-admin-drawer-close')) {
+        var drawer = document.getElementById('ml-admin-drawer');
+        if (drawer) drawer.classList.remove('is-open');
+        return;
+      }
+      if (target.closest('#ml-admin-theme-toggle')) { toggleAdminTheme(); return; }
+      if (target.id === 'ml-admin-drawer') { target.classList.remove('is-open'); return; }
+      var route = target.closest('[data-ml-admin-route]');
+      if (route) { adminNavigate(route.getAttribute('data-ml-admin-route')); return; }
+      if (target.closest('#ml-admin-menu') || target.closest('#ml-admin-more')) {
+        var drawerToOpen = document.getElementById('ml-admin-drawer');
+        if (drawerToOpen) drawerToOpen.classList.add('is-open');
+        return;
+      }
+      if (target.closest('#ml-admin-refresh')) {
+        var refreshButton = document.getElementById('ml-admin-refresh');
+        if (refreshButton) { refreshButton.disabled = true; refreshButton.textContent = 'Refreshing…'; }
+        adminNavigate('overview');
+        window.setTimeout(function () {
+          var current = document.getElementById('ml-admin-refresh');
+          if (current) { current.disabled = false; current.innerHTML = '↻ <span>Refresh</span>'; }
+        }, 900);
+        return;
+      }
+      if (target.closest('#ml-admin-signout') && typeof window.adminLogout === 'function') window.adminLogout();
+    });
+  }
+
   function ensureAdminWorkspace() {
     var tab = document.getElementById('tab-admindash');
     var body = document.getElementById('adash-body');
     if (!tab || !body) return;
     var mounted = document.getElementById('ml-admin-workspace');
     if (mounted) {
+      installAdminWorkspaceEvents(mounted);
       var mountedContent = mounted.querySelector('#ml-admin-content');
       if (mountedContent && body.parentNode !== mountedContent) mountedContent.appendChild(body);
       applyAdminRoleWorkspace(mounted);
@@ -1798,32 +1833,7 @@
     drawerLinks.innerHTML = nav.innerHTML;
     applyAdminRoleWorkspace(shell);
     applyAdminTheme();
-    shell.addEventListener('click', function (event) {
-      if (event.target.closest('#ml-admin-drawer-brand') || event.target.closest('#ml-admin-drawer-close')) {
-        document.getElementById('ml-admin-drawer').classList.remove('is-open');
-        return;
-      }
-      if (event.target.closest('#ml-admin-theme-toggle')) { toggleAdminTheme(); return; }
-      if (event.target.id === 'ml-admin-drawer') { event.target.classList.remove('is-open'); return; }
-      var route = event.target.closest('[data-ml-admin-route]');
-      if (route) { adminNavigate(route.getAttribute('data-ml-admin-route')); return; }
-      if (event.target.closest('#ml-admin-menu') || event.target.closest('#ml-admin-more')) {
-        document.getElementById('ml-admin-drawer').classList.add('is-open');
-      }
-      if (event.target.closest('#ml-admin-drawer-close')) {
-        document.getElementById('ml-admin-drawer').classList.remove('is-open');
-      }
-      if (event.target.closest('#ml-admin-refresh')) {
-        var refreshButton = document.getElementById('ml-admin-refresh');
-        if (refreshButton) { refreshButton.disabled = true; refreshButton.textContent = 'Refreshing…'; }
-        adminNavigate('overview');
-        window.setTimeout(function () {
-          var current = document.getElementById('ml-admin-refresh');
-          if (current) { current.disabled = false; current.innerHTML = '↻ <span>Refresh</span>'; }
-        }, 900);
-      }
-      if (event.target.closest('#ml-admin-signout') && typeof window.adminLogout === 'function') window.adminLogout();
-    });
+    installAdminWorkspaceEvents(shell);
     var date = document.getElementById('ml-admin-date');
     if (date) date.textContent = new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).format(new Date());
     // The premium dashboard loader was started by switchTab('admindash').
