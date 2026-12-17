@@ -1,11 +1,11 @@
 /* MarketLink Gambia PWA service worker. Keep app shell available offline without caching API responses. */
-// v45: refresh the form contrast stylesheet and preserve offline shell behavior.
+// v46: refresh onboarding header spacing and preserve offline shell behavior.
 'use strict';
-const CACHE_NAME = 'marketlink-shell-v71';
+const CACHE_NAME = 'marketlink-shell-v72';
 const APP_SHELL = [
   './',
   './index.html',
-  './premium-marketlink.css?v=marketlink-premium-canonical-r38',
+  './premium-marketlink.css?v=marketlink-premium-canonical-r39',
   './premium-marketlink.js?v=marketlink-premium-canonical-r60',
   './marketlink-i18n.js?v=marketlink-locale-r2',
   './manifest.webmanifest',
@@ -27,7 +27,7 @@ self.addEventListener('install', event => {
     // A single optional icon or stale asset must never block the entire PWA
     // update. Cache the document and each critical bundle independently.
     const critical = ['./', './index.html',
-      './premium-marketlink.css?v=marketlink-premium-canonical-r38',
+      './premium-marketlink.css?v=marketlink-premium-canonical-r39',
       './premium-marketlink.js?v=marketlink-premium-canonical-r60'];
     for (const url of critical) {
       try { await cache.add(url); }
