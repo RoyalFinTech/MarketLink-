@@ -120,7 +120,7 @@ assert.match(html, /premium-canonical-r16/, 'Production shell version marker mus
 assert.match(html, /marketlink-premium-canonical-r60/, 'Premium JS URL must be revised');
 assert.match(html, /marketlink-premium-canonical-r39/, 'Premium CSS URL must be revised');
 assert.match(serviceWorker, /marketlink-shell-v73/, 'PWA cache must be bumped');
-assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#scr-onboard\\.ml-onboard-screen\\{top:30px!important/, 'Onboarding screen must start below the fixed announcement ticker');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#scr-onboard\.ml-onboard-screen\{top:30px!important/, 'Onboarding screen must start below the fixed announcement ticker');
 
 
 assert.ok(premiumJs.includes("if(label==='DAHA Wallet')return 'wallet';"), 'DAHA Wallet must route through the backend wallet payment method');
