@@ -4268,6 +4268,7 @@ function renderVDash(){
   var pending=S.vOrders.filter(function(o){return o.status==='Pending';}).length;
   var vendorDashboardName=String(S.vProfile&&S.vProfile.business_name||S.vProfile&&S.vProfile.store_name||'My Store').trim()||'My Store';
   var active=S.vOrders.filter(function(o){return o.status==='Preparing';}).length;
+  var vendorDashboardName=String(S.vProfile&&S.vProfile.business_name||S.vProfile&&S.vProfile.store_name||'My Store').trim()||'My Store';
   var scMap={Pending:'#FF6B2B',Preparing:'#0D7377','Awaiting Rider':'#8B5CF6',Delivered:'#22C55E',Cancelled:'#EF4444'};
 
   var vendorPickupPinMissing=!!(S.vProfile&&String(S.vProfile.kyc_status||'').toLowerCase()==='approved'&&(S.vProfile.latitude==null||S.vProfile.longitude==null));
