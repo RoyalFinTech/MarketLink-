@@ -1,7 +1,7 @@
 /* MarketLink Gambia PWA service worker. Keep app shell available offline without caching API responses. */
-// v46: refresh onboarding header spacing and preserve offline shell behavior.
+// v47: improve agreement control contrast and auth ticker clearance.
 'use strict';
-const CACHE_NAME = 'marketlink-shell-v72';
+const CACHE_NAME = 'marketlink-shell-v73';
 const APP_SHELL = [
   './',
   './index.html',
