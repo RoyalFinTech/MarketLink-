@@ -5,7 +5,7 @@ const CACHE_NAME = 'marketlink-shell-v75';
 const APP_SHELL = [
   './',
   './index.html',
-  './premium-marketlink.css?v=marketlink-premium-canonical-r41',
+  './premium-marketlink.css?v=marketlink-premium-canonical-r42',
   './premium-marketlink.js?v=marketlink-premium-canonical-r61',
   './marketlink-i18n.js?v=marketlink-locale-r2',
   './manifest.webmanifest',
@@ -29,7 +29,7 @@ self.addEventListener('install', event => {
     // A single optional icon or stale asset must never block the entire PWA
     // update. Cache the document and each critical bundle independently.
     const critical = ['./', './index.html',
-      './premium-marketlink.css?v=marketlink-premium-canonical-r41',
+      './premium-marketlink.css?v=marketlink-premium-canonical-r42',
       './premium-marketlink.js?v=marketlink-premium-canonical-r61'];
     for (const url of critical) {
       try { await cache.add(url); }
