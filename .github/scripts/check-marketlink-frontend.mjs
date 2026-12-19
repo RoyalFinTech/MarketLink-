@@ -118,8 +118,8 @@ assert.ok(html.includes("location.replace('https://marketlink-gambia-frontend.on
 assert.doesNotMatch(html, /Modem Pay|Royal Wallet/i, 'Customer-facing HTML must use private payment branding and DAHA Wallet');
 assert.match(html, /premium-canonical-r16/, 'Production shell version marker must be current');
 assert.match(html, /marketlink-premium-canonical-r61/, 'Premium JS URL must be revised');
-assert.match(html, /marketlink-premium-canonical-r43/, 'Premium CSS URL must be revised');
-assert.match(serviceWorker, /marketlink-shell-v77/, 'PWA cache must be bumped');
+assert.match(html, /marketlink-premium-canonical-r44/, 'Premium CSS URL must be revised');
+assert.match(serviceWorker, /marketlink-shell-v78/, 'PWA cache must be bumped');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#scr-onboard\.ml-onboard-screen\{top:30px!important/, 'Onboarding screen must start below the fixed announcement ticker');
 
 
