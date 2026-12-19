@@ -3511,3 +3511,41 @@ body:not(.lm) .ml-rider-app input::placeholder {
   .ml-premium-home .ml-dashboard-brand>span{font-size:9px!important;max-width:100px!important}
   .ml-premium-home .ml-home-top{min-height:320px!important}
 }
+
+
+/* MarketLink welcome banner — responsive framing for the Gambian market photo.
+   Keep the subject visible on wide screens and shift the mobile crop toward
+   the portrait so the main subject is not cut off by the narrow viewport. */
+.ml-premium-home .ml-home-top{
+  min-height:clamp(238px,20vw,290px)!important;
+}
+.ml-premium-home .ml-home-top .ml-home-market-photo{
+  object-fit:cover!important;
+  object-position:64% 38%!important;
+  image-rendering:auto;
+  filter:saturate(1.08) contrast(1.04);
+}
+.ml-premium-home .ml-home-top:after{
+  background:linear-gradient(90deg,
+    rgba(5,20,36,.96) 0%,
+    rgba(5,20,36,.84) 35%,
+    rgba(5,20,36,.42) 63%,
+    rgba(5,20,36,.08) 100%)!important;
+}
+@media(max-width:620px){
+  .ml-premium-home .ml-home-top{
+    min-height:300px!important;
+    overflow:hidden!important;
+  }
+  .ml-premium-home .ml-home-top .ml-home-market-photo{
+    object-position:76% 36%!important;
+    filter:saturate(1.10) contrast(1.05) brightness(1.03)!important;
+  }
+  .ml-premium-home .ml-home-top:after{
+    background:linear-gradient(90deg,
+      rgba(4,18,32,.91) 0%,
+      rgba(4,18,32,.78) 43%,
+      rgba(4,18,32,.36) 76%,
+      rgba(4,18,32,.16) 100%)!important;
+  }
+}
