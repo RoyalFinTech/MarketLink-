@@ -3731,3 +3731,44 @@ body:not(.lm) .ml-rider-app input::placeholder {
   .ml-promo-affiliate .ml-promo-copy{padding-top:82px!important}
   .ml-promo-affiliate .ml-promo-eyebrow{font-size:8px;letter-spacing:.09em}
 }
+
+
+/* Consistent, accessible close controls across every MarketLink sheet, dialog,
+   photo viewer, toast and assistant surface. 44px targets meet mobile touch needs. */
+.sheet-hdr{gap:12px;min-width:0}
+.sheet-hdr>span:first-child{min-width:0;flex:1}
+.sheet-cls,
+.ml-photo-viewer-close,
+.ml-toast-close{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  flex:0 0 44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border:1px solid rgba(13,115,119,.24)!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#fff8e7,#f5e4b7)!important;color:#102b3a!important;
+  box-shadow:0 3px 10px rgba(9,35,48,.12)!important;
+  font-size:25px!important;font-weight:650!important;line-height:1!important;
+  cursor:pointer!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.sheet-cls:hover,.ml-photo-viewer-close:hover,.ml-toast-close:hover{
+  background:linear-gradient(145deg,#f5b83d,#e8a927)!important;
+  box-shadow:0 5px 15px rgba(9,35,48,.2)!important;transform:translateY(-1px);
+}
+.sheet-cls:active,.ml-photo-viewer-close:active,.ml-toast-close:active{transform:scale(.94)}
+.sheet-cls:focus-visible,.ml-photo-viewer-close:focus-visible,.ml-toast-close:focus-visible,
+.ml-ai-min-dismiss:focus-visible{outline:3px solid #0d9488!important;outline-offset:3px!important}
+.ml-photo-viewer-close{right:12px!important;top:10px!important;border-radius:14px!important}
+.ml-toast-close{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex-basis:36px!important}
+.ai-min-bar{position:relative;padding-right:52px!important}
+.ml-ai-min-dismiss{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;min-width:38px;border:1px solid rgba(255,255,255,.35);
+  border-radius:12px;background:rgba(255,255,255,.16);color:#fff;
+  display:grid;place-items:center;font-size:23px;font-weight:700;line-height:1;cursor:pointer;
+  touch-action:manipulation;
+}
+.ml-ai-min-dismiss:active{transform:translateY(-50%) scale(.94)}
+@media(max-width:600px){
+  .sheet-hdr{padding:14px 14px 12px!important;gap:10px}
+  .sheet-cls{width:44px!important;height:44px!important}
+  .sheet-hdr>div:last-child{gap:5px!important}
+}
