@@ -3586,3 +3586,33 @@ body:not(.lm) .ml-rider-app input::placeholder {
       rgba(4,18,32,.12) 100%)!important;
   }
 }
+
+
+/* Premium Gambian partner photography, footer contrast and Serekunda location action. */
+.ml-role-cta-buttons{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+.ml-role-cta-button{display:grid!important;grid-template-columns:104px minmax(0,1fr) 24px!important;align-items:center!important;gap:13px!important;min-height:118px!important;padding:10px!important;border:1px solid rgba(197,151,58,.34)!important;border-radius:18px!important;background:linear-gradient(135deg,#10283b,#173b50)!important;color:#f8fbfc!important;box-shadow:0 8px 22px rgba(4,18,30,.12)!important;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease!important}
+.ml-role-cta-button:hover{transform:translateY(-2px);border-color:#e0b34f!important;box-shadow:0 12px 26px rgba(4,18,30,.18)!important}
+.ml-role-cta-photo{display:block;width:104px;height:96px;object-fit:cover;object-position:center;border-radius:12px;background:#dce7e9}
+.ml-role-cta-button .ml-role-cta-copy b{font-size:13px!important;line-height:1.35!important;color:#fff!important}
+.ml-role-cta-button .ml-role-cta-copy small{font-size:11px!important;line-height:1.5!important;color:#d1e0e6!important}
+.ml-role-cta-arrow{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#e8b84c;color:#142b3c;font-size:15px;font-weight:900}
+.ml-role-cta-heading{align-items:center!important}
+.ml-serekunda-market-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 16px;border:1px solid rgba(217,171,71,.72);border-radius:999px;background:linear-gradient(135deg,#f3c65c,#dfa52e);color:#182d3d;font:800 12px/1.2 inherit;box-shadow:0 6px 16px rgba(5,22,36,.14);cursor:pointer;white-space:nowrap}
+.ml-serekunda-market-button:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.ml-app-footer{border-top:1px solid rgba(245,184,61,.38)!important}
+.ml-footer-brand>b{color:#fff!important;font-size:14px!important}
+.ml-footer-brand>span{color:#d0dce2!important;font-size:12px!important}
+.ml-app-footer .ml-footer-nav button{color:#e0e9ed!important;font-size:12px!important;font-weight:800!important;padding:7px 2px!important}
+.ml-app-footer .ml-footer-nav button:hover{color:#f5b83d!important;text-decoration:underline!important;text-underline-offset:4px}
+.ml-footer-brand strong{color:#ffd36e!important}
+@media(max-width:900px){.ml-role-cta-buttons{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:620px){
+ .ml-role-cta-buttons{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ .ml-role-cta-button{grid-template-columns:88px minmax(0,1fr) 22px!important;min-height:98px!important;gap:11px!important;padding:8px!important}
+ .ml-role-cta-photo{width:88px;height:82px}
+ .ml-role-cta-button .ml-role-cta-copy b{font-size:12px!important}
+ .ml-role-cta-button .ml-role-cta-copy small{font-size:10px!important}
+ .ml-role-cta-heading{align-items:flex-start!important;flex-direction:column!important}
+ .ml-serekunda-market-button{width:100%;min-height:46px}
+ .ml-app-footer .ml-footer-nav button{font-size:12px!important}
+}
