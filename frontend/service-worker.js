@@ -6,7 +6,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './premium-marketlink.css?v=marketlink-premium-canonical-r47',
-  './premium-marketlink.js?v=marketlink-premium-canonical-r64',
+  './premium-marketlink.js?v=marketlink-premium-canonical-r65',
   './marketlink-i18n.js?v=marketlink-locale-r2',
   './manifest.webmanifest',
   './data/gambia-address-index.json',
