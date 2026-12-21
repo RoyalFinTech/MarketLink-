@@ -98,6 +98,12 @@ assert.ok(fs.existsSync(path.join(root, 'assets', 'apple-touch-icon-180.png')), 
 
 assert.match(html, /rel=["']manifest["'][^>]*manifest\.webmanifest/i, 'HTML must link the PWA manifest');
 assert.match(html, /id=["']scr-returning["']/, 'Returning-user PIN screen is missing');
+const returningLoginStart = html.indexOf('async function doLogin()');
+const returningLoginEnd = html.indexOf('\\nfunction ', returningLoginStart + 1);
+const returningLogin = html.slice(returningLoginStart, returningLoginEnd > returningLoginStart ? returningLoginEnd : returningLoginStart + 9000);
+assert.match(returningLogin, /if\\(returning\\)\\{[\\s\\S]*?fetch\\(apiBase\\+'\\/health'/, 'Returning-user PIN login must wake the production API before credential verification');
+assert.match(returningLogin, /healthDeadlineTimer[\\s\\S]*?120000/, 'Returning-user API wake-up must allow Render Free cold starts');
+assert.match(returningLogin, /MarketLink server could not be reached/, 'Returning-user API wake-up must show a clear connection-specific error');
 assert.match(html, /window\.ML_Premium&&typeof window\.ML_Premium\.load==='function'/, 'goApp must explicitly invoke the premium home renderer');
 assert.match(html, /Opening your premium marketplace/, 'goApp must show the premium loading state immediately');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8'), /async function loadLiveHome\(\)[\s\S]*?renderPremiumHome\(\);[\s\S]*?var dataRequest=Promise\.all/, 'Premium home must paint before background API enrichment begins');
