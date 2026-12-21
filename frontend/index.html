@@ -537,10 +537,11 @@ select[id$="-operator"] option,.ml-gm-phone select option{
 
 <!-- FAB SETTINGS PANEL -->
 <!-- Minimized AI bar (shown when assistant is minimized, keeps conversation state) -->
-<div class="ai-min-bar" id="ai-min-bar" onclick="restoreAI()">
+<div class="ai-min-bar" id="ai-min-bar" onclick="restoreAI()" role="button" tabindex="0" aria-label="Resume MarketLink AI">
   <span style="width:7px;height:7px;border-radius:50%;background:#22C55E;box-shadow:0 0 6px #22C55E;"></span>
   <span>✨ MarketLink AI</span>
   <span style="opacity:0.85;">— tap to resume</span>
+  <button type="button" class="ml-ai-min-dismiss" aria-label="Dismiss minimized MarketLink AI" title="Dismiss" onclick="event.stopPropagation();dismissMinimizedAI()">×</button>
 </div>
 
 <div id="fab-settings" style="display:none;position:fixed;bottom:150px;right:16px;background:var(--sf);border-radius:16px;padding:16px;border:1px solid rgba(255,255,255,0.1);z-index:8999;min-width:200px;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
@@ -2103,8 +2104,10 @@ function toast(msg,type){
     '<div class="ml-toast-actions">'+(kind==='error'?'<button type="button" onclick="window.ML_Premium&&window.ML_Premium.openProfilePage(\'help\')">Contact support</button>':'')+'<button type="button" onclick="document.getElementById(\'toast\').style.display=\'none\'">Dismiss</button></div>';
   t.style.display='block';clearTimeout(t._t);t._t=setTimeout(function(){t.style.display='none';},kind==='error'?8000:5000);
 }
-function openSheet(id){G(id).classList.add('open');}
-function closeSheet(id){G(id).classList.remove('open');}
+function openSheet(id){var sheet=G(id);if(sheet)sheet.classList.add('open');}
+function closeSheet(id){var sheet=G(id);if(sheet)sheet.classList.remove('open');}
+function dismissMinimizedAI(){var bar=G('ai-min-bar');if(bar)bar.classList.remove('show');S.aiSettings.minimized=false;}
+
 function tagColor(tag){
   var m={Popular:'#FF6B2B','Top Rated':'#3A7D44',New:'#0D7377',Premium:'#8B5CF6',
     Healthy:'#22C55E',Fast:'#F59E0B',Trusted:'#0D7377',Trending:'#EC4899'};
@@ -7371,7 +7374,7 @@ function initFAB(){
 }
 initFAB();
 function fabTouchStart(e){
-  if(e.target.id==='btn-ai'||e.target.id==='btn-sup'){
+  if(e.target.closest&&e.target.closest('#btn-ai, #btn-sup')){
     fabDragging=false; return; // will be a tap
   }
   fabDragging=true;
@@ -7398,6 +7401,7 @@ function fabTouchEnd(e){
   }
 }
 function fabMouseDown(e){
+  if(e.target.closest&&e.target.closest('button')){fabDragging=false;fabDragTarget=null;return;}
   var fab=G('fab'), rect=fab.getBoundingClientRect();
   fabDragging=true; fabDragTarget=fab;
   fabDragStartX=e.clientX; fabDragStartY=e.clientY;
