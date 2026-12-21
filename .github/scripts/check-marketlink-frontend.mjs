@@ -125,7 +125,7 @@ assert.doesNotMatch(html, /Modem Pay|Royal Wallet/i, 'Customer-facing HTML must 
 assert.match(html, /premium-canonical-r16/, 'Production shell version marker must be current');
 assert.match(html, /marketlink-premium-canonical-r66/, 'Premium JS URL must be revised');
 assert.match(html, /marketlink-premium-canonical-r47/, 'Premium CSS URL must be revised');
-assert.match(serviceWorker, /marketlink-shell-v84/, 'PWA cache must be bumped');
+assert.match(serviceWorker, /marketlink-shell-v85/, 'PWA cache must be bumped');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#scr-onboard\.ml-onboard-screen\{top:30px!important/, 'Onboarding screen must start below the fixed announcement ticker');
 
 
@@ -164,7 +164,7 @@ assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'),
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /@media\(min-width:821px\)\{\s*#app\{width:100%!important;max-width:none!important/, 'Desktop app must not remain trapped in the legacy 430px mobile frame');
 assert.doesNotMatch(html, /marketLinkRoles\.indexOf\('vendor'\)>-1\?'vendor':marketLinkRoles\.indexOf\('rider'\)>-1\?'rider'/, 'Role claims must not silently redirect users into legacy role dashboards');
 assert.match(fs.readFileSync(path.join(root, 'MarketLink (7).html'), 'utf8'), /ml_release=20261106-premium-r34/, 'Legacy HTML shortcut must force the current canonical app release');
-assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v84/, 'PWA shell cache must be invalidated for the current release');
+assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v85/, 'PWA shell cache must be invalidated for the current release');
 assert.doesNotMatch(premiumJs, /ml-global-refresh|installDesktopRefresh/, 'Desktop app-wide floating refresh button must be removed');
 assert.match(premiumJs, /if\(floatingAction\)\{[\s\S]*?window\.matchMedia&&window\.matchMedia\('\(min-width: 721px\)'\)\.matches[\s\S]*?floatingAction\.classList\.add\('fab-visible'\)/, 'Admin desktop workspace must keep floating AI and contact actions visible');
 assert.match(premiumJs, /var dahaBalanceVisible=false;/, 'DAHA wallet balances must be masked by default until the user reveals them');
@@ -596,3 +596,11 @@ assert.match(html, /class="ml-ai-min-dismiss"[\s\S]*?dismissMinimizedAI\(\)/, 'M
 assert.match(html, /e\.target\.closest\('#btn-ai, #btn-sup'\)/, 'Tapping nested AI/support button artwork must not start FAB dragging');
 assert.match(html, /if\(e\.target\.closest&&e\.target\.closest\('button'\)\)/, 'Mouse interactions with floating controls must not be intercepted as drag gestures');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /\.sheet-cls,[\s\S]*?width:44px!important;height:44px!important/, 'All sheet close controls must have accessible 44px touch targets');
+
+
+// Promotional card logo and copy must occupy separate vertical bands at every viewport.
+const promoLogoCss = fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8');
+assert.ok(promoLogoCss.includes('.ml-promo-panel>.ml-promo-official{'), 'Promo logo must have its own bounded header area');
+assert.ok(promoLogoCss.includes('min-height:38px;'), 'Promo logo header must have a minimum height');
+assert.ok(promoLogoCss.includes('padding-top:clamp(112px,10vw,132px)!important;'), 'Promo copy must reserve space below the logo on desktop');
+assert.ok(promoLogoCss.includes('.ml-promo-panel>.ml-promo-copy{padding-top:108px!important}'), 'Promo copy must reserve enough logo clearance on mobile');

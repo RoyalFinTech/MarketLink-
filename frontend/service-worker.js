@@ -1,7 +1,7 @@
 /* MarketLink Gambia PWA service worker. Keep app shell available offline without caching API responses. */
 // v52: premium customer profile card and accessible editing actions.
 'use strict';
-const CACHE_NAME = 'marketlink-shell-v84';
+const CACHE_NAME = 'marketlink-shell-v85';
 const APP_SHELL = [
   './',
   './index.html',
