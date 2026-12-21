@@ -3616,3 +3616,23 @@ body:not(.lm) .ml-rider-app input::placeholder {
  .ml-serekunda-market-button{width:100%;min-height:46px}
  .ml-app-footer .ml-footer-nav button{font-size:12px!important}
 }
+
+
+/* Larger photo-led CTA buttons: proportions tuned to the uploaded 5:4 partner images. */
+.ml-role-cta-buttons{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+.ml-role-cta-button{grid-template-columns:132px minmax(0,1fr) 28px!important;gap:14px!important;min-height:142px!important;padding:12px!important;border-radius:20px!important}
+.ml-role-cta-photo{width:132px!important;height:116px!important;aspect-ratio:1.14/1;object-fit:cover!important;object-position:center!important;border-radius:14px!important}
+.ml-role-cta-button .ml-role-cta-copy{min-width:0;display:flex;flex-direction:column;gap:7px}
+.ml-role-cta-button .ml-role-cta-copy b{font-size:14px!important;line-height:1.3!important;letter-spacing:.01em}
+.ml-role-cta-button .ml-role-cta-copy small{font-size:12px!important;line-height:1.45!important}
+.ml-role-cta-arrow{width:28px!important;height:28px!important;font-size:16px!important}
+@media(max-width:900px){.ml-role-cta-buttons{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:620px){
+ .ml-role-cta-buttons{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .ml-role-cta-button{grid-template-columns:108px minmax(0,1fr) 24px!important;min-height:116px!important;gap:12px!important;padding:9px!important;border-radius:17px!important}
+ .ml-role-cta-photo{width:108px!important;height:96px!important;border-radius:12px!important}
+ .ml-role-cta-button .ml-role-cta-copy{gap:5px}
+ .ml-role-cta-button .ml-role-cta-copy b{font-size:13px!important}
+ .ml-role-cta-button .ml-role-cta-copy small{font-size:11px!important;line-height:1.4!important}
+ .ml-role-cta-arrow{width:24px!important;height:24px!important;font-size:14px!important}
+}
