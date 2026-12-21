@@ -3699,3 +3699,35 @@ body:not(.lm) .ml-rider-app input::placeholder {
 .lm .ml-profile-hero .ml-profile-phone{color:#d2e3e8!important}
 .lm .ml-profile-hero .ml-role-pill{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important;color:#f5fbfc!important}
 .lm .ml-profile-hero .ml-role-pill.ml-role-active{background:rgba(34,197,94,.16)!important;border-color:rgba(74,222,128,.42)!important;color:#b9f7cf!important}
+
+
+/* Mobile affiliate campaign: reserve a dedicated row for the MarketLink wordmark.
+   The logo is absolutely positioned, so the generic mobile copy padding otherwise
+   lets the partner-programme eyebrow render underneath it. */
+@media(max-width:760px){
+  .ml-promo-affiliate .ml-promo-official{
+    top:14px!important;
+    left:18px!important;
+    right:auto!important;
+    max-width:calc(100% - 36px)!important;
+    min-height:30px;
+  }
+  .ml-promo-affiliate .ml-promo-official .ml-promo-wordmark{
+    width:92px!important;
+    max-width:100%;
+    max-height:30px!important;
+  }
+  .ml-promo-affiliate .ml-promo-copy{
+    padding-top:78px!important;
+  }
+  .ml-promo-affiliate .ml-promo-eyebrow{
+    position:relative;
+    z-index:2;
+    max-width:100%;
+    line-height:1.5;
+  }
+}
+@media(max-width:380px){
+  .ml-promo-affiliate .ml-promo-copy{padding-top:82px!important}
+  .ml-promo-affiliate .ml-promo-eyebrow{font-size:8px;letter-spacing:.09em}
+}
