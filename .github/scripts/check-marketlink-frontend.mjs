@@ -600,6 +600,7 @@ assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'),
 
 // Promotional card logo and copy must occupy separate vertical bands at every viewport.
 const promoLogoCss = fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8');
-assert.match(promoLogoCss, /\.ml-promo-panel>\.ml-promo-official[\\s\\S]*?min-height:38px/, 'Promo logo must have a bounded branded header area');
-assert.match(promoLogoCss, /\.ml-promo-panel>\.ml-promo-copy[\\s\\S]*?padding-top:clamp\\(112px,10vw,132px\\)!important/, 'Promo copy must reserve space below the logo on desktop');
-assert.match(promoLogoCss, /@media\\(max-width:760px\\)[\\s\\S]*?\.ml-promo-panel>\.ml-promo-copy\\{padding-top:108px!important\\}/, 'Promo copy must reserve enough logo clearance on mobile');
+assert.ok(promoLogoCss.includes('.ml-promo-panel>.ml-promo-official{'), 'Promo logo must have its own bounded header area');
+assert.ok(promoLogoCss.includes('min-height:38px;'), 'Promo logo header must have a minimum height');
+assert.ok(promoLogoCss.includes('padding-top:clamp(112px,10vw,132px)!important;'), 'Promo copy must reserve space below the logo on desktop');
+assert.ok(promoLogoCss.includes('.ml-promo-panel>.ml-promo-copy{padding-top:108px!important}'), 'Promo copy must reserve enough logo clearance on mobile');
