@@ -3350,7 +3350,7 @@ body:not(.lm) .ml-rider-app input::placeholder {
     border-radius:18px!important;
     background-image:
       linear-gradient(90deg,rgba(5,20,36,.97) 0%,rgba(5,20,36,.90) 40%,rgba(5,20,36,.64) 70%,rgba(5,20,36,.28) 100%),
-      url("./assets/marketlink-gambia-market-banner.webp")!important;
+      url("./assets/Gambian%20Leader%20Greeting%20a%20Market%20Crowd.png")!important;
     background-position:center,right 40%!important;
     background-size:cover!important;
   }
@@ -3547,5 +3547,42 @@ body:not(.lm) .ml-rider-app input::placeholder {
       rgba(4,18,32,.78) 43%,
       rgba(4,18,32,.36) 76%,
       rgba(4,18,32,.16) 100%)!important;
+  }
+}
+
+
+/* MarketLink Gambia — use the owner-uploaded high-resolution market photograph.
+   The desktop crop keeps the subject's face in the visible band; mobile shifts
+   the focal point toward the face, raised hand and national flag. */
+.ml-premium-home .ml-home-top{
+  min-height:340px!important;
+}
+.ml-premium-home .ml-home-top .ml-home-market-photo{
+  object-fit:cover!important;
+  object-position:64% 17%!important;
+  image-rendering:auto!important;
+  filter:saturate(1.06) contrast(1.035)!important;
+}
+.ml-premium-home .ml-home-top:after{
+  background:linear-gradient(90deg,
+    rgba(5,20,36,.97) 0%,
+    rgba(5,20,36,.90) 32%,
+    rgba(5,20,36,.48) 58%,
+    rgba(5,20,36,.10) 100%)!important;
+}
+@media(max-width:620px){
+  .ml-premium-home .ml-home-top{
+    min-height:310px!important;
+  }
+  .ml-premium-home .ml-home-top .ml-home-market-photo{
+    object-position:72% center!important;
+    filter:saturate(1.08) contrast(1.04)!important;
+  }
+  .ml-premium-home .ml-home-top:after{
+    background:linear-gradient(90deg,
+      rgba(4,18,32,.90) 0%,
+      rgba(4,18,32,.74) 42%,
+      rgba(4,18,32,.30) 78%,
+      rgba(4,18,32,.12) 100%)!important;
   }
 }
