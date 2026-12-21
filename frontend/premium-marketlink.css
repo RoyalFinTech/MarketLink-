@@ -3692,3 +3692,10 @@ body:not(.lm) .ml-rider-app input::placeholder {
 #sh-profile-edit #ml-save-profile-button:disabled{opacity:.65!important;cursor:wait}
 #sh-profile-edit .ml-btn-secondary{background:#fff!important;border:1px solid #b9cbd1!important;color:#294b58!important}
 @media(max-width:600px){.ml-profile-hero{grid-template-columns:94px minmax(0,1fr)!important;gap:13px!important;padding:16px!important}.ml-profile-avatar-wrap{grid-row:1/span 2;width:94px;flex-basis:94px}.ml-avatar.ml-avatar-button{width:82px;height:82px;flex-basis:82px;border-radius:22px}.ml-avatar-actions{max-width:100px}.ml-photo-action{font-size:9px!important;padding:6px 7px}.ml-profile-hero .ml-edit{grid-column:2;grid-row:2;justify-self:start;min-height:40px;padding:9px 13px!important}.ml-profile-row{min-height:70px;padding:13px!important}.ml-profile-row .ico{width:38px!important;height:38px!important;min-width:38px!important;flex-basis:38px!important}}
+
+/* Keep the navy/teal/gold identity card consistent in daylight and dark appearance modes. */
+.lm .ml-profile-hero{background:radial-gradient(circle at 8% 0%,rgba(17,168,161,.26),transparent 38%),radial-gradient(circle at 96% 100%,rgba(245,184,61,.19),transparent 34%),linear-gradient(125deg,#071c2b 0%,#0b3542 58%,#123c43 100%)!important;border-color:rgba(245,184,61,.38)!important}
+.lm .ml-profile-hero .ml-profile-name{color:#fff!important}
+.lm .ml-profile-hero .ml-profile-phone{color:#d2e3e8!important}
+.lm .ml-profile-hero .ml-role-pill{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important;color:#f5fbfc!important}
+.lm .ml-profile-hero .ml-role-pill.ml-role-active{background:rgba(34,197,94,.16)!important;border-color:rgba(74,222,128,.42)!important;color:#b9f7cf!important}
