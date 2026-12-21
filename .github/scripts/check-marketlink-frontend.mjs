@@ -596,3 +596,10 @@ assert.match(html, /class="ml-ai-min-dismiss"[\s\S]*?dismissMinimizedAI\(\)/, 'M
 assert.match(html, /e\.target\.closest\('#btn-ai, #btn-sup'\)/, 'Tapping nested AI/support button artwork must not start FAB dragging');
 assert.match(html, /if\(e\.target\.closest&&e\.target\.closest\('button'\)\)/, 'Mouse interactions with floating controls must not be intercepted as drag gestures');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /\.sheet-cls,[\s\S]*?width:44px!important;height:44px!important/, 'All sheet close controls must have accessible 44px touch targets');
+
+
+// Promotional card logo and copy must occupy separate vertical bands at every viewport.
+const promoLogoCss = fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8');
+assert.match(promoLogoCss, /\.ml-promo-panel>\.ml-promo-official[\\s\\S]*?min-height:38px/, 'Promo logo must have a bounded branded header area');
+assert.match(promoLogoCss, /\.ml-promo-panel>\.ml-promo-copy[\\s\\S]*?padding-top:clamp\\(112px,10vw,132px\\)!important/, 'Promo copy must reserve space below the logo on desktop');
+assert.match(promoLogoCss, /@media\\(max-width:760px\\)[\\s\\S]*?\.ml-promo-panel>\.ml-promo-copy\\{padding-top:108px!important\\}/, 'Promo copy must reserve enough logo clearance on mobile');
