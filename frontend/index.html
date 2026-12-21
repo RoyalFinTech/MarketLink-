@@ -470,7 +470,13 @@ button:active{opacity:0.82;}
 #app{width:100%;max-width:none;margin:0 auto;height:100dvh;}
 @media(min-width:821px){#bnav{width:100%;max-width:1080px;left:50%;right:auto;transform:translateX(-50%);}}
 @media(max-width:760px){#app{width:100%;max-width:none;}#bnav{left:0;right:0;width:100%;max-width:430px;transform:none;}}
-.ml-auth-error-shake{animation:mlAuthErrorShake .32s ease-out!important;border-color:#fb7185!important;color:#fff!important;background:linear-gradient(135deg,rgba(127,29,29,.96),rgba(69,10,10,.96))!important;box-shadow:0 8px 24px rgba(239,68,68,.18)!important}@keyframes mlAuthErrorShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}</style>
+.ml-auth-error-shake{animation:mlAuthErrorShake .32s ease-out!important;border-color:#fb7185!important;color:#fff!important;background:linear-gradient(135deg,rgba(127,29,29,.96),rgba(69,10,10,.96))!important;box-shadow:0 8px 24px rgba(239,68,68,.18)!important}@keyframes mlAuthErrorShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* Premium location selector treatment; keeps existing openLocationPicker action. */
+#hlocation{display:inline-flex!important;align-items:center!important;gap:8px!important;width:max-content!important;max-width:100%!important;padding:8px 13px!important;border:1px solid rgba(245,184,61,.62)!important;border-radius:999px!important;background:linear-gradient(135deg,rgba(18,43,65,.96),rgba(10,92,96,.94))!important;box-shadow:0 5px 16px rgba(0,0,0,.16)!important}
+#hlocation #hloc-label{color:#fff!important;font-weight:800!important}
+#hlocation:focus-visible{outline:3px solid rgba(245,184,61,.45)!important;outline-offset:3px!important}
+
+</style>
 <link rel="stylesheet" href="./premium-marketlink.css?v=marketlink-premium-canonical-r45"><script src="./marketlink-i18n.js?v=marketlink-locale-r2" defer></script><script src="./premium-marketlink.js?v=marketlink-premium-canonical-r62" defer></script><style id="marketlink-gambian-phone-contrast">
 /* Force readable native controls even when the device/browser uses a light theme. */
 select[id$="-operator"],.ml-gm-phone select{
