@@ -1,12 +1,12 @@
 /* MarketLink Gambia PWA service worker. Keep app shell available offline without caching API responses. */
-// v50: premium partner cards, clearer footer and Serekunda location selector.
+// v51: repair light-theme partner-card and footer text contrast.
 'use strict';
-const CACHE_NAME = 'marketlink-shell-v80';
+const CACHE_NAME = 'marketlink-shell-v81';
 const APP_SHELL = [
   './',
   './index.html',
-  './premium-marketlink.css?v=marketlink-premium-canonical-r46',
-  './premium-marketlink.js?v=marketlink-premium-canonical-r63',
+  './premium-marketlink.css?v=marketlink-premium-canonical-r47',
+  './premium-marketlink.js?v=marketlink-premium-canonical-r64',
   './marketlink-i18n.js?v=marketlink-locale-r2',
   './manifest.webmanifest',
   './data/gambia-address-index.json',
