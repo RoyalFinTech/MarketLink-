@@ -3597,7 +3597,7 @@ body:not(.lm) .ml-rider-app input::placeholder {
 .ml-role-cta-button .ml-role-cta-copy small{font-size:11px!important;line-height:1.5!important;color:#d1e0e6!important}
 .ml-role-cta-arrow{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#e8b84c;color:#142b3c;font-size:15px;font-weight:900}
 .ml-role-cta-heading{align-items:center!important}
-.ml-serekunda-market-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 16px;border:1px solid rgba(217,171,71,.72);border-radius:999px;background:linear-gradient(135deg,#f3c65c,#dfa52e);color:#182d3d;font:800 12px/1.2 inherit;box-shadow:0 6px 16px rgba(5,22,36,.14);cursor:pointer;white-space:nowrap}
+.ml-serekunda-market-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 16px;border:1px solid rgba(217,171,71,.72);border-radius:999px;background:linear-gradient(135deg,#f3c65c,#dfa52e);color:#182d3d;font-family:inherit;font-size:12px;font-weight:800;line-height:1.2;box-shadow:0 6px 16px rgba(5,22,36,.14);cursor:pointer;white-space:nowrap}
 .ml-serekunda-market-button:hover{filter:brightness(1.04);transform:translateY(-1px)}
 .ml-app-footer{border-top:1px solid rgba(245,184,61,.38)!important}
 .ml-footer-brand>b{color:#fff!important;font-size:14px!important}
