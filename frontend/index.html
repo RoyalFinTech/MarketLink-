@@ -2624,6 +2624,34 @@ async function doLogin(){
   // Only authentication failures belong on the login form. Dashboard rendering
   // errors must never be misreported as a failed sign-in after tokens were issued.
   try{
+    // The installed PWA can be reopened after Render's free API instance has
+    // idled. Wake the API with a lightweight health request before submitting
+    // the customer's PIN, so a cold start is not misreported as a bad login.
+    if(returning){
+      authErr('Connecting securely to MarketLink. The server may need a moment to wake up…');
+      var apiBase=String(window.ML_API_URL||'https://marketlink-gambia.onrender.com').replace(/\\/+$/,'');
+      var healthController=typeof AbortController==='function'?new AbortController():null;
+      var healthTimer=null,healthDeadlineTimer=null;
+      try{
+        var healthDeadline=new Promise(function(_,reject){
+          healthDeadlineTimer=window.setTimeout(function(){
+            if(healthController)healthController.abort();
+            reject(new Error('MarketLink server did not wake within 120 seconds. Please retry.'));
+          },120000);
+        });
+        if(healthController)healthTimer=window.setTimeout(function(){healthController.abort();},120000);
+        var healthResponse=await Promise.race([
+          fetch(apiBase+'/health',{method:'GET',cache:'no-store',signal:healthController?healthController.signal:undefined}),
+          healthDeadline
+        ]);
+        if(!healthResponse.ok)throw new Error('MarketLink server health check failed (HTTP '+healthResponse.status+'). Please retry.');
+      }catch(healthError){
+        throw {code:'NETWORK_ERROR',error:healthError&&healthError.message||'MarketLink server could not be reached. Check your internet connection and retry.'};
+      }finally{
+        if(healthTimer!==null)window.clearTimeout(healthTimer);
+        if(healthDeadlineTimer!==null)window.clearTimeout(healthDeadlineTimer);
+      }
+    }
     user = await ML_API.auth.login(S.loginPhone, enteredPin);
     try{localStorage.setItem('ml_last_login_phone',S.loginPhone);localStorage.setItem('ml_onboarding_seen_v1','1');}catch(storageError){}
   }catch(err){
