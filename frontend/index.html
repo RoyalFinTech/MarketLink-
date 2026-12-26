@@ -6635,28 +6635,63 @@ function marketlinkVendorCategoryOptions(categories,selected){
     return '<optgroup label="'+g+'">'+grouped[g].map(function(label){return '<option value="'+sanitizeText(label)+'"'+(selected===label?' selected':'')+'>'+sanitizeText(label)+'</option>';}).join('')+'</optgroup>';
   }).join('');
 }
-async function marketlinkLoadVendorCategories(){
+function marketlinkFlattenCategoryTree(nodes,out){
+  (Array.isArray(nodes)?nodes:[]).forEach(function(category){
+    if(!category)return;
+    if(category.id!=null&&category.name&&category.is_active!==false&&category.isActive!==false)out.push(category);
+    if(Array.isArray(category.children))marketlinkFlattenCategoryTree(category.children,out);
+  });
+  return out;
+}
+async function marketlinkLoadVendorCategories(forceRetry){
   var select=G('va-cat');
-  if(!select||select.dataset.loaded==='1'||select.dataset.loading==='1')return;
-  if(!window.ML_API||!ML_API.auth||!ML_API.auth.isAuthenticated()){
-    select.innerHTML='<option value="">Sign in to load live categories</option>';return;
-  }
+  if(!select||(!forceRetry&&select.dataset.loaded==='1')||select.dataset.loading==='1')return;
+  // Categories are public marketplace data; loading them must not depend on
+  // a still-valid customer access token during the vendor application flow.
   select.dataset.loading='1';
-  select.innerHTML='<option value="">Loading MarketLink categories…</option>';
+  select.innerHTML='<option value="">Loading official MarketLink categories…</option>';
+  select.disabled=true;
+  var wrap=select.closest('.ml-select-wrap');
+  var retry=wrap&&wrap.querySelector('.ml-category-retry');
+  if(retry)retry.remove();
   try{
-    var response=await ML_API.categories.list({page:1,limit:200});
+    var response=null;
+    try{response=await ML_API.categories.getTree();}
+    catch(treeError){response=await ML_API.categories.list({page:1,limit:200});}
     var payload=response&&response.data;
-    var categories=Array.isArray(payload)?payload:(payload&&Array.isArray(payload.items)?payload.items:[]);
-    categories=categories.filter(function(category){return category&&category.id!=null&&category.name&&category.is_active!==false;});
+    if(payload&&payload.data!==undefined)payload=payload.data;
+    var categories=marketlinkFlattenCategoryTree(Array.isArray(payload)?payload:(payload&&Array.isArray(payload.items)?payload.items:[]),[]);
     if(!categories.length){
-      select.innerHTML='<option value="">No active MarketLink categories available</option>';
-      select.dataset.loaded='1';return;
+      var listResponse=await ML_API.categories.list({page:1,limit:200});
+      var listPayload=listResponse&&listResponse.data;
+      if(listPayload&&listPayload.data!==undefined)listPayload=listPayload.data;
+      categories=marketlinkFlattenCategoryTree(Array.isArray(listPayload)?listPayload:(listPayload&&Array.isArray(listPayload.items)?listPayload.items:[]),[]);
     }
+    categories.sort(function(a,b){
+      var orderA=Number(a.sort_order!=null?a.sort_order:a.sortOrder)||0;
+      var orderB=Number(b.sort_order!=null?b.sort_order:b.sortOrder)||0;
+      return orderA-orderB||String(a.name).localeCompare(String(b.name));
+    });
+    if(!categories.length)throw new Error('The live category service returned no active categories.');
     select.innerHTML=marketlinkVendorCategoryOptions(categories.map(function(category){return String(category.name);}),S.vForm&&S.vForm.cat||'');
     select.dataset.loaded='1';
+    select.removeAttribute('aria-invalid');
+    select.disabled=false;
+    if(wrap){var oldRetry=wrap.querySelector('.ml-category-retry');if(oldRetry)oldRetry.remove();}
   }catch(error){
-    select.innerHTML='<option value="">Could not load categories — tap to retry</option>';
+    select.innerHTML='<option value="">Could not load live categories — retry below</option>';
     select.dataset.loaded='';
+    select.disabled=false;
+    select.setAttribute('aria-invalid','true');
+    if(wrap&&!wrap.querySelector('.ml-category-retry')){
+      var retryButton=document.createElement('button');
+      retryButton.type='button';
+      retryButton.className='ml-category-retry';
+      retryButton.textContent='↻ Retry loading MarketLink categories';
+      retryButton.addEventListener('click',function(){marketlinkLoadVendorCategories(true);});
+      wrap.appendChild(retryButton);
+    }
+    console.error('[MarketLink] Vendor category loading failed:',error);
   }finally{select.dataset.loading='';}
 }
 function marketlinkCaptureGPS(kind){
@@ -6701,7 +6736,7 @@ function renderVApp(){
   var el=G('vapp-body'); if(!el) return;
   var steps=['Business Info','Documents','Review'];
   var f=S.vForm, step=S.vStep;
-  var cats=['','Food & Restaurant','Grocery & Mini-Mart','Supermarket','Fruit & Vegetable Seller','Eggs & Poultry Products','Fish & Seafood Seller','Meat & Butchery','Rice & Grain Seller','Cooking Oil & Spices','Bakery & Bread','Cake & Pastry','Snacks & Street Food','Juice & Drinks','Water Supplier','Catering & Event Food','Farm Produce','Crop Farming','Livestock & Animal Rearing','Poultry Farming','Fish Farming & Aquaculture','Agricultural Inputs & Seeds','Fertilizer & Farm Equipment','Food Processing & Packaging','Fashion & Clothing','Women’s Clothing','Men’s Clothing','Children’s Clothing','Tailoring & Dressmaking','Fabric & Textiles','Shoes & Footwear','Bags & Accessories','Jewellery & Watches','Cosmetics & Beauty Products','Hair Salon & Barber','Makeup Artist','Skincare & Spa','Nail Technician','Hair Products & Wigs','Women-led Enterprise','Baby & Maternity Products','Children’s Products & Toys','School Uniforms','Books & Stationery','School & Education Services','Tutoring & Training','Office Supplies','Office Equipment','Office & Professional Services','Accounting & Bookkeeping','Legal & Consulting Services','Human Resources & Recruitment','Printing & Photocopying','Graphic Design & Branding','Marketing & Advertising','Photography & Videography','Event Planning & Decoration','Entertainment & DJs','Music & Audio Production','Film & Media Production','Content Creator','Software & IT Services','Web & App Development','Computer & Laptop Sales','Mobile Phones & Accessories','Electronics & Appliances','Repair & Technical Support','Telecommunications & Internet','Cyber Café & Digital Services','Solar & Renewable Energy','Electrical Services','Plumbing Services','Construction & Building Contractor','Building Materials & Hardware','Cement & Blocks','Sand, Gravel & Quarry Products','Paints & Finishing Materials','Carpentry & Furniture','Welding & Metal Fabrication','Glass & Aluminium Works','Roofing & Ceiling','Tiles & Flooring','Interior Design & Decoration','Architecture & Engineering','Property & Real Estate','Rentals & Property Management','Cleaning & Janitorial Services','Laundry & Dry Cleaning','Waste Collection & Recycling','Transport & Logistics','Taxi & Car Hire','Motorbike & Tricycle Transport','Delivery & Courier','Moving & Haulage','Auto Sales & Spare Parts','Vehicle Repair & Mechanics','Tyres & Batteries','Fuel & Lubricants','Travel & Tourism','Hotel & Guest House','Tour Guide & Excursions','Healthcare & Medical Supplies','Pharmacy & Health Products','Medical & Dental Services','Childcare & Daycare','Elder Care & Home Care','Pet & Animal Services','Security Services','Insurance Services','Banking & Financial Services','Mobile Money Agent','Fintech & Payment Services','Import & Export','Wholesale & Distribution','Retail & General Trading','Market Stall Trader','Hawker / Street Seller','Mobile Vendor / Itinerant Trader','Door-to-Door Seller','Roadside Shop / Kiosk','Market Trader','Women’s Market Stall','Youth-led Enterprise','Small Home-based Business','Handmade & Crafts','Art & Local Handicrafts','Leather Goods','Batik & Tie-Dye','Soap & Household Products','Manufacturing & Production','Packaging & Labelling','Industrial Supplies','Equipment & Machinery','Wholesale Building Supplies','Church & Community Services','NGO & Social Enterprise','Public Services & Administration','Professional Freelancer','Other Local Business'];
+  var cats=[];
 
   var stepBar='<div class="step-bar">'+steps.map(function(_,i){
     return '<div class="step-seg" style="background:'+(i<=step?'#0D7377':'rgba(255,255,255,0.1)')+'"></div>';
