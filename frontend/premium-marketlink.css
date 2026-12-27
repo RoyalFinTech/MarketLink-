@@ -4093,7 +4093,7 @@ body:has(.ml-daha-shell) #fab,body:has(.ml-daha-shell) #ai-min-bar,body:has(.ml-
 
 /* DAHA Wallet activity filters — compact, keyboard-friendly and responsive. */
 .ml-daha-activity-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-.ml-daha-activity-tools button{appearance:none;min-height:38px;padding:8px 14px;border:1px solid rgba(133,166,180,.34);border-radius:999px;background:rgba(255,255,255,.045);color:var(--ml-muted,#aebfc8);font:700 11px/1.2 inherit;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.ml-daha-activity-tools button{appearance:none;min-height:38px;padding:8px 14px;border:1px solid rgba(133,166,180,.34);border-radius:999px;background:rgba(255,255,255,.045);color:var(--ml-muted,#aebfc8);font-family:inherit;font-size:11px;font-weight:700;line-height:1.2;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
 .ml-daha-activity-tools button:hover{border-color:rgba(214,173,88,.65);color:var(--ml-text,#edf4f7)}
 .ml-daha-activity-tools button.is-active{background:linear-gradient(110deg,#0d8f88,#12a99c);border-color:#2bc6b4;color:#fff;box-shadow:0 4px 12px rgba(8,142,132,.18)}
 #ml-daha-transaction-list [data-ml-wallet-flow][hidden],.ml-daha-filter-empty[hidden]{display:none!important}
