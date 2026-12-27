@@ -4089,3 +4089,15 @@ body:has(.ml-daha-shell) #fab,body:has(.ml-daha-shell) #ai-min-bar,body:has(.ml-
 .ml-ai-profile-hero .ml-ai-profile-mark{width:92px!important;height:92px!important;min-width:92px!important}
 .ml-ai-profile-hero .ml-btn{grid-column:2!important}
 @media(max-width:700px){.ml-ai-profile-hero{grid-template-columns:76px minmax(0,1fr)!important;gap:12px!important;padding:16px!important}.ml-ai-profile-hero .ml-ai-profile-mark{width:76px!important;height:76px!important;min-width:76px!important}.ml-ai-profile-hero .ml-btn{grid-column:1 / -1!important}}
+
+
+/* DAHA Wallet activity filters — compact, keyboard-friendly and responsive. */
+.ml-daha-activity-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.ml-daha-activity-tools button{appearance:none;min-height:38px;padding:8px 14px;border:1px solid rgba(133,166,180,.34);border-radius:999px;background:rgba(255,255,255,.045);color:var(--ml-muted,#aebfc8);font:700 11px/1.2 inherit;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.ml-daha-activity-tools button:hover{border-color:rgba(214,173,88,.65);color:var(--ml-text,#edf4f7)}
+.ml-daha-activity-tools button.is-active{background:linear-gradient(110deg,#0d8f88,#12a99c);border-color:#2bc6b4;color:#fff;box-shadow:0 4px 12px rgba(8,142,132,.18)}
+#ml-daha-transaction-list [data-ml-wallet-flow][hidden],.ml-daha-filter-empty[hidden]{display:none!important}
+.ml-daha-filter-empty{padding:16px 10px;text-align:center;color:var(--ml-muted,#aebfc8);font-size:12px}
+.ml-wallet-transaction{min-width:0}
+.ml-wallet-transaction .copy{min-width:0;overflow-wrap:anywhere}
+@media(max-width:420px){.ml-daha-activity-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ml-daha-activity-tools button{padding:8px 5px;font-size:10px;min-width:0}}
