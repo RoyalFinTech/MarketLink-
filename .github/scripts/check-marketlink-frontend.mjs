@@ -401,6 +401,10 @@ assert.match(adminEntry, /function secureDoc\(url,label(?:,fileId)?\)[\s\S]*?win
 assert.doesNotMatch(adminEntry, /function secureDoc\(url,label(?:,fileId)?\)[\s\S]*?ML_Premium\.viewApplicationDocument\(/, 'Credential verification must not pass a file ID to the URL-based document viewer');
 assert.match(premiumJs, /dahaBalanceVisible\?money\(available\):'\*\*\*\*\*\*\*\*'/, 'Hidden DAHA balance must render asterisks');
 assert.match(premiumJs, /ml-daha-top-refresh/, 'Wallet refresh action must live in the top wallet header');
+assert.match(premiumJs, /ml-daha-marketlink-logo[\\s\\S]*ml-daha-eagle-logo[\\s\\S]*Powered by <b>Royal FinTech<\\/b>/, 'DAHA wallet header must show MarketLink and DAHA marks with a compact Royal FinTech credit');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /body:has\\(\.ml-daha-shell\\) #fab[\\s\\S]*#ai-min-bar/, 'Floating AI and support controls must not obscure wallet forms');
+assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /\.ml-daha-actions\\{display:grid;grid-template-columns:repeat\\(3,minmax\\(0,1fr\\)\\)/, 'DAHA wallet primary actions must use a structured responsive grid');
+
 assert.doesNotMatch(premiumJs, /ml-daha-actions[\s\S]{0,900}onclick="window\.ML_Premium\.refreshWallet\(\)">↻ Refresh/, 'Wallet action row must not duplicate the top refresh action');
 assert.match(html, /#fab\.fab-visible\{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;\}/, 'Floating MarketLink AI and support controls must be force-visible when enabled');
 assert.match(html, /@media\(min-width:721px\)\{#fab\.fab-visible\{position:fixed!important;right:22px!important;bottom:104px!important;z-index:12000!important/, 'Floating controls must remain visible on desktop');
