@@ -4330,3 +4330,33 @@ body.lm #app :is(.form-label,.control-label,.field-label,.input-label,.ml-field-
   color:var(--ml-theme-light-text)!important;
   -webkit-text-fill-color:var(--ml-theme-light-text)!important;
 }
+
+
+/* Admin workspace theme adaptation: preserve semantic badges while fixing legacy dark-only surfaces. */
+body.lm #app :is(.adm-card,.adm-widget){
+  background:#fff!important;
+  color:var(--ml-theme-light-text)!important;
+  border-color:#d3dfe5!important;
+  backdrop-filter:none;
+}
+body.lm #app :is(.adm-breadcrumb,.adm-page-title){
+  color:var(--ml-theme-light-text)!important;
+}
+body.lm #app .adm-card :is(label,p,small,span,div)[style*="color:rgba(255,255,255"],
+body.lm #app .adm-card :is(label,p,small,span,div)[style*="color: rgba(255,255,255"],
+body.lm #app .adm-card :is(label,p,small,span,div)[style*="color:#fff"],
+body.lm #app .adm-card :is(label,p,small,span,div)[style*="color: #fff"]{
+  color:var(--ml-theme-light-muted)!important;
+  -webkit-text-fill-color:var(--ml-theme-light-muted)!important;
+}
+body.lm #app .adm-card :is(input,textarea,select){
+  background:#f8fafb!important;
+  color:var(--ml-theme-light-text)!important;
+  border-color:#b8c8d0!important;
+  color-scheme:light;
+}
+body.lm #app .adm-card :is(input,textarea)::placeholder{
+  color:#607783!important;
+  -webkit-text-fill-color:#607783!important;
+  opacity:1;
+}
