@@ -4083,3 +4083,9 @@ body:has(.ml-daha-shell) #fab,body:has(.ml-daha-shell) #ai-min-bar,body:has(.ml-
 .ml-daha-back,.ml-daha-top-refresh{white-space:nowrap;min-height:38px}
 @media(max-width:520px){.ml-daha-topbar{grid-template-columns:auto minmax(0,1fr) auto;gap:5px!important}.ml-daha-brand{gap:5px!important}.ml-daha-brand img.ml-daha-marketlink-logo,.ml-daha-brand img.ml-daha-eagle-logo{width:38px;height:38px;flex-basis:38px;padding:2px}.ml-daha-brand-copy>span{font-size:7px!important;letter-spacing:.8px!important}.ml-daha-brand-copy h3{font-size:13px!important}.ml-daha-brand-copy small{font-size:7px!important}.ml-daha-back,.ml-daha-top-refresh{padding:7px 6px!important;font-size:9px!important}.ml-daha-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.ml-daha-actions .ml-btn{min-width:0;width:100%;font-size:11px}}
 @media(max-width:360px){.ml-daha-brand img.ml-daha-marketlink-logo,.ml-daha-brand img.ml-daha-eagle-logo{width:32px;height:32px;flex-basis:32px}.ml-daha-brand-copy h3{font-size:11px!important}.ml-daha-brand-copy small{font-size:6px!important}.ml-daha-back span,.ml-daha-top-refresh span{display:none}}
+
+/* Keep the larger unmasked robot artwork aligned with its AI page copy. */
+.ml-ai-profile-hero{grid-template-columns:96px minmax(0,1fr)!important;align-items:center!important}
+.ml-ai-profile-hero .ml-ai-profile-mark{width:92px!important;height:92px!important;min-width:92px!important}
+.ml-ai-profile-hero .ml-btn{grid-column:2!important}
+@media(max-width:700px){.ml-ai-profile-hero{grid-template-columns:76px minmax(0,1fr)!important;gap:12px!important;padding:16px!important}.ml-ai-profile-hero .ml-ai-profile-mark{width:76px!important;height:76px!important;min-width:76px!important}.ml-ai-profile-hero .ml-btn{grid-column:1 / -1!important}}
