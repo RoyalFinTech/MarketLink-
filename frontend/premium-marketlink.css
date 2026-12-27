@@ -4135,3 +4135,37 @@ body:has(.ml-daha-shell) #fab,body:has(.ml-daha-shell) #ai-min-bar,body:has(.ml-
   .ml-ai-message-row.is-user .cbbl{max-width:88%!important}
 }
 @media(prefers-reduced-motion:reduce){#ai-msgs{scroll-behavior:auto}.ai-suggestion-chip{transition:none}}
+
+
+/* Global theme contract: one set of readable surface and text tokens for every app screen. */
+#app{--dk:#0b1722;--sf:#142635;--sfl:#1d3343;--tx:#f3f7fa;--mu:#a9bac5;color:var(--tx)}
+#app.lm{--dk:#f4f7f9;--sf:#ffffff;--sfl:#edf2f5;--tx:#172f3b;--mu:#526b78;color:var(--tx);color-scheme:light}
+#app.lm .screen,#app.lm .tab-pane{background-color:var(--dk);color:var(--tx)}
+#app.lm :is(.card,.sheet,.modal,.ml-profile-card,.ml-profile-row,.ml-role-card,.ml-role-hub,.ml-settings-card){color:var(--tx)}
+#app.lm :is(p,small,label,.hint,.sub,.description,.helper-text,.field-hint,.empty-state-copy){color:#405b68}
+#app.lm :is(input,textarea,select){background-color:#fff;color:#172f3b;border-color:#9aadb7;color-scheme:light}
+#app.lm :is(input,textarea)::placeholder{color:#607783;opacity:1}
+#app:not(.lm) :is(p,small,label,.hint,.sub,.description,.helper-text,.field-hint,.empty-state-copy){color:#b6c5ce}
+#app:not(.lm) :is(input,textarea,select){color:#f3f7fa;color-scheme:dark}
+#app:not(.lm) :is(input,textarea)::placeholder{color:#a9bac5;opacity:1}
+#app.lm .ml-profile-theme-card{background:#fff;border:1px solid #d3dfe5;color:#172f3b}
+#app:not(.lm) .ml-profile-theme-card{background:#142635;border:1px solid rgba(255,255,255,.12);color:#f3f7fa}
+.ml-profile-theme-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;border-radius:14px;margin:0 0 12px;flex-wrap:wrap}
+.ml-profile-theme-copy{display:flex;align-items:center;gap:10px;min-width:0}
+.ml-profile-theme-icon{font-size:22px}
+.ml-profile-theme-copy b{display:block;font-size:13px;font-weight:800}
+.ml-profile-theme-copy small{display:block;font-size:10px;line-height:1.45;margin-top:3px}
+.ml-profile-theme-options{display:flex;gap:7px}
+.ml-profile-theme-btn{border:1px solid #9aadb7;border-radius:10px;padding:9px 12px;font:700 11px inherit;background:transparent;color:inherit;cursor:pointer}
+.ml-profile-theme-btn.active{background:#0d7377;border-color:#0d7377;color:#fff}
+.ml-profile-theme-btn:focus-visible{outline:3px solid #f5b83d;outline-offset:2px}
+/* Onboarding and sign-in surfaces follow the same saved theme preference. */
+body.lm #scr-onboard.ml-onboard-screen{background:#f4f7f9;color:#172f3b}
+body.lm #scr-onboard .ml-ob-copy{color:#172f3b}
+body.lm #scr-onboard .ml-ob-copy h1{color:#172f3b}
+body.lm #scr-onboard .ml-ob-description{color:#405b68}
+body.lm #scr-onboard .ml-ob-chips span{background:#fff;border-color:#d3dfe5;color:#294653}
+body:not(.lm) #scr-auth #auth-body{background:#0d1d2a!important;color:#edf4f7!important;color-scheme:dark}
+body:not(.lm) #scr-auth #auth-body :is(h1,h2,h3,p,label,span,small,strong){color:#e5eef3!important;-webkit-text-fill-color:currentColor}
+body:not(.lm) #scr-auth #auth-body :is(input,select,textarea){background:#142635!important;color:#f3f7fa!important;border-color:#526b78!important;color-scheme:dark}
+body:not(.lm) #scr-auth #auth-body :is(input,textarea)::placeholder{color:#b6c5ce!important;-webkit-text-fill-color:#b6c5ce!important;opacity:1}
