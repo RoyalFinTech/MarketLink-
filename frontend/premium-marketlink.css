@@ -4309,3 +4309,24 @@ body.lm #scr-onboard :is(input,textarea,select){
   background:#fff;color:#172f3b;border-color:#9aadb7;color-scheme:light;
 }
 body.lm #scr-onboard :is(input,textarea)::placeholder{color:#607783;opacity:1}
+
+
+/* Final theme safeguard: muted utility classes and browser text-fill must follow the active palette. */
+body:not(.lm) #app :is(.text-muted,.text-secondary,.text-body-secondary,.text-black-50,.text-secondary-emphasis,.muted,.ml-muted,.ml-subtitle,.ml-description,.ml-field-hint,.helper-text,.help-text,.form-text,.field-hint){
+  color:var(--ml-theme-dark-muted)!important;
+  -webkit-text-fill-color:var(--ml-theme-dark-muted)!important;
+  opacity:1;
+}
+body.lm #app :is(.text-muted,.text-secondary,.text-body-secondary,.text-black-50,.text-secondary-emphasis,.muted,.ml-muted,.ml-subtitle,.ml-description,.ml-field-hint,.helper-text,.help-text,.form-text,.field-hint){
+  color:var(--ml-theme-light-muted)!important;
+  -webkit-text-fill-color:var(--ml-theme-light-muted)!important;
+  opacity:1;
+}
+body:not(.lm) #app :is(.form-label,.control-label,.field-label,.input-label,.ml-field-label){
+  color:var(--ml-theme-dark-text)!important;
+  -webkit-text-fill-color:var(--ml-theme-dark-text)!important;
+}
+body.lm #app :is(.form-label,.control-label,.field-label,.input-label,.ml-field-label){
+  color:var(--ml-theme-light-text)!important;
+  -webkit-text-fill-color:var(--ml-theme-light-text)!important;
+}
