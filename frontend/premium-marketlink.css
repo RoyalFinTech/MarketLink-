@@ -3902,3 +3902,51 @@ body:not(.lm) .ml-rider-app input::placeholder {
  .ml-promo-affiliate-action{align-items:flex-start;flex-direction:column;padding:12px 14px 14px}
  .ml-promo-panel.ml-promo-affiliate-artwork .ml-promo-cta{width:100%;justify-content:center}
 }
+
+
+/* Premium responsive footer — shared layout for mobile and desktop. */
+.ml-app-footer{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;
+  margin-top:34px!important;padding:22px 0 calc(24px + env(safe-area-inset-bottom,0px))!important;
+  border-top:1px solid rgba(15,116,124,.22)!important;color:#203642!important;
+}
+.ml-footer-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:0 2px 18px!important}
+.ml-footer-logo-plaque{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px 6px 8px;border:1px solid rgba(218,174,61,.62);border-radius:15px;background:linear-gradient(110deg,rgba(7,35,48,.055),rgba(12,154,148,.065));box-shadow:0 6px 18px rgba(7,35,48,.06)}
+.ml-footer-logo-plaque img{display:block;width:36px;height:36px;flex:0 0 36px;object-fit:contain;border-radius:9px;background:#fff;padding:2px}
+.ml-footer-logo-plaque>span{font-size:16px;line-height:1.1;font-weight:950;letter-spacing:-.035em;background:linear-gradient(95deg,#087f89 0%,#0ca99e 43%,#d99b24 75%,#d84c83 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ml-footer-logo-plaque>span b{font-weight:950}
+.ml-footer-top>p{margin:0;color:#617783;font-size:11px;font-weight:650;letter-spacing:.02em}
+.ml-app-footer .ml-footer-nav{display:grid!important;grid-template-columns:1.15fr .72fr 1.15fr;align-items:stretch!important;justify-content:stretch!important;gap:0!important;width:100%;border-top:1px solid rgba(16,104,116,.17);border-bottom:1px solid rgba(16,104,116,.17)}
+.ml-footer-group{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;padding:17px 18px!important}
+.ml-footer-group+.ml-footer-group{border-left:1px solid rgba(16,104,116,.17)}
+.ml-footer-group-title{display:block;color:#8b6b24;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.ml-footer-link-list{display:flex;flex-wrap:wrap;align-items:center;gap:9px 15px}
+.ml-app-footer .ml-footer-link-list button{display:inline-flex;align-items:center;min-height:30px;padding:3px 0!important;border:0!important;background:transparent!important;color:#294653!important;font-size:12px!important;font-weight:750!important;text-decoration:none!important;text-underline-offset:0!important;white-space:normal!important;text-align:left}
+.ml-app-footer .ml-footer-link-list button:hover{color:#078f8c!important}
+.ml-footer-wallet-link{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:7px 12px!important;border:1px solid rgba(211,164,48,.42)!important;border-radius:13px!important;background:linear-gradient(115deg,rgba(245,184,61,.13),rgba(13,148,136,.08))!important;color:#203c48!important;font-size:12px!important;font-weight:850!important;text-decoration:none!important}
+.ml-footer-wallet-link .ml-daha-inline-eagle{width:30px;height:30px;object-fit:contain;margin:0}
+.ml-footer-wallet-link>span{white-space:nowrap}
+.ml-footer-wallet-link>b{color:#a47a1d;font-size:14px;margin-left:3px}
+.ml-footer-credit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:19px 10px 0!important;text-align:center}
+.ml-footer-credit>b{color:#1d3540;font-size:13px;font-weight:900;letter-spacing:.015em}
+.ml-footer-credit>span{color:#657a84;font-size:11px;font-weight:650}
+.ml-footer-credit strong{color:#a87812!important;font-weight:900}
+@media(max-width:760px){
+ .ml-app-footer{margin-top:25px!important;padding-top:18px!important;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))!important}
+ .ml-footer-top{align-items:flex-start;flex-direction:column;gap:8px;padding:0 2px 14px!important}
+ .ml-footer-logo-plaque{min-height:44px;padding:5px 12px 5px 7px;border-radius:13px}
+ .ml-footer-logo-plaque img{width:32px;height:32px;flex-basis:32px}
+ .ml-footer-logo-plaque>span{font-size:15px}
+ .ml-footer-top>p{padding-left:2px;font-size:10px}
+ .ml-app-footer .ml-footer-nav{grid-template-columns:minmax(0,1fr)!important}
+ .ml-footer-group{gap:9px;padding:13px 12px!important}
+ .ml-footer-group+.ml-footer-group{border-left:0;border-top:1px solid rgba(16,104,116,.17)}
+ .ml-footer-link-list{gap:7px 16px}
+ .ml-app-footer .ml-footer-link-list button{min-height:32px;font-size:12px!important}
+ .ml-footer-wallet-link{min-height:44px}
+ .ml-footer-credit{padding-top:16px!important}
+}
+@media(min-width:761px){
+ .ml-footer-main-links .ml-footer-link-list{gap:10px 17px}
+ .ml-footer-policy-links .ml-footer-link-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}
+}

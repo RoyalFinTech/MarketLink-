@@ -1,12 +1,12 @@
 /* MarketLink Gambia PWA service worker. Keep app shell available offline without caching API responses. */
-// v52: premium customer profile card and accessible editing actions.
+// v53: premium responsive footer branding and navigation groups.
 'use strict';
-const CACHE_NAME = 'marketlink-shell-v88';
+const CACHE_NAME = 'marketlink-shell-v89';
 const APP_SHELL = [
   './',
   './index.html',
-  './premium-marketlink.css?v=marketlink-premium-canonical-r50',
-  './premium-marketlink.js?v=marketlink-premium-canonical-r69',
+  './premium-marketlink.css?v=marketlink-premium-canonical-r51',
+  './premium-marketlink.js?v=marketlink-premium-canonical-r70',
   './marketlink-i18n.js?v=marketlink-locale-r2',
   './manifest.webmanifest',
   './data/gambia-address-index.json',
@@ -30,8 +30,8 @@ self.addEventListener('install', event => {
     // A single optional icon or stale asset must never block the entire PWA
     // update. Cache the document and each critical bundle independently.
     const critical = ['./', './index.html',
-      './premium-marketlink.css?v=marketlink-premium-canonical-r46',
-      './premium-marketlink.js?v=marketlink-premium-canonical-r63'];
+      './premium-marketlink.css?v=marketlink-premium-canonical-r51',
+      './premium-marketlink.js?v=marketlink-premium-canonical-r70'];
     for (const url of critical) {
       try { await cache.add(url); }
       catch (error) { console.warn('[MarketLink PWA] Critical shell asset will use network:', url, error); }
