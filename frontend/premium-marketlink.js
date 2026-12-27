@@ -120,7 +120,7 @@
       return '<article class="ml-promo-panel ml-promo-affiliate ml-promo-affiliate-artwork">'+
         '<img class="ml-promo-affiliate-art" src="'+esc(p.image)+'" alt="MarketLink Affiliate Partner Programme featuring a Gambian woman in a branded office" loading="lazy">'+
         '<div class="ml-promo-affiliate-action"><span>Official MarketLink Partner Programme · KYC and Admin approval required</span>'+
-        '<button class="ml-promo-cta" onclick="window.ML_Premium.promoAction(\\'affiliate\\')">Apply as a marketer <b>↗</b></button></div></article>';
+        '<button class="ml-promo-cta" onclick="window.ML_Premium.promoAction(\'affiliate\')">Apply as a marketer <b>↗</b></button></div></article>';
     }
     return '<article class="ml-promo-panel ml-promo-'+p.kind+(cls?' '+cls:'')+'" style="background-image:linear-gradient(135deg,#071521,#0B303A)">'+
       '<div class="ml-promo-image" role="img" aria-label="'+esc(p.kind==='shop'?'MarketLink local shopping and groceries':p.kind==='sell'?'MarketLink vendor marketplace':'MarketLink affiliate marketplace')+'" style="background-image:url(&quot;'+esc(p.image)+'&quot;)"></div>'+
