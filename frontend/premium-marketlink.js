@@ -2459,12 +2459,32 @@
         '</section>'+
         '<div id="ml-daha-withdraw-review" class="ml-daha-withdraw-review" hidden></div>'+
         '<div class="ml-section-head" id="ml-daha-activity"><h3>Recent wallet activity</h3><button type="button" onclick="window.ML_Premium.refreshWallet()">Refresh</button></div>'+
-        (txns.length?'<div class="ml-profile-card">'+txns.map(function(t){var credit=String(t.type||'').toLowerCase()==='credit',amount=Math.abs(Number(t.amount||0)),desc=t.description||t.category||t.type||'Wallet transaction';var date=t.created_at?new Date(t.created_at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'Date unavailable';return '<div class="ml-wallet-transaction"><span class="ml-wallet-tx-icon '+(credit?'credit':'debit')+'">'+(credit?'↓':'↑')+'</span><div class="copy"><b>'+esc(desc)+'</b><span>'+esc(date)+'</span></div><strong class="'+(credit?'credit':'debit')+'">'+(credit?'+':'−')+money(amount)+'</strong></div>';}).join('')+'</div>':'<div class="ml-empty"><b>No wallet transactions yet</b><span>Confirmed deposits, purchases and payouts will appear here.</span></div>')+
+        (txns.length?'<div class="ml-daha-activity-tools" role="group" aria-label="Filter wallet activity"><button type="button" class="is-active" data-ml-wallet-filter="all" aria-pressed="true">All activity</button><button type="button" data-ml-wallet-filter="in" aria-pressed="false">Money in</button><button type="button" data-ml-wallet-filter="out" aria-pressed="false">Money out</button></div>':'')+
+        (txns.length?'<div class="ml-profile-card" id="ml-daha-transaction-list">'+txns.map(function(t){var credit=String(t.type||'').toLowerCase()==='credit',amount=Math.abs(Number(t.amount||0)),desc=t.description||t.category||t.type||'Wallet transaction';var date=t.created_at?new Date(t.created_at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'Date unavailable';return '<div class="ml-wallet-transaction" data-ml-wallet-flow="'+(credit?'in':'out')+'"><span class="ml-wallet-tx-icon '+(credit?'credit':'debit')+'">'+(credit?'↓':'↑')+'</span><div class="copy"><b>'+esc(desc)+'</b><span>'+esc(date)+'</span></div><strong class="'+(credit?'credit':'debit')+'">'+(credit?'+':'−')+money(amount)+'</strong></div>';}).join('')+'<div class="ml-daha-filter-empty" hidden>No transactions match this filter.</div></div>':'<div class="ml-empty"><b>No wallet transactions yet</b><span>Confirmed deposits, purchases and payouts will appear here.</span></div>')+
         '<div class="ml-section-head" id="ml-daha-deposit-history"><h3>Deposit history</h3></div>'+
         (deposits.length?'<div class="ml-profile-card">'+deposits.map(function(d){var methodLabel=String(d.payment_method||'mobile money').toUpperCase();return '<div class="ml-wallet-transaction"><span class="ml-wallet-tx-icon credit">＋</span><div class="copy"><b>Wallet deposit · '+esc(methodLabel)+' · '+esc(String(d.status||'pending').replace(/_/g,' '))+'</b><span>'+esc(d.created_at?new Date(d.created_at).toLocaleString():'Date unavailable')+'</span></div><strong>'+money(d.amount)+'</strong></div>';}).join('')+'</div>':'<div class="ml-empty"><span>No deposits have been started.</span></div>')+
         '<div class="ml-section-head" id="ml-daha-withdraw-history"><h3>Withdrawal requests</h3></div>'+
         (withdrawals.length?'<div class="ml-profile-card">'+withdrawals.map(function(w){return '<div class="ml-wallet-transaction"><span class="ml-wallet-tx-icon debit">↗</span><div class="copy"><b>'+esc(String(w.payout_method||'').toUpperCase())+' · '+esc(String(w.status||'processing').replace(/_/g,' '))+'</b><span>'+esc(w.created_at?new Date(w.created_at).toLocaleString():'Date unavailable')+'</span></div><strong>'+money(w.amount)+'</strong></div>';}).join('')+'</div>':'<div class="ml-empty"><span>No withdrawal requests yet.</span></div>')+
         '<footer class="ml-app-footer"><span>DAHA Wallet · Powered by MarketLink Gambia</span></footer></div>';
+      var walletFilterButtons=root.querySelectorAll('[data-ml-wallet-filter]');
+      walletFilterButtons.forEach(function(button){
+        button.addEventListener('click',function(){
+          var filter=this.getAttribute('data-ml-wallet-filter')||'all';
+          walletFilterButtons.forEach(function(item){
+            var active=item===button;
+            item.classList.toggle('is-active',active);
+            item.setAttribute('aria-pressed',String(active));
+          });
+          var visibleCount=0;
+          root.querySelectorAll('#ml-daha-transaction-list [data-ml-wallet-flow]').forEach(function(row){
+            var visible=filter==='all'||row.getAttribute('data-ml-wallet-flow')===filter;
+            row.hidden=!visible;
+            if(visible)visibleCount++;
+          });
+          var empty=root.querySelector('.ml-daha-filter-empty');
+          if(empty)empty.hidden=visibleCount>0;
+        });
+      });
       var balanceToggle=root.querySelector('#ml-daha-balance-toggle');
       if(balanceToggle)balanceToggle.addEventListener('click',function(){
         dahaBalanceVisible=!dahaBalanceVisible;
