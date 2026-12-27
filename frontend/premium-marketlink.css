@@ -4119,3 +4119,19 @@ body:has(.ml-daha-shell) #fab,body:has(.ml-daha-shell) #ai-min-bar,body:has(.ml-
 .ai-suggestion-chip:focus-visible{outline:3px solid rgba(214,173,88,.75);outline-offset:2px}
 .ai-suggestion-chip:active{transform:translateY(1px)}
 @media(max-width:420px){.ai-suggestion-chip{min-height:36px;padding:7px 10px;font-size:11px}}
+
+
+/* MarketLink AI conversation readability and small-screen layout. */
+#ai-msgs{scroll-behavior:smooth;overflow-x:hidden;overscroll-behavior:contain}
+.ml-ai-message-row{min-width:0}
+.ml-ai-message-row .cbbl{min-width:0;overflow-wrap:anywhere;word-break:normal}
+.ml-ai-message-row.is-assistant .cbbl{line-height:1.55}
+.ml-ai-message-mascot{object-position:center bottom;flex-shrink:0}
+.ml-ai-message-row .cbbl .ai-suggestion-chip{max-width:100%}
+@media(max-width:520px){
+  .ml-ai-message-row{gap:7px;margin-bottom:10px}
+  .ml-ai-message-mascot{width:36px;height:36px;flex-basis:36px}
+  .ml-ai-message-row .cbbl{max-width:calc(100% - 43px)!important;padding:10px 12px}
+  .ml-ai-message-row.is-user .cbbl{max-width:88%!important}
+}
+@media(prefers-reduced-motion:reduce){#ai-msgs{scroll-behavior:auto}.ai-suggestion-chip{transition:none}}
