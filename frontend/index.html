@@ -881,7 +881,7 @@ select[id$="-operator"] option,.ml-gm-phone select option{
       <div class="ai-qa-chip" onclick="aiQuickAction('help')">❓ Help Center</div>
     </div>
 
-    <div id="ai-msgs" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;min-height:180px;max-height:300px;"></div>
+    <div id="ai-msgs" role="log" aria-live="polite" aria-relevant="additions text" aria-label="MarketLink AI conversation" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;min-height:180px;max-height:300px;"></div>
 
     <!-- Compact support shortcuts; collapsed by default to preserve chat space. -->
     <details class="ml-ai-support">
