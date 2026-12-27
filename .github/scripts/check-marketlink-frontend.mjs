@@ -101,6 +101,8 @@ assert.match(footerJs, /ml-footer-main-links[\s\S]*ml-footer-wallet-group[\s\S]*
 assert.match(footerJs, /ml-footer-credit[\s\S]*Powered by <strong>Royal FinTech Company/, 'Royal FinTech credit must appear in the footer bottom credit area');
 assert.match(footerCss, /\.ml-footer-group\+\.ml-footer-group\s*\{[^}]*border-left/, 'Desktop footer sections must have clear separators');
 assert.match(footerCss, /@media\(max-width:760px\)[\s\S]*\.ml-footer-group\+\.ml-footer-group\s*\{[^}]*border-left:0[^}]*border-top/, 'Mobile footer sections must stack with horizontal separators');
+assert.match(footerCss, /body:has\(\.sheet-ov\.open\) #fab[\s\S]*#ai-min-bar/, 'Floating AI and support controls must hide while a sheet is open');
+assert.match(footerCss, /#fab,#fab\.fab-visible\{z-index:450!important\}/, 'Floating controls must remain below sheet overlays');
 assert.ok(fs.existsSync(path.join(root, 'assets', 'apple-touch-icon-180.png')), 'Apple touch icon is missing');
 
 assert.match(html, /rel=["']manifest["'][^>]*manifest\.webmanifest/i, 'HTML must link the PWA manifest');
@@ -130,9 +132,9 @@ assert.ok(html.includes("host==='royalfintech.github.io'") && html.includes("pat
 assert.ok(html.includes("location.replace('https://marketlink-gambia-frontend.onrender.com/"), 'Legacy Pages must redirect to canonical premium app');
 assert.doesNotMatch(html, /Modem Pay|Royal Wallet/i, 'Customer-facing HTML must use private payment branding and DAHA Wallet');
 assert.match(html, /premium-canonical-r16/, 'Production shell version marker must be current');
-assert.match(html, /marketlink-premium-canonical-r70/, 'Premium JS URL must be revised');
-assert.match(html, /marketlink-premium-canonical-r51/, 'Premium CSS URL must be revised');
-assert.match(serviceWorker, /marketlink-shell-v89/, 'PWA cache must be bumped');
+assert.match(html, /marketlink-premium-canonical-r71/, 'Premium JS URL must be revised');
+assert.match(html, /marketlink-premium-canonical-r52/, 'Premium CSS URL must be revised');
+assert.match(serviceWorker, /marketlink-shell-v90/, 'PWA cache must be bumped');
 assert.ok(serviceWorker.includes('MarketLink%20Affiliate%20Partner%20Programme.png'), 'PWA shell must precache the exact affiliate programme artwork');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#scr-onboard\.ml-onboard-screen\{top:30px!important/, 'Onboarding screen must start below the fixed announcement ticker');
 
