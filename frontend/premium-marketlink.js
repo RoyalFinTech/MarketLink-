@@ -120,7 +120,7 @@
     if(p.kind==='ai'){
       return '<article class="ml-promo-panel ml-promo-ai-artwork">'+
         '<img class="ml-promo-ai-art" src="'+esc(p.image)+'" alt="MarketLink AI Assistant — Smarter Marketplace Experience" loading="lazy">'+
-        '<div class="ml-promo-ai-action"><span>Friendly marketplace guidance for customers, vendors, riders and affiliate marketers.</span><button class="ml-promo-cta" type="button" onclick="window.ML_Premium.promoAction(\\'ai\\')">Chat with MarketLink AI <b>↗</b></button></div></article>';
+        '<div class="ml-promo-ai-action"><span>Friendly marketplace guidance for customers, vendors, riders and affiliate marketers.</span><button class="ml-promo-cta" type="button" onclick="window.ML_Premium.promoAction(\'ai\')">Chat with MarketLink AI <b>↗</b></button></div></article>';
     }
     if(p.kind==='affiliate'){
       return '<article class="ml-promo-panel ml-promo-affiliate ml-promo-affiliate-artwork">'+
