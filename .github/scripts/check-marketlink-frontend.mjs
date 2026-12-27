@@ -135,9 +135,9 @@ assert.ok(html.includes("host==='royalfintech.github.io'") && html.includes("pat
 assert.ok(html.includes("location.replace('https://marketlink-gambia-frontend.onrender.com/"), 'Legacy Pages must redirect to canonical premium app');
 assert.doesNotMatch(html, /Modem Pay|Royal Wallet/i, 'Customer-facing HTML must use private payment branding and DAHA Wallet');
 assert.match(html, /premium-canonical-r16/, 'Production shell version marker must be current');
-assert.match(html, /marketlink-premium-canonical-r72/, 'Premium JS URL must be revised');
-assert.match(html, /marketlink-premium-canonical-r52/, 'Premium CSS URL must be revised');
-assert.match(serviceWorker, /marketlink-shell-v91/, 'PWA cache must be bumped');
+assert.match(html, /marketlink-premium-canonical-r73/, 'Premium JS URL must be revised');
+assert.match(html, /marketlink-premium-canonical-r53/, 'Premium CSS URL must be revised');
+assert.match(serviceWorker, /marketlink-shell-v92/, 'PWA cache must be bumped');
 assert.ok(serviceWorker.includes('MarketLink%20Affiliate%20Partner%20Programme.png'), 'PWA shell must precache the exact affiliate programme artwork');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#scr-onboard\.ml-onboard-screen\{top:30px!important/, 'Onboarding screen must start below the fixed announcement ticker');
 
@@ -162,7 +162,7 @@ assert.ok(premiumJs.includes('startRiderAvailabilityLocationSharing'), 'Rider on
 assert.ok(premiumJs.includes('resumeRiderAvailabilityLocationSharing'), 'Rider availability location must resume safely after dashboard refresh');
 assert.ok(premiumJs.includes('await ML_API.delivery.decline(String(id))'), 'Rider decline must call the backend and free the delivery assignment');
 assert.doesNotMatch(premiumJs, /Delivery decline is not exposed as a separate backend action/, 'Premium rider dashboard must not show a disabled decline placeholder');
-assert.ok(premiumJs.includes('Powered by Royal FinTech'), 'DAHA Wallet must show Royal FinTech branding');
+assert.ok(premiumJs.includes('Powered by <b>Royal FinTech</b>'), 'DAHA Wallet must show Royal FinTech branding');
 assert.ok(premiumJs.includes('confirmCodPayment'), 'Admin dashboard must expose COD reconciliation controls');
 assert.ok(premiumJs.includes('pendingCod'), 'Admin dashboard must load the protected COD reconciliation queue');
 assert.ok(fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes("pendingCod: function(qs)"), 'Frontend payment API must expose the COD admin queue client');
@@ -177,7 +177,7 @@ assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'),
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /@media\(min-width:821px\)\{\s*#app\{width:100%!important;max-width:none!important/, 'Desktop app must not remain trapped in the legacy 430px mobile frame');
 assert.doesNotMatch(html, /marketLinkRoles\.indexOf\('vendor'\)>-1\?'vendor':marketLinkRoles\.indexOf\('rider'\)>-1\?'rider'/, 'Role claims must not silently redirect users into legacy role dashboards');
 assert.match(fs.readFileSync(path.join(root, 'MarketLink (7).html'), 'utf8'), /ml_release=20261106-premium-r34/, 'Legacy HTML shortcut must force the current canonical app release');
-assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v91/, 'PWA shell cache must be invalidated for the current release');
+assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v92/, 'PWA shell cache must be invalidated for the current release');
 assert.doesNotMatch(premiumJs, /ml-global-refresh|installDesktopRefresh/, 'Desktop app-wide floating refresh button must be removed');
 assert.match(premiumJs, /if\(floatingAction\)\{[\s\S]*?window\.matchMedia&&window\.matchMedia\('\(min-width: 721px\)'\)\.matches[\s\S]*?floatingAction\.classList\.add\('fab-visible'\)/, 'Admin desktop workspace must keep floating AI and contact actions visible');
 assert.match(premiumJs, /var dahaBalanceVisible=false;/, 'DAHA wallet balances must be masked by default until the user reveals them');
@@ -401,6 +401,11 @@ assert.match(adminEntry, /function secureDoc\(url,label(?:,fileId)?\)[\s\S]*?win
 assert.doesNotMatch(adminEntry, /function secureDoc\(url,label(?:,fileId)?\)[\s\S]*?ML_Premium\.viewApplicationDocument\(/, 'Credential verification must not pass a file ID to the URL-based document viewer');
 assert.match(premiumJs, /dahaBalanceVisible\?money\(available\):'\*\*\*\*\*\*\*\*'/, 'Hidden DAHA balance must render asterisks');
 assert.match(premiumJs, /ml-daha-top-refresh/, 'Wallet refresh action must live in the top wallet header');
+assert.ok(premiumJs.includes('ml-daha-marketlink-logo') && premiumJs.includes('ml-daha-eagle-logo') && premiumJs.includes('Powered by <b>Royal FinTech</b>'), 'DAHA wallet header must show MarketLink and DAHA marks with a compact Royal FinTech credit');
+const dahaWalletCss = fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8');
+assert.ok(dahaWalletCss.includes('body:has(.ml-daha-shell) #fab') && dahaWalletCss.includes('#ai-min-bar'), 'Floating AI and support controls must not obscure wallet forms');
+assert.ok(dahaWalletCss.includes('.ml-daha-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'), 'DAHA wallet primary actions must use a structured responsive grid');
+
 assert.doesNotMatch(premiumJs, /ml-daha-actions[\s\S]{0,900}onclick="window\.ML_Premium\.refreshWallet\(\)">↻ Refresh/, 'Wallet action row must not duplicate the top refresh action');
 assert.match(html, /#fab\.fab-visible\{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;\}/, 'Floating MarketLink AI and support controls must be force-visible when enabled');
 assert.match(html, /@media\(min-width:721px\)\{#fab\.fab-visible\{position:fixed!important;right:22px!important;bottom:104px!important;z-index:12000!important/, 'Floating controls must remain visible on desktop');

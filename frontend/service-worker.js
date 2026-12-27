@@ -1,12 +1,12 @@
 /* MarketLink Gambia PWA service worker. Keep app shell available offline without caching API responses. */
 // v55: load product categories from the public category tree with list fallback.
 'use strict';
-const CACHE_NAME = 'marketlink-shell-v91';
+const CACHE_NAME = 'marketlink-shell-v92';
 const APP_SHELL = [
   './',
   './index.html',
-  './premium-marketlink.css?v=marketlink-premium-canonical-r52',
-  './premium-marketlink.js?v=marketlink-premium-canonical-r72',
+  './premium-marketlink.css?v=marketlink-premium-canonical-r53',
+  './premium-marketlink.js?v=marketlink-premium-canonical-r73',
   './marketlink-i18n.js?v=marketlink-locale-r2',
   './manifest.webmanifest',
   './data/gambia-address-index.json',

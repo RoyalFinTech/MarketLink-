@@ -3960,3 +3960,52 @@ body:has(.sheet-ov.open) #fab,
 body:has(.sheet-ov.open) #ai-min-bar{
   display:none!important;visibility:hidden!important;pointer-events:none!important;
 }
+
+
+/* DAHA Wallet premium header and page-aware floating support controls. */
+.ml-daha-shell{padding-top:12px}
+.ml-daha-topbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;margin:0 0 18px;border:1px solid rgba(13,115,119,.18);border-radius:20px;background:linear-gradient(120deg,rgba(255,255,255,.94),rgba(239,250,248,.96) 58%,rgba(255,248,230,.96));box-shadow:0 8px 24px rgba(15,43,57,.07)}
+.ml-daha-topbar>.ml-btn{min-height:44px;white-space:nowrap}
+.ml-daha-brand{display:flex;align-items:center;justify-content:center;gap:12px;min-width:0}
+.ml-daha-brand-copy{text-align:center!important;min-width:0}
+.ml-daha-brand-copy>span{font-size:9px;letter-spacing:1.6px;font-weight:900;color:#b58a2d}
+.ml-daha-brand-copy h3{margin:3px 0!important;color:#102a3a!important;font-size:20px!important;line-height:1.15}
+.ml-daha-brand-copy small{display:block;color:#526975;font-size:10px;line-height:1.35}
+.ml-daha-brand-copy small b{color:#98701d;text-decoration:underline;text-decoration-color:rgba(181,138,45,.5);text-underline-offset:3px}
+.ml-daha-brand img.ml-daha-marketlink-logo,.ml-daha-brand img.ml-daha-eagle-logo{width:54px;height:54px;flex:0 0 54px;object-fit:contain;border-radius:14px;padding:5px;background:#fff;border:1px solid rgba(13,115,119,.18);box-shadow:0 5px 14px rgba(15,43,57,.09)}
+.ml-daha-brand img.ml-daha-eagle-logo{background:linear-gradient(145deg,#0d2331,#17364a);border-color:rgba(220,177,83,.55)}
+.ml-daha-balance{border:1px solid rgba(13,115,119,.18);box-shadow:0 12px 30px rgba(15,43,57,.07)}
+.ml-daha-summary-grid>div{min-width:0}
+.ml-daha-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 20px}
+.ml-daha-actions .ml-btn{width:100%;min-width:0;min-height:52px;justify-content:center;border-radius:15px;font-size:13px;font-weight:850}
+.ml-daha-panel{border:1px solid rgba(13,115,119,.16);border-radius:20px;box-shadow:0 8px 24px rgba(15,43,57,.045)}
+.ml-daha-panel-head{padding-bottom:12px;border-bottom:1px solid rgba(13,115,119,.12)}
+/* The fixed assistants must not cover wallet amounts, payment fields or withdrawal actions. */
+body:has(.ml-daha-shell) #fab,body:has(.ml-daha-shell) #ai-min-bar,body:has(.ml-daha-shell) #fab-settings{display:none!important;visibility:hidden!important;pointer-events:none!important}
+@media(max-width:680px){
+  .ml-daha-shell{padding-top:8px}
+  .ml-daha-topbar{grid-template-columns:auto minmax(0,1fr) auto;gap:6px;padding:9px 8px;border-radius:16px;margin-bottom:14px}
+  .ml-daha-topbar>.ml-btn{min-height:42px;padding:8px 9px;font-size:10px;border-radius:12px}
+  .ml-daha-brand{gap:6px}
+  .ml-daha-brand img.ml-daha-marketlink-logo,.ml-daha-brand img.ml-daha-eagle-logo{width:38px;height:38px;flex-basis:38px;padding:3px;border-radius:10px}
+  .ml-daha-brand-copy>span{font-size:7px;letter-spacing:1px}
+  .ml-daha-brand-copy h3{font-size:15px!important}
+  .ml-daha-brand-copy small{font-size:8px}
+  .ml-daha-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .ml-daha-actions .ml-btn{font-size:12px;min-height:48px}
+  .ml-daha-actions .ml-btn:last-child{grid-column:1/-1}
+}
+@media(max-width:380px){
+  .ml-daha-topbar{gap:4px;padding:8px 6px}
+  .ml-daha-topbar>.ml-btn{padding:7px 6px;font-size:9px}
+  .ml-daha-brand{gap:4px}
+  .ml-daha-brand img.ml-daha-marketlink-logo,.ml-daha-brand img.ml-daha-eagle-logo{width:32px;height:32px;flex-basis:32px}
+  .ml-daha-brand-copy h3{font-size:13px!important}
+  .ml-daha-brand-copy small{font-size:7px}
+}
+@media(min-width:900px){
+  .ml-daha-shell{max-width:1120px;margin:0 auto}
+  .ml-daha-topbar{padding:16px 20px}
+  .ml-daha-brand img.ml-daha-marketlink-logo,.ml-daha-brand img.ml-daha-eagle-logo{width:60px;height:60px;flex-basis:60px}
+  .ml-daha-brand-copy h3{font-size:23px!important}
+}
