@@ -127,7 +127,7 @@
           '<div class="ml-promo-commission"><strong>2%</strong><span><b>COMMISSION</b><small>On every eligible completed product sale</small></span></div>'+
         '</div>'+
         '<div class="ml-promo-affiliate-action"><span>KYC verification and Admin approval are required before your marketer account is activated.</span>'+
-        '<button class="ml-promo-cta" onclick="window.ML_Premium.promoAction(\\'affiliate\\')">Apply as a marketer <b>↗</b></button></div></article>';
+        '<button class="ml-promo-cta" onclick="window.ML_Premium.promoAction(\'affiliate\')">Apply as a marketer <b>↗</b></button></div></article>';
     }
     return '<article class="ml-promo-panel ml-promo-'+p.kind+(cls?' '+cls:'')+'" style="background-image:linear-gradient(135deg,#071521,#0B303A)">'+
       '<div class="ml-promo-image" role="img" aria-label="'+esc(p.kind==='shop'?'MarketLink local shopping and groceries':p.kind==='sell'?'MarketLink vendor marketplace':'MarketLink affiliate marketplace')+'" style="background-image:url(&quot;'+esc(p.image)+'&quot;)"></div>'+
