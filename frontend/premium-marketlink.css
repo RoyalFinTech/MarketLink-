@@ -4360,3 +4360,26 @@ body.lm #app .adm-card :is(input,textarea)::placeholder{
   -webkit-text-fill-color:#607783!important;
   opacity:1;
 }
+
+/* Light-theme finishing audit: legacy inline copy in customer/profile views and footer. */
+#app.lm .ml-profile-shell > .ml-section-head :is(h1,h2,h3,h4){
+  color:#172f3b!important;
+}
+#app.lm .ml-profile-card :is(h1,h2,h3,h4){
+  color:#172f3b!important;
+}
+#app.lm .ml-profile-card p{
+  color:#405b68!important;
+}
+#app.lm .ml-profile-card section[aria-label="Vendor information"]{
+  background:#f4f7f9!important;
+  border-color:#d5e0e5!important;
+  color:#405b68!important;
+}
+#app.lm .ml-profile-card section[aria-label="Vendor information"] b{
+  color:#203b49!important;
+}
+#app.lm .ml-app-footer .ml-footer-brand>b{color:#203b49!important;}
+#app.lm .ml-app-footer .ml-footer-brand>span{color:#526b78!important;}
+#app.lm .ml-app-footer .ml-footer-nav button{color:#405b68!important;}
+#app.lm .ml-app-footer .ml-footer-nav button:hover{color:#9a6b16!important;}
