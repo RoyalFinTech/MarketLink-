@@ -2741,7 +2741,7 @@
   }
   function renderPremiumAIProfilePage(root){
     var roles=(S.roles||[]).map(function(r){return String(r).toLowerCase();});
-    var role=roles.indexOf('vendor')>-1?'vendor':roles.indexOf('rider')>-1?'rider':'customer';
+    var role=roles.indexOf('vendor')>-1?'vendor':roles.indexOf('rider')>-1?'rider':(roles.indexOf('affiliate')>-1||roles.indexOf('marketer')>-1)?'affiliate':'customer';
     var prompts={
       customer:[
         ['📦','Track an order','How do I track my order?'],
@@ -2760,12 +2760,18 @@
         ['📍','Order updates','How does order tracking work for a rider?'],
         ['💰','My earnings','How do rider earnings and withdrawals work?'],
         ['🪪','My application','How do I check my rider application status?']
+      ],
+      affiliate:[
+        ['🔗','My referral link','Where can I find and share my affiliate referral link?'],
+        ['💸','Commission tracking','How are eligible affiliate commissions calculated and tracked?'],
+        ['🧾','Qualifying orders','Which completed orders qualify for affiliate commission?'],
+        ['🪪','Account approval','How do I check my affiliate application and KYC status?']
       ]
     };
     var list=prompts[role]||prompts.customer;
     root.innerHTML='<div class="ml-profile-shell ml-marketlink-ai-page">'+
       '<div class="ml-section-head"><button type="button" class="ml-btn ml-btn-secondary" onclick="window.ML_Premium.openProfilePage(null)">← Profile</button><h3 class="ml-ai-page-title"><img src="./assets/MarketLink%20AI_%20Gambia%E2%80%99s%20Friendly%20Marketplace%20Robot.png" alt="MarketLink AI robot">MarketLink AI Assistant</h3></div>'+
-      '<section class="ml-ai-profile-hero"><div class="ml-ai-profile-mark"><img src="./assets/MarketLink%20AI_%20Gambia%E2%80%99s%20Friendly%20Marketplace%20Robot.png" alt="MarketLink AI assistant mascot"></div><div><div class="ml-eyebrow">YOUR FRIENDLY MARKETPLACE ASSISTANT</div><h3>Smarter help for every marketplace role.</h3><p>Ask how to find products, manage a shop, handle deliveries, understand affiliate commissions or navigate wallet and payment steps. MarketLink AI guides you through supported features using the MarketLink help knowledge base.</p><span class="ml-ai-role-tag">Personalized for '+esc(role==='rider'?'Riders':role==='vendor'?'Vendors':'Customers')+'</span></div><button type="button" class="ml-btn ml-btn-primary" onclick="window.ML_Premium.openMarketLinkAI()">Open MarketLink AI chat →</button></section>'+
+      '<section class="ml-ai-profile-hero"><div class="ml-ai-profile-mark"><img src="./assets/MarketLink%20AI_%20Gambia%E2%80%99s%20Friendly%20Marketplace%20Robot.png" alt="MarketLink AI assistant mascot"></div><div><div class="ml-eyebrow">YOUR FRIENDLY MARKETPLACE ASSISTANT</div><h3>Smarter help for every marketplace role.</h3><p>Ask how to find products, manage a shop, handle deliveries, understand affiliate commissions or navigate wallet and payment steps. MarketLink AI guides you through supported features using the MarketLink help knowledge base.</p><span class="ml-ai-role-tag">Personalized for '+esc(role==='rider'?'Riders':role==='vendor'?'Vendors':role==='affiliate'?'Affiliate Marketers':'Customers')+'</span></div><button type="button" class="ml-btn ml-btn-primary" onclick="window.ML_Premium.openMarketLinkAI()">Open MarketLink AI chat →</button></section>'+
       '<div class="ml-section-head"><h3>Suggested questions</h3><span>Choose a topic to start</span></div>'+
       '<div class="ml-ai-prompt-grid">'+list.map(function(item){return '<button type="button" class="ml-ai-prompt-card" data-question="'+esc(item[2])+'" onclick="window.ML_Premium.askMarketLinkAIFromButton(this)"><span>'+item[0]+'</span><b>'+esc(item[1])+'</b><small>'+esc(item[2])+'</small><i>Ask MarketLink AI →</i></button>';}).join('')+'</div>'+
       '<div class="ml-wallet-note">MarketLink AI can guide you through supported app features. It cannot approve an application, change an order, confirm a payment or guarantee a payout on its own. For account-specific help, open the relevant page or contact support.</div>'+
@@ -2904,6 +2910,7 @@
       {icon:'💬',title:'Messages',desc:'Chat privately with MarketLink vendors and customers',page:'messages'},
       {icon:'❤️',title:'Wishlist',desc:'Products you have saved',page:'wishlist'},
       {icon:'📣',title:'Affiliate Program',desc:'Share MarketLink or apply to become an approved Affiliate Marketer.',page:'affiliate'},
+      {icon:'✨',title:'MarketLink AI',desc:'Friendly guidance for shopping, selling, deliveries, referrals and wallet steps',page:'assistant'},
       {icon:'⚖️',title:'Compare Products',desc:'Review products you selected to compare',page:'compare'},
       {icon:'💳',title:'Payment Methods',desc:'View supported checkout payment methods',page:'payments'},
       {icon:'🌐',title:'Language preference',desc:'Choose your preferred MarketLink language',page:'language'},
@@ -2912,7 +2919,6 @@
       {icon:'📄',title:'Terms of Service',desc:'Read the rules for using MarketLink',page:'terms'},
       {icon:'🛡️',title:'Privacy Policy',desc:'How account and order information is used',page:'privPolicy'},
       {icon:'🛵',title:'Delivery, Returns & Refunds',desc:'Guidance for delivery and order issues',page:'deliveryPolicy'},
-      {icon:'✨',title:'MarketLink AI',desc:'Help with shopping, selling, delivery and payments',page:'assistant'},
       {icon:'❓',title:'Help Centre',desc:'Contact MarketLink support',page:'help'}
     ];
     var aiFloatingEnabled=!(window.fabState&&window.fabState.aiVis===false);
@@ -4283,7 +4289,17 @@
     }catch(e){toast(e.error||e.message||'Could not update this document. Please try again.','error');}
     finally{if(input&&input.isConnected){input.disabled=false;input.value='';}}
   }
-  function toggleProfileAIFab(button){if(typeof window.toggleFabVis==='function')window.toggleFabVis('ai');var enabled=!(window.fabState&&window.fabState.aiVis===false);if(button){button.classList.toggle('is-on',enabled);button.setAttribute('aria-checked',enabled?'true':'false');}toast(enabled?'Floating MarketLink AI is enabled.':'Floating MarketLink AI is hidden.','success');}
+  function toggleProfileAIFab(button){
+    if(typeof window.toggleFabVis==='function')window.toggleFabVis('ai');
+    var enabled=!(window.fabState&&window.fabState.aiVis===false);
+    if(button){
+      button.classList.toggle('is-on',enabled);
+      button.setAttribute('aria-checked',enabled?'true':'false');
+      button.setAttribute('aria-label',enabled?'Hide floating MarketLink AI button':'Show floating MarketLink AI button');
+      button.title=enabled?'Hide floating MarketLink AI button':'Show floating MarketLink AI button';
+    }
+    toast(enabled?'Floating MarketLink AI is enabled.':'Floating MarketLink AI is hidden.','success');
+  }
   window.ML_Premium={toggleProfileAIFab:toggleProfileAIFab,openMessages:openMessages,openVendorChat:openVendorChat,toggleAppearance:togglePremiumAppearance,handleProfilePhoto:handleProfilePhotoInput,removeProfilePhoto:removeProfilePhoto,renderCategories:function(){S.activeCategoryId=null;S.activeCategoryName=null;switchTab('catpage');},openOrders:function(){switchTab('orders');},viewOrder:openOrderDetail,showProfileOverview:function(){S.profilePage=null;renderPremiumProfile();},openProfilePage:openProfilePage,searchAddressSuggestions:searchGambiaAddressSuggestions,selectAddressSuggestion:selectGambiaAddressSuggestion,useCurrentAddressLocation:useCurrentAddressLocation,cancelEditAddress:cancelEditAddress,choosePaymentFromSettings:choosePaymentFromSettings,openMarketLinkAI:openMarketLinkAI,askMarketLinkAI:openMarketLinkAIWithQuestion,askMarketLinkAIFromButton:openMarketLinkAIFromButton,applyLanguagePreference:function(){var v=G('ml-language-profile');if(v&&window.MarketLinkI18n)window.MarketLinkI18n.setLanguage(v.value);toast('Language preference saved.','success');},openRoleDashboard:openRoleDashboard,submitKycDocumentUpdate:submitKycDocumentUpdate,copyAffiliateProductLink:copyAffiliateProductLink,filterAffiliateProducts:filterAffiliatePromotionProducts,refreshWallet:function(){return renderPremiumWalletPage(G('profile-body'));},toggleWithdrawalNetwork:toggleDahaPayoutNetwork,selectWithdrawalNetwork:selectDahaPayoutNetwork,submitDahaDeposit:submitDahaDeposit,selectDahaDepositMethod:selectDahaDepositMethod,continueDahaDeposit:continueDahaDeposit,saveDahaPayoutProfile:saveDahaPayoutProfile,reviewDahaWithdrawal:reviewDahaWithdrawal,submitDahaWithdrawal:reviewDahaWithdrawal,confirmDahaWithdrawal:confirmDahaWithdrawal,cancelDahaWithdrawalReview:cancelDahaWithdrawalReview,beginDahaWithdrawal:beginDahaWithdrawal,markNotificationRead:markPremiumNotificationRead,markAllNotificationsRead:markAllPremiumNotificationsRead,removeWishlist:removePremiumWishlistItem,removeCompareItem:removePremiumCompareItem,goOnboardTo:goOnboardTo,promoAction:promoAction,goPromoTo:function(i){paintPromoCarousel(i);},promoNext:function(){paintPromoCarousel(mlPromoIndex+1);},promoPrev:function(){paintPromoCarousel(mlPromoIndex-1);},refresh:refresh,refreshCart:function(){S.deliveryQuoteCache=null;return renderLiveCart();},refreshAdmin:refreshAdmin,refreshAdminAnalytics:function(period){return renderLiveAdminAnalytics(period||'30d');},refreshAdminRevenue:renderLiveAdminRevenue,refreshAdminPayouts:renderLiveAdminPayouts,refreshFinancialReconciliation:renderFinancialReconciliation,retryFinancialSettlement:retryAdminSettlement,retryFinancialRefund:retryAdminRefund,refreshAdminTransactions:renderLiveAdminTransactions,refreshAdminFailedPayments:renderLiveAdminFailedPayments,approveDahaWithdrawal:approveDahaWithdrawal,rejectDahaWithdrawal:rejectDahaWithdrawal,reconcileDahaWithdrawal:reconcileDahaWithdrawal,selectAddress:selectAddress,selectDeliveryQuote:selectDeliveryQuote,selectPayment:selectPayment,setCoupon:setCoupon,manageAddresses:manageAddresses,editAddress:editAddress,addAddress:addAddress,setDefaultAddress:setDefaultAddress,deleteAddress:deleteAddress,renderAddresses:renderAddresses,approveApplicant:approveApplicant,rejectApplicant:rejectApplicant,openCategory:openCategory,openProduct:openProduct,openVendorStore:openVendorStore,add:add,placeOrder:placeLiveOrder,checkPaymentStatus:function(){return checkLivePaymentStatus(false);},continueModemPay:continueLiveModemPayment,restoreCartAndRetry:restoreLiveCartAfterPaymentFailure,finishPaidOrder:finishLivePaidOrder,editProfile:editProfileModal,saveProfile:saveProfile,saveProfilePhoto:saveProfilePhoto,pickPhoto:pickProfilePhoto,takePhoto:takeProfilePhoto,openPhotoViewer:openProfilePhotoViewer,closePhotoViewer:closeProfilePhotoViewer,renderProfile:renderPremiumProfile,submitVendor:submitVendor,submitRider:submitRider,toggleRiderOnline:toggleRiderOnline,load:loadLiveHome,adminRefresh:loadAdminDashboard,confirmCodPayment:confirmCodPayment,submitCodRemittance:submitCodRemittance,reviewCodRemittance:reviewCodRemittance,adminApprovals:adminApprovals,approve:approveAdmin,adminUsers:adminUsers,viewApplicationDocument:viewApplicationDocument,rejectApplication:rejectApplication,refreshAffiliateKyc:renderAdminAffiliateMarketers,viewAffiliateKycFile:viewAffiliateKycFile,reviewAffiliateMarketer:reviewAffiliateMarketerApplication};
   function switchTab(tab){
     if(tab!=='orders')stopCustomerOrderDetailPolling();
