@@ -4034,3 +4034,52 @@ body:has(.ml-daha-shell) #fab,body:has(.ml-daha-shell) #ai-min-bar,body:has(.ml-
 .fab-ai .ml-ai-head{overflow:hidden;border:1px solid rgba(245,184,61,.58);position:relative}
 .fab-ai .ml-ai-head .ml-ai-mascot-icon{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;border-radius:50%;z-index:2}
 @media(max-width:680px){.ml-promo-ai-action{align-items:flex-start;flex-direction:column;padding:12px 14px}.ml-promo-ai-action .ml-promo-cta{width:100%;justify-content:center}.ml-ai-floating-setting{padding:12px}.ml-ai-profile-hero{grid-template-columns:48px minmax(0,1fr)!important}.ml-ai-profile-hero .ml-btn{grid-column:1 / 3!important}.ml-ai-chat-avatar{width:38px;height:38px}}
+
+
+/* MarketLink AI slide: real wordmark, readable role guidance and responsive CTA. */
+.ml-promo-ai-brand{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:linear-gradient(100deg,#071521,#102d40);border-bottom:1px solid rgba(245,184,61,.38)}
+.ml-promo-ai-brand>span{display:flex;align-items:center;gap:7px;min-width:0}
+.ml-promo-ai-brand .ml-promo-wordmark{display:block;max-width:118px;max-height:34px;object-fit:contain}
+.ml-promo-ai-brand>span>svg{width:30px;height:30px;flex:0 0 auto}
+.ml-promo-ai-brand>div{display:grid;gap:3px;text-align:right}
+.ml-promo-ai-brand>div>b{font-size:13px;color:#f6d27a;line-height:1.2}
+.ml-promo-ai-brand>div>small{font-size:9px;color:#b9cbd5}
+.ml-promo-ai-guide{padding:16px 18px 17px;background:linear-gradient(145deg,#0b2435,#102f40)}
+.ml-promo-ai-guide h4{margin:0 0 11px;color:#f7d37a;font-size:16px;line-height:1.25}
+.ml-promo-ai-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ml-promo-ai-guide-grid>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:11px 12px;border:1px solid rgba(126,218,218,.22);border-radius:12px;background:rgba(255,255,255,.045)}
+.ml-promo-ai-guide-grid b{font-size:12px;color:#f4d17a}
+.ml-promo-ai-guide-grid span{font-size:11px;line-height:1.55;color:#d2e0e7}
+.ml-promo-ai-action{align-items:center;padding:13px 16px}
+.ml-promo-ai-action>span{font-size:11px;line-height:1.55}
+@media(max-width:520px){.ml-promo-ai-brand{padding:10px 12px}.ml-promo-ai-brand .ml-promo-wordmark{max-width:90px;max-height:28px}.ml-promo-ai-brand>div>b{font-size:11px}.ml-promo-ai-brand>div>small{font-size:8px}.ml-promo-ai-guide{padding:13px 12px}.ml-promo-ai-guide h4{font-size:15px}.ml-promo-ai-guide-grid{gap:7px}.ml-promo-ai-guide-grid>div{padding:9px}.ml-promo-ai-guide-grid b{font-size:11px}.ml-promo-ai-guide-grid span{font-size:10px;line-height:1.5}}
+@media(max-width:360px){.ml-promo-ai-brand>span .ml-promo-wordmark{max-width:76px}.ml-promo-ai-guide-grid{grid-template-columns:1fr}}
+
+/* Use the full MarketLink robot artwork without a circular crop or enclosing badge. */
+.fab-ai{display:flex!important;align-items:center!important;justify-content:center!important;width:84px!important;height:84px!important;min-width:84px!important;min-height:84px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;animation:none!important;overflow:visible!important}
+.fab-ai .ml-ai-fab-mascot{display:block;width:100%;height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 7px 12px rgba(0,0,0,.42))}
+.fab-ai:active{transform:scale(.96)}
+.ml-ai-page-title img{width:52px;height:52px;object-fit:contain;border:0;border-radius:0;background:transparent;padding:0}
+.ml-ai-profile-mark{width:92px;height:92px;min-width:92px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.ml-ai-profile-mark img{width:100%;height:100%;object-fit:contain;padding:0}
+.ml-profile-link .ico img{width:38px;height:38px;object-fit:contain;border:0;border-radius:0;background:transparent}
+.ml-ai-chat-avatar{width:54px;height:54px;object-fit:contain;border:0;border-radius:0;background:transparent;box-shadow:none}
+.ml-ai-message-row{display:flex;align-items:flex-end;gap:8px;margin:0 0 12px;max-width:100%}
+.ml-ai-message-row.is-user{justify-content:flex-end}
+.ml-ai-message-row.is-assistant{justify-content:flex-start}
+.ml-ai-message-mascot{display:block;width:38px;height:38px;flex:0 0 38px;object-fit:contain;align-self:flex-end;filter:drop-shadow(0 3px 6px rgba(0,0,0,.28))}
+.ml-ai-message-row .cbbl{max-width:min(82%,520px)!important}
+.ml-ai-message-row.is-assistant .cbbl{border-top-left-radius:7px!important}
+.ml-ai-message-row.is-user .cbbl{border-top-right-radius:7px!important}
+@media(max-width:420px){.fab-ai{width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important}.ml-ai-message-mascot{width:32px;height:32px;flex-basis:32px}.ml-ai-message-row .cbbl{max-width:calc(100% - 42px)!important}}
+
+/* DAHA Wallet mobile/desktop spacing refinement without touching wallet logic. */
+.ml-daha-topbar{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center!important;gap:10px!important}
+.ml-daha-brand{justify-content:center!important;gap:clamp(6px,1.5vw,14px)!important;width:100%;min-width:0}
+.ml-daha-brand>div{text-align:center!important;min-width:0}
+.ml-daha-brand img{flex:0 0 auto;object-fit:contain}
+.ml-daha-brand-copy h3{white-space:nowrap}
+.ml-daha-brand-copy small{white-space:nowrap}
+.ml-daha-back,.ml-daha-top-refresh{white-space:nowrap;min-height:38px}
+@media(max-width:520px){.ml-daha-topbar{grid-template-columns:auto minmax(0,1fr) auto;gap:5px!important}.ml-daha-brand{gap:5px!important}.ml-daha-brand img.ml-daha-marketlink-logo,.ml-daha-brand img.ml-daha-eagle-logo{width:38px;height:38px;flex-basis:38px;padding:2px}.ml-daha-brand-copy>span{font-size:7px!important;letter-spacing:.8px!important}.ml-daha-brand-copy h3{font-size:13px!important}.ml-daha-brand-copy small{font-size:7px!important}.ml-daha-back,.ml-daha-top-refresh{padding:7px 6px!important;font-size:9px!important}.ml-daha-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.ml-daha-actions .ml-btn{min-width:0;width:100%;font-size:11px}}
+@media(max-width:360px){.ml-daha-brand img.ml-daha-marketlink-logo,.ml-daha-brand img.ml-daha-eagle-logo{width:32px;height:32px;flex-basis:32px}.ml-daha-brand-copy h3{font-size:11px!important}.ml-daha-brand-copy small{font-size:6px!important}.ml-daha-back span,.ml-daha-top-refresh span{display:none}}
