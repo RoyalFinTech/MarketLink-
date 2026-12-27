@@ -4009,3 +4009,28 @@ body:has(.ml-daha-shell) #fab,body:has(.ml-daha-shell) #ai-min-bar,body:has(.ml-
   .ml-daha-brand img.ml-daha-marketlink-logo,.ml-daha-brand img.ml-daha-eagle-logo{width:60px;height:60px;flex-basis:60px}
   .ml-daha-brand-copy h3{font-size:23px!important}
 }
+
+
+/* MarketLink AI branded artwork, chat identity and profile visibility control. */
+.ml-promo-panel.ml-promo-ai-artwork{display:flex!important;flex-direction:column!important;min-height:0!important;padding:0!important;background:#071521!important;overflow:hidden!important;border:1px solid rgba(245,184,61,.36)!important;border-radius:20px!important}
+.ml-promo-panel.ml-promo-ai-artwork:before,.ml-promo-panel.ml-promo-ai-artwork:after{display:none!important}
+.ml-promo-ai-art{display:block;width:100%;height:auto;max-height:480px;object-fit:contain;object-position:center;background:#071521}
+.ml-promo-ai-action{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 18px 15px;background:linear-gradient(100deg,#071521,#102b42);border-top:1px solid rgba(245,184,61,.28)}
+.ml-promo-ai-action>span{color:#d8e6ed;font-size:11px;line-height:1.5;font-weight:700}
+.ml-promo-ai-action .ml-promo-cta{position:relative!important;inset:auto!important;flex:0 0 auto;white-space:nowrap}
+.ml-ai-profile-mark{overflow:hidden;background:#071521!important;border:1px solid rgba(245,184,61,.5)}
+.ml-ai-profile-mark img{display:block;width:100%;height:100%;object-fit:cover}
+.ml-ai-page-title{display:flex;align-items:center;gap:9px}
+.ml-ai-page-title img{width:38px;height:38px;object-fit:cover;border-radius:11px;border:1px solid rgba(245,184,61,.55)}
+.ml-ai-floating-setting{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 20px;padding:14px 16px;border:1px solid rgba(245,184,61,.3);border-radius:15px;background:linear-gradient(120deg,rgba(7,21,33,.92),rgba(13,50,67,.72))}
+.ml-ai-floating-setting>div{display:grid;gap:4px;min-width:0}
+.ml-ai-floating-setting b{color:#f5c35b;font-size:12px;font-weight:850}
+.ml-ai-floating-setting small{color:#b9cbd5;font-size:10px;line-height:1.5}
+.ml-ai-switch{width:48px;height:28px;flex:0 0 48px;padding:3px;border:1px solid rgba(255,255,255,.2);border-radius:99px;background:#53616b;cursor:pointer}
+.ml-ai-switch span{display:block;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .18s ease}
+.ml-ai-switch.is-on{background:#168b70;border-color:#42d5ae}
+.ml-ai-switch.is-on span{transform:translateX(20px)}
+.ml-ai-chat-avatar{display:block;width:42px;height:42px;object-fit:cover;border-radius:50%;border:1px solid rgba(245,184,61,.65);box-shadow:0 0 16px rgba(245,184,61,.22)}
+.fab-ai .ml-ai-head{overflow:hidden;border:1px solid rgba(245,184,61,.58);position:relative}
+.fab-ai .ml-ai-head .ml-ai-mascot-icon{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;border-radius:50%;z-index:2}
+@media(max-width:680px){.ml-promo-ai-action{align-items:flex-start;flex-direction:column;padding:12px 14px}.ml-promo-ai-action .ml-promo-cta{width:100%;justify-content:center}.ml-ai-floating-setting{padding:12px}.ml-ai-profile-hero{grid-template-columns:48px minmax(0,1fr)!important}.ml-ai-profile-hero .ml-btn{grid-column:1 / 3!important}.ml-ai-chat-avatar{width:38px;height:38px}}
