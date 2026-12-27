@@ -3764,10 +3764,11 @@ function renderProfile(){
     '</div></div>'+
     '<div style="padding:13px;">'+upgradeHTML+
     '<div style="background:var(--sf);border-radius:13px;border:1px solid rgba(255,255,255,0.07);overflow:hidden;margin-bottom:12px;">'+rowsHTML+'</div>'+
-    '<div style="background:var(--sf);border-radius:13px;border:1px solid rgba(255,255,255,0.07);padding:13px;margin-bottom:12px;">'+
-    '<div style="display:flex;align-items:center;justify-content:space-between;">'+
-    '<div style="display:flex;align-items:center;gap:11px;"><span style="font-size:18px;">'+(S.dark?'🌙':'☀️')+'</span><span style="color:var(--tx);font-size:13px;">'+(S.dark?'Dark Mode':'Light Mode')+'</span></div>'+
-    '<div onclick="toggleDark()" class="tog '+(S.dark?'on':'')+'"><div class="tog-dot"></div></div>'+
+    '<div class="ml-profile-theme-card" role="group" aria-label="Appearance theme">'+
+    '<div class="ml-profile-theme-copy"><span class="ml-profile-theme-icon">'+(S.dark?'🌙':'☀️')+'</span><div><b>Appearance</b><small>Choose how MarketLink looks across the app</small></div></div>'+
+    '<div class="ml-profile-theme-options">'+
+    '<button type="button" class="ml-profile-theme-btn '+(!S.dark?'active':'')+'" aria-pressed="'+(!S.dark)+'" onclick="setAITheme(\'light\');renderProfile();">☀️ Light</button>'+
+    '<button type="button" class="ml-profile-theme-btn '+(S.dark?'active':'')+'" aria-pressed="'+(!!S.dark)+'" onclick="setAITheme(\'dark\');renderProfile();">🌙 Dark</button>'+
     '</div></div>'+
     '<div style="background:var(--sf);border-radius:13px;border:1px solid rgba(255,255,255,0.07);overflow:hidden;">'+
     '<div onclick="doLogout()" style="display:flex;align-items:center;gap:11px;padding:13px;cursor:pointer;">'+
