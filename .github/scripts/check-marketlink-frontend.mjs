@@ -95,7 +95,8 @@ assert.ok(fs.existsSync(path.join(root, 'assets', 'daha-wallet-eagle.webp')), 'O
 assert.match(html, /daha-wallet-eagle\.webp/, 'Profile menu and legacy DAHA Wallet surfaces must use the eagle asset');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8'), /ml-app-footer[\s\S]*daha-wallet-eagle\.webp/, 'Persistent wallet navigation must carry the DAHA eagle');
 const footerJs = fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8');
-assert.match(premiumJs, /window\\.marketlinkLoadProductCategories=async function\\(forceRetry\\)[\\s\\S]*ML_API\\.categories\\.getTree\\(\\)[\\s\\S]*ML_API\\.categories\\.list\\(\\{page:1,limit:200\\}\\)[\\s\\S]*select\\.dataset\\.loaded='1'/, 'Product category picker must load public category tree with paginated list fallback');
+const productCategoryLoader = premiumJs.slice(premiumJs.indexOf('window.marketlinkLoadProductCategories=async function'), premiumJs.indexOf('window.marketlinkSuggestProductCategory='));
+assert.ok(productCategoryLoader.includes('ML_API.categories.getTree()') && productCategoryLoader.includes('ML_API.categories.list({page:1,limit:200})') && productCategoryLoader.includes("select.dataset.loaded='1'"), 'Product category picker must load public category tree with paginated list fallback');
 assert.doesNotMatch(premiumJs.slice(premiumJs.indexOf('window.marketlinkLoadProductCategories=async function'), premiumJs.indexOf('window.marketlinkSuggestProductCategory=')), /apiOk\\(\\)/, 'Public product categories must not be blocked by customer token state');
 const footerCss = fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8');
 assert.match(footerJs, /ml-footer-logo-plaque[\s\S]*marketlink-logo\.png/, 'Footer must display the official MarketLink logo plaque');
