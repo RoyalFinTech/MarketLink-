@@ -3950,3 +3950,13 @@ body:not(.lm) .ml-rider-app input::placeholder {
  .ml-footer-main-links .ml-footer-link-list{gap:10px 17px}
  .ml-footer-policy-links .ml-footer-link-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}
 }
+
+
+/* Keep floating shortcuts clear of sheets, dialogs and their close controls. */
+#fab,#fab.fab-visible{z-index:450!important}
+.ai-min-bar,.ai-min-bar.show{z-index:451!important}
+.sheet-ov{z-index:500!important}
+body:has(.sheet-ov.open) #fab,
+body:has(.sheet-ov.open) #ai-min-bar{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
