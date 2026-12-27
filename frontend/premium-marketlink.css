@@ -4258,3 +4258,54 @@ body:not(.lm) #scr-auth #auth-body :is(input,textarea)::placeholder{color:#bdcbd
 #app :is(input,textarea,select,button):disabled{opacity:.78}
 #app :is(input,textarea,select):focus-visible{outline:2px solid #d6ad58;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+
+/* Theme audit follow-up: table, navigation, and nested form controls. */
+/* Carry theme tokens through nested screens and common semantic elements. */
+body:not(.lm) #app :is(.screen,.tab-pane,.page,.panel,.drawer,.dropdown-menu,.popover,.list-group,.table-wrap){
+  color:var(--ml-theme-dark-text);
+}
+body.lm #app :is(.screen,.tab-pane,.page,.panel,.drawer,.dropdown-menu,.popover,.list-group,.table-wrap){
+  color:var(--ml-theme-light-text);
+}
+body:not(.lm) #app :is(th,td,caption,figcaption,summary,dt,dd,legend,output){
+  color:var(--ml-theme-dark-text);
+}
+body.lm #app :is(th,td,caption,figcaption,summary,dt,dd,legend,output){
+  color:var(--ml-theme-light-text);
+}
+body:not(.lm) #app :is(a:not(.btn):not([class*="badge"]),.link,.nav-link){
+  color:#8bd8d4;
+}
+body.lm #app :is(a:not(.btn):not([class*="badge"]),.link,.nav-link){
+  color:#086b70;
+}
+body:not(.lm) #app :is(input,textarea,select,.inp,.form-control){
+  background-color:var(--ml-theme-dark-raised);
+  border-color:#607987;
+}
+body.lm #app :is(input,textarea,select,.inp,.form-control){
+  background-color:#fff;
+  border-color:#9aadb7;
+}
+body:not(.lm) #app :is(input,textarea,select,.inp,.form-control):focus{
+  border-color:#f5b83d;
+  box-shadow:0 0 0 2px rgba(245,184,61,.18);
+}
+body.lm #app :is(input,textarea,select,.inp,.form-control):focus{
+  border-color:#0d7377;
+  box-shadow:0 0 0 2px rgba(13,115,119,.14);
+}
+body:not(.lm) #app :is(.divider,.separator,hr){border-color:rgba(189,203,211,.22)}
+body.lm #app :is(.divider,.separator,hr){border-color:#d3dfe5}
+body:not(.lm) #app :is(.empty-state,.empty-state-title){color:var(--ml-theme-dark-text)}
+body.lm #app :is(.empty-state,.empty-state-title){color:var(--ml-theme-light-text)}
+/* The onboarding form is outside #app and needs matching control states. */
+body:not(.lm) #scr-onboard :is(input,textarea,select){
+  background:#1d3343;color:#f4f8fa;border-color:#607987;color-scheme:dark;
+}
+body:not(.lm) #scr-onboard :is(input,textarea)::placeholder{color:#bdcbd3;opacity:1}
+body.lm #scr-onboard :is(input,textarea,select){
+  background:#fff;color:#172f3b;border-color:#9aadb7;color-scheme:light;
+}
+body.lm #scr-onboard :is(input,textarea)::placeholder{color:#607783;opacity:1}
