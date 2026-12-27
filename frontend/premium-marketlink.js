@@ -110,7 +110,7 @@
   var mlPromoSlides=[
     {kind:'shop',eyebrow:'THE GAMBIA • LOCAL MARKETPLACE',title:'Groceries delivered',accent:'with care.',body:'Fresh produce, pantry essentials and everyday finds from local sellers across The Gambia.',pill:'SHOP YOUR LOCAL MARKET',image:'./assets/hero-marketlink-bag.webp',cta:'Browse products'},
     {kind:'sell',eyebrow:'FOR LOCAL BUSINESSES',title:'Your shop. More customers.',accent:'Grow with MarketLink.',body:'Bring your business online, showcase your real products and manage incoming orders in one place.',pill:'SELL ON MARKETLINK',image:'./assets/promo-vendor.webp',cta:'Become a vendor'},
-    {kind:'affiliate',eyebrow:'OFFICIAL MARKETLINK PARTNER PROGRAMME',title:'Become an',accent:'Affiliate Marketer.',body:'Apply with your identity documents. Once approved by MarketLink Admin, access your professional marketer workspace and eligible commission tools.',pill:'ADMIN-APPROVED MARKETER PROGRAMME',image:'./assets/promo-shopping.webp',cta:'Apply as a marketer'},
+    {kind:'affiliate',eyebrow:'OFFICIAL MARKETLINK PARTNER PROGRAMME',title:'Become an',accent:'Affiliate Marketer.',body:'Apply with your identity documents. Once approved by MarketLink Admin, access your professional marketer workspace and eligible commission tools.',pill:'ADMIN-APPROVED MARKETER PROGRAMME',image:'./assets/promo-affiliate-gambian-office.webp',cta:'Apply as a marketer'},
     {kind:'promote',eyebrow:'VENDOR PROMOTION DESK',title:'Put your products',accent:'in the spotlight.',body:'Request a featured banner, product search boost or shop spotlight. Admin confirms the price and schedule before anything goes live.',pill:'FOR MARKETLINK VENDORS',image:'./assets/promo-vendor.webp',cta:'Request promotion'}
   ];
   function promoSlideMarkup(index,cls){
@@ -120,8 +120,8 @@
       '<div class="ml-promo-image" role="img" aria-label="'+esc(p.kind==='shop'?'MarketLink local shopping and groceries':p.kind==='sell'?'MarketLink vendor marketplace':'MarketLink affiliate marketplace')+'" style="background-image:url(&quot;'+esc(p.image)+'&quot;)"></div>'+
       '<div class="ml-promo-official">'+officialMark+'</div>'+
       '<div class="ml-promo-copy"><span class="ml-promo-eyebrow"><i></i>'+esc(p.eyebrow)+'</span><span class="ml-promo-kicker">'+esc(p.pill)+'</span>'+
-      '<h3>'+esc(p.title)+'<em>'+esc(p.accent)+'</em></h3><p>'+esc(p.body)+'</p>'+
-      '<button class="ml-promo-cta" onclick="window.ML_Premium.promoAction(\''+p.kind+'\')">'+esc(p.cta)+' <b>↗</b></button></div>'+
+      '<h3>'+esc(p.title)+'<em>'+esc(p.accent)+'</em></h3><p>'+esc(p.body)+'</p></div>'+
+      '<button class="ml-promo-cta" onclick="window.ML_Premium.promoAction(\''+p.kind+'\')">'+esc(p.cta)+' <b>↗</b></button>'+
       '<div class="ml-promo-art-stamp"><span>'+(p.kind==='shop'?'🛍️':p.kind==='sell'||p.kind==='promote'?'🏪':'🔗')+'</span><b>'+(p.kind==='affiliate'?'✓':p.kind==='promote'?'🎫':gambiaFlagMarkup())+'</b><small>'+(p.kind==='affiliate'?'MARKETER KYC':p.kind==='sell'?'LOCAL BUSINESS':p.kind==='promote'?'PROMOTION DESK':'MADE FOR THE GAMBIA')+'</small></div>'+
       '<div class="ml-promo-bottom-note">'+(p.kind==='affiliate'?'A separate professional programme. Submit KYC and wait for Admin approval before earning commissions.':p.kind==='sell'?'Real products. Real customers. One connected marketplace.':p.kind==='promote'?'Admin approval and confirmed payment are required before publishing.':'Discover products from local vendors, all in one place.')+'</div></article>';
   }

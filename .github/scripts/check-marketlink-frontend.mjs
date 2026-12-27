@@ -123,9 +123,9 @@ assert.ok(html.includes("host==='royalfintech.github.io'") && html.includes("pat
 assert.ok(html.includes("location.replace('https://marketlink-gambia-frontend.onrender.com/"), 'Legacy Pages must redirect to canonical premium app');
 assert.doesNotMatch(html, /Modem Pay|Royal Wallet/i, 'Customer-facing HTML must use private payment branding and DAHA Wallet');
 assert.match(html, /premium-canonical-r16/, 'Production shell version marker must be current');
-assert.match(html, /marketlink-premium-canonical-r66/, 'Premium JS URL must be revised');
-assert.match(html, /marketlink-premium-canonical-r47/, 'Premium CSS URL must be revised');
-assert.match(serviceWorker, /marketlink-shell-v85/, 'PWA cache must be bumped');
+assert.match(html, /marketlink-premium-canonical-r67/, 'Premium JS URL must be revised');
+assert.match(html, /marketlink-premium-canonical-r48/, 'Premium CSS URL must be revised');
+assert.match(serviceWorker, /marketlink-shell-v86/, 'PWA cache must be bumped');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#scr-onboard\.ml-onboard-screen\{top:30px!important/, 'Onboarding screen must start below the fixed announcement ticker');
 
 
@@ -164,7 +164,7 @@ assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'),
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /@media\(min-width:821px\)\{\s*#app\{width:100%!important;max-width:none!important/, 'Desktop app must not remain trapped in the legacy 430px mobile frame');
 assert.doesNotMatch(html, /marketLinkRoles\.indexOf\('vendor'\)>-1\?'vendor':marketLinkRoles\.indexOf\('rider'\)>-1\?'rider'/, 'Role claims must not silently redirect users into legacy role dashboards');
 assert.match(fs.readFileSync(path.join(root, 'MarketLink (7).html'), 'utf8'), /ml_release=20261106-premium-r34/, 'Legacy HTML shortcut must force the current canonical app release');
-assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v85/, 'PWA shell cache must be invalidated for the current release');
+assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v86/, 'PWA shell cache must be invalidated for the current release');
 assert.doesNotMatch(premiumJs, /ml-global-refresh|installDesktopRefresh/, 'Desktop app-wide floating refresh button must be removed');
 assert.match(premiumJs, /if\(floatingAction\)\{[\s\S]*?window\.matchMedia&&window\.matchMedia\('\(min-width: 721px\)'\)\.matches[\s\S]*?floatingAction\.classList\.add\('fab-visible'\)/, 'Admin desktop workspace must keep floating AI and contact actions visible');
 assert.match(premiumJs, /var dahaBalanceVisible=false;/, 'DAHA wallet balances must be masked by default until the user reveals them');
@@ -290,6 +290,15 @@ for (const [label, rule] of [
 assert.match(premiumJs, /flattenMarketLinkCategoryTree\(liveCategories\)/, 'Home and category browsing must expose nested live categories');
 assert.match(fs.readFileSync(path.join(root, '..', 'backend/src/modules/products/service.js'), 'utf8'), /WITH RECURSIVE category_branch/, 'Selecting a parent category must include products in its active child categories');
 assert.match(html, /marketlinkLoadVendorCategories/, 'Vendor onboarding must load categories from the live MarketLink category service');
+assert.ok(html.includes('ML_API.categories.getTree()'), 'Vendor onboarding must load the canonical live MarketLink category tree first');
+assert.ok(html.includes('ML_API.categories.list({page:1,limit:200})'), 'Vendor onboarding must fall back to the live paginated category list');
+assert.ok(html.includes('ml-category-retry'), 'Vendor category load failures must expose a working retry action');
+assert.ok(html.includes('var cats=[];'), 'Vendor onboarding must not offer a stale hard-coded category catalogue');
+assert.ok(premiumJs.includes('promo-affiliate-gambian-office.webp'), 'Affiliate carousel must use the new branded Gambian office artwork');
+assert.ok(premiumJs.includes("esc(p.body)+'</p></div>'+") && premiumJs.includes('<button class="ml-promo-cta"'), 'Promo CTA must sit outside the text column so it can be positioned safely');
+const promoCss = fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8');
+assert.ok(promoCss.includes('.ml-promo-panel .ml-promo-cta{') && promoCss.includes('position:absolute!important'), 'Promo actions must use independent safe-area positioning');
+assert.ok(promoCss.includes('.ml-promo-panel.ml-promo-shop .ml-promo-cta{left:auto!important;right:18px!important;bottom:18px!important}'), 'Mobile grocery CTA must move away from the shopper face');
 assert.match(html, /dataset\.loaded!==\x271\x27/, 'Vendor onboarding must wait for the live category list instead of submitting stale hard-coded options');
 assert.match(fs.readFileSync(path.join(root, '..', 'backend/src/modules/vendors/service.js'), 'utf8'), /normalizeGambianContact\(whatsappNumber/, 'Vendor backend must validate the independently supplied WhatsApp contact number');
 const riderService = fs.readFileSync(path.join(root, '..', 'backend/src/modules/riders/service.js'), 'utf8');

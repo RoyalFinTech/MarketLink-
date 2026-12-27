@@ -3813,3 +3813,26 @@ body:not(.lm) .ml-rider-app input::placeholder {
   .ml-promo-panel>.ml-promo-copy{padding-top:116px!important}
   .ml-promo-panel>.ml-promo-official .ml-promo-wordmark{width:80px!important}
 }
+
+
+/* Final responsive promo CTA placement: keep the grocery CTA clear of the
+   shopper's face and anchor each action in a consistent, safe card area. */
+.ml-promo-panel .ml-promo-cta{
+  position:absolute!important;z-index:5!important;
+  left:clamp(25px,3.6vw,50px)!important;
+  bottom:clamp(22px,3vw,36px)!important;margin:0!important;
+  min-height:46px;padding:13px 18px!important;font-size:12px!important;
+}
+.ml-promo-panel .ml-promo-copy{padding-bottom:94px!important}
+@media(max-width:760px){
+  .ml-promo-panel .ml-promo-copy{padding-bottom:210px!important}
+  .ml-promo-panel.ml-promo-shop .ml-promo-cta{left:auto!important;right:18px!important;bottom:18px!important}
+  .ml-promo-panel.ml-promo-affiliate .ml-promo-cta{left:18px!important;right:auto!important;bottom:18px!important}
+}
+.ml-select-wrap .ml-category-retry{
+  display:block;width:100%;margin:8px 0 0;padding:10px 12px;
+  border:1px solid rgba(13,115,119,.35);border-radius:10px;
+  background:rgba(13,115,119,.09);color:#087477;
+  font:inherit;font-size:12px;font-weight:800;text-align:left;cursor:pointer;
+}
+#app:not(.lm) .ml-select-wrap .ml-category-retry{color:#9fe6df;border-color:rgba(98,221,212,.35);background:rgba(13,115,119,.18)}
