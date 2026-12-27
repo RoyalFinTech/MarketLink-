@@ -4383,3 +4383,27 @@ body.lm #app .adm-card :is(input,textarea)::placeholder{
 #app.lm .ml-app-footer .ml-footer-brand>span{color:#526b78!important;}
 #app.lm .ml-app-footer .ml-footer-nav button{color:#405b68!important;}
 #app.lm .ml-app-footer .ml-footer-nav button:hover{color:#9a6b16!important;}
+
+/* Light-mode audit: product details and workspace section headings. */
+#app.lm .ml-profile-card h2{
+  color:#172f3b!important;
+}
+#app.lm .ml-profile-card > p{
+  color:#405b68!important;
+}
+#app.lm .ml-premium-home > .ml-section-head h3,
+#app.lm .ml-premium-home .ml-section-head h3{
+  color:#172f3b!important;
+}
+#app.lm .ml-profile-shell > .ml-section-head h3{
+  color:#172f3b!important;
+}
+#app.lm .ml-public-vendor-identity b{
+  color:#203b49!important;
+}
+#app.lm .ml-public-vendor-identity small{
+  color:#526b78!important;
+}
+#app.lm .ml-product-detail-rating{
+  color:#8a621b!important;
+}
