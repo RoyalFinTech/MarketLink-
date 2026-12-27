@@ -1,12 +1,12 @@
 /* MarketLink Gambia PWA service worker. Keep app shell available offline without caching API responses. */
 // v53: premium responsive footer branding and navigation groups.
 'use strict';
-const CACHE_NAME = 'marketlink-shell-v89';
+const CACHE_NAME = 'marketlink-shell-v90';
 const APP_SHELL = [
   './',
   './index.html',
-  './premium-marketlink.css?v=marketlink-premium-canonical-r51',
-  './premium-marketlink.js?v=marketlink-premium-canonical-r70',
+  './premium-marketlink.css?v=marketlink-premium-canonical-r52',
+  './premium-marketlink.js?v=marketlink-premium-canonical-r71',
   './marketlink-i18n.js?v=marketlink-locale-r2',
   './manifest.webmanifest',
   './data/gambia-address-index.json',
