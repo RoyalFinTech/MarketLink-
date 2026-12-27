@@ -4101,3 +4101,13 @@ body:has(.ml-daha-shell) #fab,body:has(.ml-daha-shell) #ai-min-bar,body:has(.ml-
 .ml-wallet-transaction{min-width:0}
 .ml-wallet-transaction .copy{min-width:0;overflow-wrap:anywhere}
 @media(max-width:420px){.ml-daha-activity-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ml-daha-activity-tools button{padding:8px 5px;font-size:10px;min-width:0}}
+
+
+/* DAHA wallet activity search: compact, readable and responsive. */
+.ml-daha-activity-search{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:10px 0 9px}
+.ml-daha-activity-search input{width:100%;min-width:0;min-height:42px;padding:10px 13px;border:1px solid rgba(132,165,181,.45);border-radius:12px;background:rgba(3,18,29,.78);color:var(--ml-text,#f5f8fa);font:600 12px/1.4 inherit;outline:none}
+.ml-daha-activity-search input::placeholder{color:var(--ml-muted,#9aabb5);opacity:1}
+.ml-daha-activity-search input:focus{border-color:#d6ad58;box-shadow:0 0 0 3px rgba(214,173,88,.13)}
+.ml-daha-activity-search>span{font-size:10px;line-height:1.4;color:var(--ml-muted,#aebfc8);text-align:right;white-space:nowrap}
+.ml-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:420px){.ml-daha-activity-search{grid-template-columns:1fr;gap:5px}.ml-daha-activity-search>span{text-align:left}}
