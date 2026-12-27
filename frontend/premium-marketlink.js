@@ -110,7 +110,7 @@
   var mlPromoSlides=[
     {kind:'shop',eyebrow:'THE GAMBIA • LOCAL MARKETPLACE',title:'Groceries delivered',accent:'with care.',body:'Fresh produce, pantry essentials and everyday finds from local sellers across The Gambia.',pill:'SHOP YOUR LOCAL MARKET',image:'./assets/hero-marketlink-bag.webp',cta:'Browse products'},
     {kind:'sell',eyebrow:'FOR LOCAL BUSINESSES',title:'Your shop. More customers.',accent:'Grow with MarketLink.',body:'Bring your business online, showcase your real products and manage incoming orders in one place.',pill:'SELL ON MARKETLINK',image:'./assets/promo-vendor.webp',cta:'Become a vendor'},
-    {kind:'affiliate',eyebrow:'OFFICIAL MARKETLINK PARTNER PROGRAMME',title:'Become an',accent:'Affiliate Marketer.',body:'Apply with your identity documents. Once approved by MarketLink Admin, access your professional marketer workspace and eligible commission tools.',pill:'ADMIN-APPROVED MARKETER PROGRAMME',image:'./assets/MarketLink%20Affiliate%20Partner%20Programme.png',cta:'Apply as a marketer'},
+    {kind:'affiliate',eyebrow:'OFFICIAL MARKETLINK PARTNER PROGRAMME',title:'Become an',accent:'Affiliate Marketer.',body:'Share trusted local products with your audience and earn 2% commission on every eligible product sale successfully completed through your affiliate link. Apply with your identity documents; commissions follow MarketLink attribution, approval and payout rules.',pill:'ADMIN-APPROVED MARKETER PROGRAMME',image:'./assets/MarketLink%20Affiliate%20Partner%20Programme.png',cta:'Apply as a marketer'},
     {kind:'promote',eyebrow:'VENDOR PROMOTION DESK',title:'Put your products',accent:'in the spotlight.',body:'Request a featured banner, product search boost or shop spotlight. Admin confirms the price and schedule before anything goes live.',pill:'FOR MARKETLINK VENDORS',image:'./assets/promo-vendor.webp',cta:'Request promotion'}
   ];
   function promoSlideMarkup(index,cls){
@@ -118,8 +118,15 @@
     var officialMark=(typeof logoSVG==='function'?logoSVG(25):'')+(typeof LOGO_WORDMARK_URI!=='undefined'?'<img class="ml-promo-wordmark" src="'+LOGO_WORDMARK_URI+'" alt="MarketLink">':'<b>MarketLink</b>');
     if(p.kind==='affiliate'){
       return '<article class="ml-promo-panel ml-promo-affiliate ml-promo-affiliate-artwork">'+
+        '<div class="ml-promo-affiliate-brand"><span>'+officialMark+'</span></div>'+
         '<img class="ml-promo-affiliate-art" src="'+esc(p.image)+'" alt="MarketLink Affiliate Partner Programme featuring a Gambian woman in a branded office" loading="lazy">'+
-        '<div class="ml-promo-affiliate-action"><span>Official MarketLink Partner Programme · KYC and Admin approval required</span>'+
+        '<div class="ml-promo-affiliate-copy">'+
+          '<span class="ml-promo-affiliate-eyebrow"><i></i> OFFICIAL MARKETLINK PARTNER PROGRAMME</span>'+
+          '<h4>Share local. <em>Earn together.</em></h4>'+
+          '<p>Promote trusted Gambian products to your audience. Earn commission when an eligible product sale is successfully completed through your affiliate link.</p>'+
+          '<div class="ml-promo-commission"><strong>2%</strong><span><b>COMMISSION</b><small>On every eligible completed product sale</small></span></div>'+
+        '</div>'+
+        '<div class="ml-promo-affiliate-action"><span>KYC verification and Admin approval are required before your marketer account is activated.</span>'+
         '<button class="ml-promo-cta" onclick="window.ML_Premium.promoAction(\'affiliate\')">Apply as a marketer <b>↗</b></button></div></article>';
     }
     return '<article class="ml-promo-panel ml-promo-'+p.kind+(cls?' '+cls:'')+'" style="background-image:linear-gradient(135deg,#071521,#0B303A)">'+
