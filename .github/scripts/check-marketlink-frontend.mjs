@@ -94,6 +94,13 @@ assert.ok(fs.existsSync(path.join(root, 'assets', 'marketlink-logo.png')), 'Offi
 assert.ok(fs.existsSync(path.join(root, 'assets', 'daha-wallet-eagle.webp')), 'Official DAHA eagle asset is missing');
 assert.match(html, /daha-wallet-eagle\.webp/, 'Profile menu and legacy DAHA Wallet surfaces must use the eagle asset');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8'), /ml-app-footer[\s\S]*daha-wallet-eagle\.webp/, 'Persistent wallet navigation must carry the DAHA eagle');
+const footerJs = fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8');
+const footerCss = fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8');
+assert.match(footerJs, /ml-footer-logo-plaque[\s\S]*marketlink-logo\.png/, 'Footer must display the official MarketLink logo plaque');
+assert.match(footerJs, /ml-footer-main-links[\s\S]*ml-footer-wallet-group[\s\S]*ml-footer-policy-links/, 'Footer navigation must be divided into clearly named sections');
+assert.match(footerJs, /ml-footer-credit[\s\S]*Powered by <strong>Royal FinTech Company/, 'Royal FinTech credit must appear in the footer bottom credit area');
+assert.match(footerCss, /\.ml-footer-group\+\.ml-footer-group\s*\{[^}]*border-left/, 'Desktop footer sections must have clear separators');
+assert.match(footerCss, /@media\(max-width:760px\)[\s\S]*\.ml-footer-group\+\.ml-footer-group\s*\{[^}]*border-left:0[^}]*border-top/, 'Mobile footer sections must stack with horizontal separators');
 assert.ok(fs.existsSync(path.join(root, 'assets', 'apple-touch-icon-180.png')), 'Apple touch icon is missing');
 
 assert.match(html, /rel=["']manifest["'][^>]*manifest\.webmanifest/i, 'HTML must link the PWA manifest');
