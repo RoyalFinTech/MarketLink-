@@ -126,6 +126,7 @@ assert.match(html, /premium-canonical-r16/, 'Production shell version marker mus
 assert.match(html, /marketlink-premium-canonical-r68/, 'Premium JS URL must be revised');
 assert.match(html, /marketlink-premium-canonical-r49/, 'Premium CSS URL must be revised');
 assert.match(serviceWorker, /marketlink-shell-v87/, 'PWA cache must be bumped');
+assert.ok(serviceWorker.includes('MarketLink%20Affiliate%20Partner%20Programme.png'), 'PWA shell must precache the exact affiliate programme artwork');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#scr-onboard\.ml-onboard-screen\{top:30px!important/, 'Onboarding screen must start below the fixed announcement ticker');
 
 
