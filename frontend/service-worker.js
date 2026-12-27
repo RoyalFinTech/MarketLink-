@@ -1,12 +1,12 @@
 /* MarketLink Gambia PWA service worker. Keep app shell available offline without caching API responses. */
 // v52: premium customer profile card and accessible editing actions.
 'use strict';
-const CACHE_NAME = 'marketlink-shell-v86';
+const CACHE_NAME = 'marketlink-shell-v87';
 const APP_SHELL = [
   './',
   './index.html',
-  './premium-marketlink.css?v=marketlink-premium-canonical-r48',
-  './premium-marketlink.js?v=marketlink-premium-canonical-r67',
+  './premium-marketlink.css?v=marketlink-premium-canonical-r49',
+  './premium-marketlink.js?v=marketlink-premium-canonical-r68',
   './marketlink-i18n.js?v=marketlink-locale-r2',
   './manifest.webmanifest',
   './data/gambia-address-index.json',
@@ -21,7 +21,8 @@ const APP_SHELL = [
   './assets/marketlink-app-icon-maskable.svg',
   './assets/marketlink-og-preview.jpg',
   './assets/gambia-market-emblem.svg',
-  './assets/marketlink-gambia-market-banner.webp'
+  './assets/marketlink-gambia-market-banner.webp',
+  './assets/MarketLink%20Affiliate%20Partner%20Programme.png'
 ];
 self.addEventListener('install', event => {
   event.waitUntil((async function(){
