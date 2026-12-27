@@ -7034,13 +7034,19 @@ function renderAI(){
     if(m.role==='ai' && m.suggestions && m.suggestions.length){
       chips='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">'+
         m.suggestions.map(function(q){
-          return '<span class="ai-suggestion-chip" style="background:rgba(13,148,136,0.15);color:#0D9488;border:1px solid rgba(13,148,136,0.35);border-radius:99px;padding:5px 11px;font-size:11px;cursor:pointer;" onclick="sendAIQuick(\''+sanitizeText(q).replace(/'/g,"\'")+'\')">'+sanitizeText(q)+'</span>';
+          var safeQuestion=sanitizeText(q);
+          return '<button type="button" class="ai-suggestion-chip" data-ai-suggestion="'+safeQuestion+'">'+safeQuestion+'</button>';
         }).join('')+'</div>';
     }
     return m.role==='user'
       ? '<div class="ml-ai-message-row is-user"><div class="cbbl user">'+sanitizeText(m.text)+chips+'</div></div>'
       : '<div class="ml-ai-message-row is-assistant"><img class="ml-ai-message-mascot" src="./assets/MarketLink%20AI_%20Gambia%E2%80%99s%20Friendly%20Marketplace%20Robot.png" alt="MarketLink AI"><div class="cbbl ai">'+sanitizeText(m.text)+chips+'</div></div>';
   }).join('');
+  el.querySelectorAll('[data-ai-suggestion]').forEach(function(button){
+    button.addEventListener('click',function(){
+      sendAIQuick(this.getAttribute('data-ai-suggestion')||'');
+    });
+  });
   el.scrollTop=el.scrollHeight;
 }
 // Lets a tapped follow-up suggestion chip re-use the normal send flow.
@@ -7098,7 +7104,7 @@ function sendAI(){
   if(msgs){
     var tid=document.createElement('div');
     tid.id='ai-typing'; tid.style.cssText='display:flex;justify-content:flex-start;margin-bottom:10px;';
-    tid.innerHTML='<div class="cbbl ai ai-thinking"><span></span><span></span><span></span></div>';
+    tid.innerHTML='<div class="ml-ai-message-row is-assistant"><img class="ml-ai-message-mascot" src="./assets/MarketLink%20AI_%20Gambia%E2%80%99s%20Friendly%20Marketplace%20Robot.png" alt="" aria-hidden="true"><div class="cbbl ai ai-thinking" role="status" aria-label="MarketLink AI is thinking"><span></span><span></span><span></span></div></div>';
     msgs.appendChild(tid); msgs.scrollTop=msgs.scrollHeight;
   }
   setTimeout(async function(){
