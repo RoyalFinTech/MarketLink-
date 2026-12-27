@@ -3836,3 +3836,37 @@ body:not(.lm) .ml-rider-app input::placeholder {
   font:inherit;font-size:12px;font-weight:800;text-align:left;cursor:pointer;
 }
 #app:not(.lm) .ml-select-wrap .ml-category-retry{color:#9fe6df;border-color:rgba(98,221,212,.35);background:rgba(13,115,119,.18)}
+
+
+/* Affiliate carousel artwork: use the exact uploaded, fully branded 3:2
+   MarketLink partner-programme image as a complete composition. Keep its
+   embedded logo and copy unobstructed; put the interactive CTA in its own
+   footer instead of layering duplicate branding over the artwork. */
+.ml-promo-panel.ml-promo-affiliate-artwork{
+  display:flex!important;flex-direction:column!important;min-height:0!important;
+  padding:0!important;background:#071521!important;overflow:hidden!important;
+}
+.ml-promo-panel.ml-promo-affiliate-artwork:before,
+.ml-promo-panel.ml-promo-affiliate-artwork:after{display:none!important}
+.ml-promo-affiliate-art{
+  display:block;width:100%;height:auto;max-height:460px;object-fit:contain;
+  object-position:center;background:#071521;
+}
+.ml-promo-affiliate-action{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 18px 15px;background:linear-gradient(90deg,#071521,#0b303a);
+  border-top:1px solid rgba(245,184,61,.24);
+}
+.ml-promo-affiliate-action>span{
+  color:#d5e5e8;font-size:10px;line-height:1.45;font-weight:750;
+}
+.ml-promo-panel.ml-promo-affiliate-artwork .ml-promo-cta{
+  position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;
+  flex:0 0 auto;margin:0!important;min-height:44px;padding:11px 16px!important;
+  white-space:nowrap;
+}
+@media(max-width:520px){
+  .ml-promo-affiliate-art{max-height:none;width:100%;height:auto}
+  .ml-promo-affiliate-action{align-items:flex-start;flex-direction:column;padding:12px 14px 14px}
+  .ml-promo-panel.ml-promo-affiliate-artwork .ml-promo-cta{width:100%;justify-content:center}
+}

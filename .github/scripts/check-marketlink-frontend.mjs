@@ -294,7 +294,9 @@ assert.ok(html.includes('ML_API.categories.getTree()'), 'Vendor onboarding must 
 assert.ok(html.includes('ML_API.categories.list({page:1,limit:200})'), 'Vendor onboarding must fall back to the live paginated category list');
 assert.ok(html.includes('ml-category-retry'), 'Vendor category load failures must expose a working retry action');
 assert.ok(html.includes('var cats=[];'), 'Vendor onboarding must not offer a stale hard-coded category catalogue');
-assert.ok(premiumJs.includes('promo-affiliate-gambian-office.webp'), 'Affiliate carousel must use the new branded Gambian office artwork');
+assert.ok(premiumJs.includes('MarketLink%20Affiliate%20Partner%20Programme.png'), 'Affiliate carousel must use the exact uploaded MarketLink partner-programme artwork');
+assert.ok(premiumJs.includes('ml-promo-affiliate-artwork') && premiumJs.includes('ml-promo-affiliate-art'), 'Affiliate artwork must render as a complete image without duplicate overlay branding');
+assert.ok(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8').includes('.ml-promo-affiliate-action'), 'Affiliate apply action must sit in its own responsive footer below the artwork');
 assert.ok(premiumJs.includes("esc(p.body)+'</p></div>'+") && premiumJs.includes('<button class="ml-promo-cta"'), 'Promo CTA must sit outside the text column so it can be positioned safely');
 const promoCss = fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8');
 assert.ok(promoCss.includes('.ml-promo-panel .ml-promo-cta{') && promoCss.includes('position:absolute!important'), 'Promo actions must use independent safe-area positioning');
