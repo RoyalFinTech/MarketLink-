@@ -4169,3 +4169,92 @@ body:not(.lm) #scr-auth #auth-body{background:#0d1d2a!important;color:#edf4f7!im
 body:not(.lm) #scr-auth #auth-body :is(h1,h2,h3,p,label,span,small,strong){color:#e5eef3!important;-webkit-text-fill-color:currentColor}
 body:not(.lm) #scr-auth #auth-body :is(input,select,textarea){background:#142635!important;color:#f3f7fa!important;border-color:#526b78!important;color-scheme:dark}
 body:not(.lm) #scr-auth #auth-body :is(input,textarea)::placeholder{color:#b6c5ce!important;-webkit-text-fill-color:#b6c5ce!important;opacity:1}
+
+
+/* MarketLink global theme contrast pass — shared tokens and legacy component safeguards. */
+/* Keep the app shell, onboarding and auth screens on the same explicit palette. */
+:root{
+  --ml-theme-dark-bg:#0b1722;
+  --ml-theme-dark-surface:#142635;
+  --ml-theme-dark-raised:#1d3343;
+  --ml-theme-dark-text:#f4f8fa;
+  --ml-theme-dark-muted:#bdcbd3;
+  --ml-theme-light-bg:#f4f7f9;
+  --ml-theme-light-surface:#ffffff;
+  --ml-theme-light-raised:#edf2f5;
+  --ml-theme-light-text:#172f3b;
+  --ml-theme-light-muted:#526b78;
+}
+body:not(.lm){color-scheme:dark;--dk:var(--ml-theme-dark-bg);--sf:var(--ml-theme-dark-surface);--sfl:var(--ml-theme-dark-raised);--tx:var(--ml-theme-dark-text);--mu:var(--ml-theme-dark-muted)}
+body.lm{color-scheme:light;--dk:var(--ml-theme-light-bg);--sf:var(--ml-theme-light-surface);--sfl:var(--ml-theme-light-raised);--tx:var(--ml-theme-light-text);--mu:var(--ml-theme-light-muted)}
+#app:not(.lm){--dk:var(--ml-theme-dark-bg);--sf:var(--ml-theme-dark-surface);--sfl:var(--ml-theme-dark-raised);--tx:var(--ml-theme-dark-text);--mu:var(--ml-theme-dark-muted);color-scheme:dark}
+#app.lm{--dk:var(--ml-theme-light-bg);--sf:var(--ml-theme-light-surface);--sfl:var(--ml-theme-light-raised);--tx:var(--ml-theme-light-text);--mu:var(--ml-theme-light-muted);color-scheme:light}
+
+/* Dark mode: remove the low-contrast grey used by legacy muted copy and labels. */
+body:not(.lm) :is(#app,.screen,#scr-onboard,#scr-auth) :is(p,small,label,.hint,.sub,.description,.helper-text,.field-hint,.empty-state-copy,.muted,.text-muted,.text-secondary,.form-text,.help-text,.ml-muted,.ml-subtitle,.ml-description,.ml-field-hint){
+  color:var(--ml-theme-dark-muted);
+}
+body:not(.lm) #app :is(h1,h2,h3,h4,h5,h6,strong,b,legend,.section-title,.card-title,.profile-name,.ml-profile-name){
+  color:var(--ml-theme-dark-text);
+}
+body:not(.lm) #app :is(input,textarea,select){
+  color:var(--ml-theme-dark-text);
+  caret-color:#f5b83d;
+}
+body:not(.lm) #app :is(input,textarea,select)::placeholder{
+  color:#bdcbd3;
+  -webkit-text-fill-color:#bdcbd3;
+  opacity:1;
+}
+body:not(.lm) #app :is(input,textarea,select):disabled{color:#aebdc6;opacity:1}
+body:not(.lm) #app :is(.card,.sheet,.modal,.ml-profile-card,.ml-profile-row,.ml-role-card,.ml-role-hub,.ml-settings-card){
+  color:var(--ml-theme-dark-text);
+}
+
+/* Light mode: legacy muted copy must remain readable on white and pale surfaces. */
+body.lm #app :is(p,small,label,.hint,.sub,.description,.helper-text,.field-hint,.empty-state-copy,.muted,.text-muted,.text-secondary,.form-text,.help-text,.ml-muted,.ml-subtitle,.ml-description,.ml-field-hint){
+  color:var(--ml-theme-light-muted);
+}
+body.lm #app :is(h1,h2,h3,h4,h5,h6,strong,b,legend,.section-title,.card-title,.profile-name,.ml-profile-name){
+  color:var(--ml-theme-light-text);
+}
+body.lm #app :is(input,textarea,select){
+  background-color:#fff;
+  color:var(--ml-theme-light-text);
+  border-color:#9aadb7;
+  caret-color:#0d7377;
+  color-scheme:light;
+}
+body.lm #app :is(input,textarea,select)::placeholder{
+  color:#607783;
+  -webkit-text-fill-color:#607783;
+  opacity:1;
+}
+body.lm #app :is(.card,.sheet,.modal,.ml-profile-card,.ml-profile-row,.ml-role-card,.ml-role-hub,.ml-settings-card){
+  color:var(--ml-theme-light-text);
+}
+
+/* Onboarding is outside the app shell, so theme it explicitly as well. */
+body:not(.lm) #scr-onboard{background:var(--ml-theme-dark-bg);color:var(--ml-theme-dark-text)}
+body:not(.lm) #scr-onboard :is(h1,h2,h3,p,small,label,.ml-ob-copy,.ml-ob-description){color:var(--ml-theme-dark-text)}
+body:not(.lm) #scr-onboard .ml-ob-description{color:var(--ml-theme-dark-muted)}
+body:not(.lm) #scr-onboard .ml-ob-chips span{color:var(--ml-theme-dark-text);border-color:rgba(189,203,211,.35)}
+body.lm #scr-onboard{background:var(--ml-theme-light-bg);color:var(--ml-theme-light-text)}
+body.lm #scr-onboard :is(h1,h2,h3,p,small,label,.ml-ob-copy,.ml-ob-description){color:var(--ml-theme-light-text)}
+body.lm #scr-onboard .ml-ob-description{color:var(--ml-theme-light-muted)}
+body.lm #scr-onboard .ml-ob-chips span{background:#fff;border-color:#d3dfe5;color:#294653}
+
+/* Auth screen has a dedicated surface; keep both modes intentional and legible. */
+body.lm #scr-auth #auth-body{background:#f4f7f9!important;color:#172f3b!important;color-scheme:light}
+body.lm #scr-auth #auth-body :is(h1,h2,h3,p,label,span,small,strong){color:#294653;-webkit-text-fill-color:currentColor}
+body.lm #scr-auth #auth-body :is(input,select,textarea){background:#fff!important;color:#172f3b!important;border-color:#9aadb7!important;color-scheme:light}
+body.lm #scr-auth #auth-body :is(input,textarea)::placeholder{color:#607783!important;-webkit-text-fill-color:#607783!important;opacity:1}
+body:not(.lm) #scr-auth #auth-body{background:#0d1d2a!important;color:#f4f8fa!important;color-scheme:dark}
+body:not(.lm) #scr-auth #auth-body :is(h1,h2,h3,p,label,span,small,strong){color:#e8f0f4;-webkit-text-fill-color:currentColor}
+body:not(.lm) #scr-auth #auth-body :is(input,select,textarea){background:#142635!important;color:#f4f8fa!important;border-color:#607987!important;color-scheme:dark}
+body:not(.lm) #scr-auth #auth-body :is(input,textarea)::placeholder{color:#bdcbd3!important;-webkit-text-fill-color:#bdcbd3!important;opacity:1}
+
+/* Avoid opacity-based text fading in inactive-looking form rows and controls. */
+#app :is(input,textarea,select,button):disabled{opacity:.78}
+#app :is(input,textarea,select):focus-visible{outline:2px solid #d6ad58;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){body,body *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
