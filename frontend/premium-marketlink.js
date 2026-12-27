@@ -3214,18 +3214,59 @@
       if(btn&&btn.isConnected&&btn.disabled){btn.disabled=false;if(btn.textContent==='Uploading documents…'||btn.textContent==='Submitting application…')btn.textContent='Submit Application 🚀';}
     }
   }
-  window.marketlinkLoadProductCategories=async function(){
+  window.marketlinkLoadProductCategories=async function(forceRetry){
     var select=G('vp-category');
-    if(!select||select.dataset.loaded==='1'||select.dataset.loading==='1')return;
-    if(!apiOk()){select.innerHTML='<option value="">Sign in to load categories</option>';return;}
-    select.dataset.loading='1';select.innerHTML='<option value="">Loading categories…</option>';
+    if(!select||(!forceRetry&&select.dataset.loaded==='1')||select.dataset.loading==='1')return;
+    var previousValue=select.value;
+    select.dataset.loading='1';
+    select.disabled=true;
+    select.innerHTML='<option value="">Loading official MarketLink categories…</option>';
+    function flattenCategories(input,out){
+      if(Array.isArray(input)){input.forEach(function(category){flattenCategories(category,out);});return out;}
+      if(!input||typeof input!=='object')return out;
+      if(input.id!=null&&(input.name||input.category_name)&&input.is_active!==false&&input.isActive!==false&&input.deleted_at==null){
+        if(!out.some(function(existing){return String(existing.id)===String(input.id);}))out.push(input);
+      }
+      if(Array.isArray(input.items))flattenCategories(input.items,out);
+      if(Array.isArray(input.children))flattenCategories(input.children,out);
+      if(Array.isArray(input.data))flattenCategories(input.data,out);
+      return out;
+    }
     try{
-      var response=await ML_API.categories.list({page:1,limit:100}),categories=normalizeProducts(response.data);
-      select.innerHTML='<option value="">Choose a category</option>'+categories.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name||c.category_name||'Category')+'</option>';}).join('');
+      var response=null;
+      try{response=await ML_API.categories.getTree();}
+      catch(treeError){response=await ML_API.categories.list({page:1,limit:200});}
+      var payload=response&&response.data;
+      if(payload&&payload.data!==undefined)payload=payload.data;
+      var categories=flattenCategories(payload,[]);
+      if(!categories.length){
+        var listResponse=await ML_API.categories.list({page:1,limit:200});
+        var listPayload=listResponse&&listResponse.data;
+        if(listPayload&&listPayload.data!==undefined)listPayload=listPayload.data;
+        categories=flattenCategories(listPayload,[]);
+      }
+      categories.sort(function(a,b){
+        var orderA=Number(a.sort_order!=null?a.sort_order:a.sortOrder)||0;
+        var orderB=Number(b.sort_order!=null?b.sort_order:b.sortOrder)||0;
+        return orderA-orderB||String(a.name||a.category_name).localeCompare(String(b.name||b.category_name));
+      });
+      if(!categories.length)throw new Error('The live MarketLink category service returned no active categories.');
+      select.innerHTML='<option value="">Choose a product category</option>'+categories.map(function(category){
+        var id=String(category.id),name=String(category.name||category.category_name||'Category');
+        return '<option value="'+esc(id)+'"'+(id===String(previousValue)?' selected':'')+'>'+esc(name)+'</option>';
+      }).join('');
       select.dataset.loaded='1';
-      if(!categories.length)select.innerHTML='<option value="">No active categories available</option>';
-    }catch(e){select.innerHTML='<option value="">Could not load categories — tap to retry</option>';select.dataset.loaded='';}
-    finally{select.dataset.loading='';}
+      select.removeAttribute('aria-invalid');
+      select.disabled=false;
+    }catch(error){
+      select.innerHTML='<option value="">Could not load categories — tap to retry</option>';
+      select.dataset.loaded='';
+      select.disabled=false;
+      select.setAttribute('aria-invalid','true');
+      console.warn('[MarketLink] Product categories could not be loaded:',error);
+    }finally{
+      select.dataset.loading='';
+    }
   };
 
   window.marketlinkSuggestProductCategory=async function(){

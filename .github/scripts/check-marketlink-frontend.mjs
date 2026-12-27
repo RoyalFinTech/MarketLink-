@@ -95,6 +95,9 @@ assert.ok(fs.existsSync(path.join(root, 'assets', 'daha-wallet-eagle.webp')), 'O
 assert.match(html, /daha-wallet-eagle\.webp/, 'Profile menu and legacy DAHA Wallet surfaces must use the eagle asset');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8'), /ml-app-footer[\s\S]*daha-wallet-eagle\.webp/, 'Persistent wallet navigation must carry the DAHA eagle');
 const footerJs = fs.readFileSync(path.join(root, 'premium-marketlink.js'), 'utf8');
+const productCategoryLoader = premiumJs.slice(premiumJs.indexOf('window.marketlinkLoadProductCategories=async function'), premiumJs.indexOf('window.marketlinkSuggestProductCategory='));
+assert.ok(productCategoryLoader.includes('ML_API.categories.getTree()') && productCategoryLoader.includes('ML_API.categories.list({page:1,limit:200})') && productCategoryLoader.includes("select.dataset.loaded='1'"), 'Product category picker must load public category tree with paginated list fallback');
+assert.doesNotMatch(premiumJs.slice(premiumJs.indexOf('window.marketlinkLoadProductCategories=async function'), premiumJs.indexOf('window.marketlinkSuggestProductCategory=')), /apiOk\\(\\)/, 'Public product categories must not be blocked by customer token state');
 const footerCss = fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8');
 assert.match(footerJs, /ml-footer-logo-plaque[\s\S]*marketlink-logo\.png/, 'Footer must display the official MarketLink logo plaque');
 assert.match(footerJs, /ml-footer-main-links[\s\S]*ml-footer-wallet-group[\s\S]*ml-footer-policy-links/, 'Footer navigation must be divided into clearly named sections');
@@ -132,9 +135,9 @@ assert.ok(html.includes("host==='royalfintech.github.io'") && html.includes("pat
 assert.ok(html.includes("location.replace('https://marketlink-gambia-frontend.onrender.com/"), 'Legacy Pages must redirect to canonical premium app');
 assert.doesNotMatch(html, /Modem Pay|Royal Wallet/i, 'Customer-facing HTML must use private payment branding and DAHA Wallet');
 assert.match(html, /premium-canonical-r16/, 'Production shell version marker must be current');
-assert.match(html, /marketlink-premium-canonical-r71/, 'Premium JS URL must be revised');
+assert.match(html, /marketlink-premium-canonical-r72/, 'Premium JS URL must be revised');
 assert.match(html, /marketlink-premium-canonical-r52/, 'Premium CSS URL must be revised');
-assert.match(serviceWorker, /marketlink-shell-v90/, 'PWA cache must be bumped');
+assert.match(serviceWorker, /marketlink-shell-v91/, 'PWA cache must be bumped');
 assert.ok(serviceWorker.includes('MarketLink%20Affiliate%20Partner%20Programme.png'), 'PWA shell must precache the exact affiliate programme artwork');
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /#scr-onboard\.ml-onboard-screen\{top:30px!important/, 'Onboarding screen must start below the fixed announcement ticker');
 
@@ -174,7 +177,7 @@ assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'),
 assert.match(fs.readFileSync(path.join(root, 'premium-marketlink.css'), 'utf8'), /@media\(min-width:821px\)\{\s*#app\{width:100%!important;max-width:none!important/, 'Desktop app must not remain trapped in the legacy 430px mobile frame');
 assert.doesNotMatch(html, /marketLinkRoles\.indexOf\('vendor'\)>-1\?'vendor':marketLinkRoles\.indexOf\('rider'\)>-1\?'rider'/, 'Role claims must not silently redirect users into legacy role dashboards');
 assert.match(fs.readFileSync(path.join(root, 'MarketLink (7).html'), 'utf8'), /ml_release=20261106-premium-r34/, 'Legacy HTML shortcut must force the current canonical app release');
-assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v90/, 'PWA shell cache must be invalidated for the current release');
+assert.match(fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8'), /marketlink-shell-v91/, 'PWA shell cache must be invalidated for the current release');
 assert.doesNotMatch(premiumJs, /ml-global-refresh|installDesktopRefresh/, 'Desktop app-wide floating refresh button must be removed');
 assert.match(premiumJs, /if\(floatingAction\)\{[\s\S]*?window\.matchMedia&&window\.matchMedia\('\(min-width: 721px\)'\)\.matches[\s\S]*?floatingAction\.classList\.add\('fab-visible'\)/, 'Admin desktop workspace must keep floating AI and contact actions visible');
 assert.match(premiumJs, /var dahaBalanceVisible=false;/, 'DAHA wallet balances must be masked by default until the user reveals them');
