@@ -4621,3 +4621,21 @@ body:not(.lm) #app :is(.ml-premium-home,.ml-profile-shell) .ml-home-search input
   .ml-affiliate-link-field input{width:100%;font-size:12px;min-height:44px}
   .ml-affiliate-footnote{font-size:10px;line-height:1.65}
 }
+
+/* Floating AI and support shortcuts: safe-area aware positioning and reliable touch targets. */
+#fab{right:max(12px,env(safe-area-inset-right,0px))!important;bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;gap:9px!important;max-width:calc(100vw - 24px);box-sizing:border-box}
+#fab .fab-ai,#fab .fab-sup{touch-action:manipulation;-webkit-tap-highlight-color:transparent;flex-shrink:0}
+#fab .fab-ai{max-width:100%;outline-offset:4px}
+#fab .fab-sup{width:50px;height:50px;min-width:50px;min-height:50px}
+#fab .fab-ai:focus-visible,#fab .fab-sup:focus-visible{outline:3px solid #f5b83d!important;outline-offset:4px!important}
+@media(max-width:680px){
+  #fab{right:max(10px,env(safe-area-inset-right,0px))!important;bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;gap:8px!important}
+  #fab .fab-sup{width:48px;height:48px;min-width:48px;min-height:48px}
+}
+@media(max-width:380px){
+  #fab{right:max(8px,env(safe-area-inset-right,0px))!important;bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+  #fab .fab-ai{width:70px!important;height:70px!important;min-width:70px!important;min-height:70px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #fab .fab-ai,#fab .fab-sup{animation:none!important;transition:none!important}
+}
