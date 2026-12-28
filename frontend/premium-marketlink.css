@@ -4525,3 +4525,42 @@ body:not(.lm) #app :is(.ml-premium-home,.ml-profile-shell) .ml-home-search input
   -webkit-text-fill-color:#bdcbd3!important;
   opacity:1!important;
 }
+
+
+/* Admin theme audit: keep dashboard widgets and their supporting copy readable in both themes. */
+#app:not(.lm) .adm-breadcrumb{color:rgba(225,236,243,.72)!important;}
+#app.lm .adm-breadcrumb{color:#526b78!important;}
+#app.lm .adm-widget{
+  background:#fff!important;
+  color:var(--ml-theme-light-text)!important;
+  border-color:#d3dfe5!important;
+  backdrop-filter:none;
+}
+#app.lm .adm-widget :is(h1,h2,h3,h4,p,small,label,span,strong,em){
+  color:var(--ml-theme-light-text);
+  -webkit-text-fill-color:var(--ml-theme-light-text);
+}
+#app.lm .adm-widget :is(small,.muted,.adm-muted){
+  color:var(--ml-theme-light-muted)!important;
+  -webkit-text-fill-color:var(--ml-theme-light-muted)!important;
+}
+#app.lm .adm-widget :is(label,p,small,span,div,strong)[style*="color:rgba(255,255,255"],
+#app.lm .adm-widget :is(label,p,small,span,div,strong)[style*="color: rgba(255,255,255"],
+#app.lm .adm-widget :is(label,p,small,span,div,strong)[style*="color:#fff"],
+#app.lm .adm-widget :is(label,p,small,span,div,strong)[style*="color: #fff"]{
+  color:var(--ml-theme-light-muted)!important;
+  -webkit-text-fill-color:var(--ml-theme-light-muted)!important;
+}
+#app.lm .adm-card :is(table,thead,tbody,tr,th,td){border-color:#dbe4e9!important;}
+#app.lm .adm-card :is(th,td){color:var(--ml-theme-light-text);}
+#app.lm .adm-widget :is(input,textarea,select){
+  background:#f8fafb!important;
+  color:var(--ml-theme-light-text)!important;
+  border-color:#b8c8d0!important;
+  color-scheme:light;
+}
+#app.lm .adm-widget :is(input,textarea)::placeholder{
+  color:#607783!important;
+  -webkit-text-fill-color:#607783!important;
+  opacity:1;
+}
