@@ -4445,3 +4445,40 @@ body:not(.lm) #scr-auth #auth-body :is(p,small,label,div,span)[style*="color: rg
   color:#b6c5ce;
   opacity:1;
 }
+
+
+/* Vendor and rider form contrast: role-specific labels must not keep light-mode ink in dark mode. */
+body:not(.lm) #app :is(.ml-vendor-app,.ml-rider-app,#scr-vendor-apply,#scr-rider-apply,#scr-vendor-onboard,#scr-rider-onboard) :is(label,small,.hint,.help-text,.form-text,.field-hint){
+  color:#bdcbd3!important;
+  -webkit-text-fill-color:#bdcbd3!important;
+  opacity:1!important;
+}
+body.lm #app :is(.ml-vendor-app,.ml-rider-app,#scr-vendor-apply,#scr-rider-apply,#scr-vendor-onboard,#scr-rider-onboard) :is(label,small,.hint,.help-text,.form-text,.field-hint){
+  color:#405766!important;
+  -webkit-text-fill-color:#405766!important;
+  opacity:1!important;
+}
+body:not(.lm) #app :is(.ml-vendor-app,.ml-rider-app,#scr-vendor-apply,#scr-rider-apply,#scr-vendor-onboard,#scr-rider-onboard) :is(input,textarea,select){
+  background:#1d3343!important;
+  color:#f4f8fa!important;
+  border-color:#607987!important;
+  caret-color:#f5b83d;
+  color-scheme:dark;
+}
+body.lm #app :is(.ml-vendor-app,.ml-rider-app,#scr-vendor-apply,#scr-rider-apply,#scr-vendor-onboard,#scr-rider-onboard) :is(input,textarea,select){
+  background:#fff!important;
+  color:#172f3b!important;
+  border-color:#9aadb7!important;
+  caret-color:#0d7377;
+  color-scheme:light;
+}
+body:not(.lm) #app :is(.ml-vendor-app,.ml-rider-app,#scr-vendor-apply,#scr-rider-apply,#scr-vendor-onboard,#scr-rider-onboard) :is(input,textarea)::placeholder{
+  color:#bdcbd3!important;
+  -webkit-text-fill-color:#bdcbd3!important;
+  opacity:1!important;
+}
+body.lm #app :is(.ml-vendor-app,.ml-rider-app,#scr-vendor-apply,#scr-rider-apply,#scr-vendor-onboard,#scr-rider-onboard) :is(input,textarea)::placeholder{
+  color:#607783!important;
+  -webkit-text-fill-color:#607783!important;
+  opacity:1!important;
+}
