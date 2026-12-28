@@ -4564,3 +4564,41 @@ body:not(.lm) #app :is(.ml-premium-home,.ml-profile-shell) .ml-home-search input
   -webkit-text-fill-color:#607783!important;
   opacity:1;
 }
+
+
+/* Theme audit: shared modal forms and branded toast copy must follow the active theme. */
+#app:not(.lm) .ml-modal-form label{color:#b6c5ce!important;-webkit-text-fill-color:#b6c5ce!important;}
+#app:not(.lm) .ml-modal-form :is(input,textarea,select){
+  background:#0b1a27!important;color:#f3f7fa!important;
+  border-color:rgba(255,255,255,.18)!important;color-scheme:dark;
+}
+#app:not(.lm) .ml-modal-form :is(input,textarea)::placeholder{
+  color:#a9bac5!important;-webkit-text-fill-color:#a9bac5!important;opacity:1;
+}
+#app.lm .ml-modal-form label{color:#405b68!important;-webkit-text-fill-color:#405b68!important;}
+#app.lm .ml-modal-form :is(input,textarea,select){
+  background:#fff!important;color:#172f3b!important;
+  border-color:#b8c8d0!important;color-scheme:light;
+}
+#app.lm .ml-modal-form :is(input,textarea)::placeholder{
+  color:#607783!important;-webkit-text-fill-color:#607783!important;opacity:1;
+}
+#app.lm #toast.ml-toast-card{
+  background:#fff!important;color:#172f3b!important;border-color:#d3dfe5!important;
+}
+#app.lm #toast.ml-toast-card :is(.ml-toast-title,.ml-toast-message){
+  color:#172f3b!important;-webkit-text-fill-color:#172f3b!important;
+}
+#app.lm #toast.ml-toast-card .ml-toast-detail,
+#app.lm #toast.ml-toast-card .ml-toast-brand>div small{
+  color:#526b78!important;-webkit-text-fill-color:#526b78!important;
+}
+#app:not(.lm) #toast.ml-toast-card{
+  background:#142635!important;color:#f3f7fa!important;border-color:#36505f!important;
+}
+#app:not(.lm) #toast.ml-toast-card :is(.ml-toast-title,.ml-toast-message){
+  color:#f3f7fa!important;-webkit-text-fill-color:#f3f7fa!important;
+}
+#app:not(.lm) #toast.ml-toast-card :is(.ml-toast-detail,.ml-toast-brand>div small){
+  color:#b6c5ce!important;-webkit-text-fill-color:#b6c5ce!important;
+}
