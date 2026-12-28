@@ -4602,3 +4602,22 @@ body:not(.lm) #app :is(.ml-premium-home,.ml-profile-shell) .ml-home-search input
 #app:not(.lm) #toast.ml-toast-card :is(.ml-toast-detail,.ml-toast-brand>div small){
   color:#b6c5ce!important;-webkit-text-fill-color:#b6c5ce!important;
 }
+
+/* Affiliate dashboard: complete daylight contrast for link tools and supporting copy. */
+.ml-affiliate-link-card{color:#eff8fa}
+.ml-affiliate-link-head b{color:#eff8fa}
+.ml-affiliate-link-head span,.ml-affiliate-footnote{color:#a9bbc5}
+.ml-affiliate-link-field input{color:#eff8fa;background:#071823;border-color:rgba(255,255,255,.18)}
+.ml-affiliate-link-field input::placeholder{color:#9aadb7;opacity:1}
+.lm .ml-affiliate-link-card{background:#fff!important;border:1px solid #d7e2e7!important;box-shadow:0 8px 24px rgba(24,54,68,.06)!important}
+.lm .ml-affiliate-link-head b{color:#172f3b!important}
+.lm .ml-affiliate-link-head span,.lm .ml-affiliate-footnote{color:#526b78!important}
+.lm .ml-affiliate-link-field input{background:#f4f7f9!important;color:#172f3b!important;border-color:#cbd9df!important}
+.lm .ml-affiliate-link-field input::placeholder{color:#718590!important;opacity:1}
+.lm .ml-affiliate-link-field input:focus{border-color:#0d7377!important;box-shadow:0 0 0 3px rgba(13,115,119,.12)!important}
+@media(max-width:560px){
+  .ml-affiliate-link-card{padding:15px!important}
+  .ml-affiliate-link-head{align-items:flex-start}
+  .ml-affiliate-link-field input{width:100%;font-size:12px;min-height:44px}
+  .ml-affiliate-footnote{font-size:10px;line-height:1.65}
+}
