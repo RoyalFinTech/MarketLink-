@@ -4482,3 +4482,46 @@ body.lm #app :is(.ml-vendor-app,.ml-rider-app,#scr-vendor-apply,#scr-rider-apply
   -webkit-text-fill-color:#607783!important;
   opacity:1!important;
 }
+
+
+/* Customer dashboard and profile text audit: consistent readable copy in both themes. */
+body:not(.lm) #app :is(.ml-premium-home,.ml-profile-shell) :is(.ml-section-head p,.ml-hero-sub,.ml-profile-phone,.ml-profile-row span,.ml-product-vendor,.ml-stock,.ml-stat-label,.ml-empty,.ml-role-cta-heading p,.ml-role-cta-button small,.ml-wallet-note,.ml-notification-row .copy span,.ml-notification-row .copy small,.ml-wishlist-row .copy span,.ml-compare-card>span){
+  color:#bdcbd3!important;
+  -webkit-text-fill-color:#bdcbd3!important;
+  opacity:1!important;
+}
+body.lm #app :is(.ml-premium-home,.ml-profile-shell) :is(.ml-section-head p,.ml-hero-sub,.ml-profile-phone,.ml-profile-row span,.ml-product-vendor,.ml-stock,.ml-stat-label,.ml-empty,.ml-role-cta-heading p,.ml-role-cta-button small,.ml-wallet-note,.ml-notification-row .copy span,.ml-notification-row .copy small,.ml-wishlist-row .copy span,.ml-compare-card>span){
+  color:#526b78!important;
+  -webkit-text-fill-color:#526b78!important;
+  opacity:1!important;
+}
+body:not(.lm) #app :is(.ml-premium-home,.ml-profile-shell) :is(.ml-section-head h3,.ml-profile-name,.ml-profile-row b,.ml-empty b,.ml-product-name,.ml-stat-value){
+  color:#f4f8fa!important;
+  -webkit-text-fill-color:#f4f8fa!important;
+}
+body.lm #app :is(.ml-premium-home,.ml-profile-shell) :is(.ml-section-head h3,.ml-profile-name,.ml-profile-row b,.ml-empty b,.ml-product-name,.ml-stat-value){
+  color:#172f3b!important;
+  -webkit-text-fill-color:#172f3b!important;
+}
+body:not(.lm) #app :is(.ml-premium-home,.ml-profile-shell) :is(.ml-profile-card,.ml-stat,.ml-product,.ml-category-card,.ml-compare-card,.ml-wishlist-row,.ml-profile-row){
+  color:#f4f8fa;
+}
+body.lm #app :is(.ml-premium-home,.ml-profile-shell) :is(.ml-profile-card,.ml-stat,.ml-product,.ml-category-card,.ml-compare-card,.ml-wishlist-row,.ml-profile-row){
+  background:#fff!important;
+  color:#172f3b!important;
+  border-color:#d5e0e5!important;
+}
+body.lm #app :is(.ml-premium-home,.ml-profile-shell) .ml-profile-card :is(p,small,span){
+  color:#526b78!important;
+  -webkit-text-fill-color:#526b78!important;
+}
+body.lm #app :is(.ml-premium-home,.ml-profile-shell) .ml-home-search input::placeholder{
+  color:#607783!important;
+  -webkit-text-fill-color:#607783!important;
+  opacity:1!important;
+}
+body:not(.lm) #app :is(.ml-premium-home,.ml-profile-shell) .ml-home-search input::placeholder{
+  color:#bdcbd3!important;
+  -webkit-text-fill-color:#bdcbd3!important;
+  opacity:1!important;
+}
