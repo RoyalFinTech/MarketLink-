@@ -4407,3 +4407,22 @@ body.lm #app .adm-card :is(input,textarea)::placeholder{
 #app.lm .ml-product-detail-rating{
   color:#8a621b!important;
 }
+
+
+/* Auth-flow contrast guard: inline low-opacity white helper text must follow the saved theme. */
+body.lm #scr-auth #auth-body :is(p,small,label,div,span)[style*="color:rgba(255,255,255"],
+body.lm #scr-auth #auth-body :is(p,small,label,div,span)[style*="color: rgba(255,255,255"],
+body.lm #scr-auth #auth-body :is(p,small,label,div,span)[style*="color:rgba(255, 255, 255"],
+body.lm #scr-auth #auth-body :is(p,small,label,div,span)[style*="color: rgba(255, 255, 255"]{
+  color:#526b78!important;
+  -webkit-text-fill-color:#526b78!important;
+  opacity:1!important;
+}
+body:not(.lm) #scr-auth #auth-body :is(p,small,label,div,span)[style*="color:rgba(255,255,255"],
+body:not(.lm) #scr-auth #auth-body :is(p,small,label,div,span)[style*="color: rgba(255,255,255"],
+body:not(.lm) #scr-auth #auth-body :is(p,small,label,div,span)[style*="color:rgba(255, 255, 255"],
+body:not(.lm) #scr-auth #auth-body :is(p,small,label,div,span)[style*="color: rgba(255, 255, 255"]{
+  color:#bdcbd3!important;
+  -webkit-text-fill-color:#bdcbd3!important;
+  opacity:1!important;
+}
