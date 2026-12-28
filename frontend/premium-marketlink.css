@@ -4426,3 +4426,22 @@ body:not(.lm) #scr-auth #auth-body :is(p,small,label,div,span)[style*="color: rg
   -webkit-text-fill-color:#bdcbd3!important;
   opacity:1!important;
 }
+
+
+/* Bottom-sheet helper copy follows the selected theme without recolouring status badges. */
+#app.lm .sheet .copy span,
+#app.lm .sheet .copy small,
+#app.lm .sheet .sheet-in>p,
+#app.lm .sheet .sheet-in>small,
+#app.lm .sheet .sheet-in>label{
+  color:#526975!important;
+  opacity:1!important;
+}
+#app:not(.lm) .sheet .copy span,
+#app:not(.lm) .sheet .copy small,
+#app:not(.lm) .sheet .sheet-in>p,
+#app:not(.lm) .sheet .sheet-in>small,
+#app:not(.lm) .sheet .sheet-in>label{
+  color:#b6c5ce;
+  opacity:1;
+}
