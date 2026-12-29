@@ -4675,3 +4675,47 @@ body:not(.lm) #app :is(.ml-premium-home,.ml-profile-shell) .ml-home-search input
   #sh-profile-edit .ml-profile-edit-sheet{max-height:88dvh;border-radius:22px}
 }
 @media(prefers-reduced-motion:reduce){#sh-profile-edit .ml-profile-edit-sheet{scroll-behavior:auto}}
+
+
+/* Profile editor finishing pass: keep the biography field, date control and live counter
+   readable in both themes, with consistent focus and autofill treatment. */
+#sh-profile-edit .ml-modal-form textarea{
+  display:block;width:100%;min-width:0;max-width:100%;min-height:96px;
+  box-sizing:border-box;border-radius:11px;padding:11px 12px;
+  background:var(--sfl,#f4f8fa);border:1px solid var(--bd,#d4e0e5);
+  color:var(--tx,#172b36);-webkit-text-fill-color:var(--tx,#172b36);
+  font:inherit;font-size:14px;line-height:1.5;resize:vertical;opacity:1;
+}
+#sh-profile-edit .ml-modal-form :is(input,textarea,select)::placeholder{
+  color:var(--ml-theme-dark-muted,#a9bac5);-webkit-text-fill-color:var(--ml-theme-dark-muted,#a9bac5);opacity:1;
+}
+#app.lm #sh-profile-edit .ml-modal-form :is(input,textarea,select)::placeholder{
+  color:#607783!important;-webkit-text-fill-color:#607783!important;opacity:1!important;
+}
+#sh-profile-edit .ml-modal-form :is(input,textarea,select):focus-visible{
+  outline:2px solid #d6ad58!important;outline-offset:2px!important;
+  border-color:#d6ad58!important;box-shadow:0 0 0 3px rgba(214,173,88,.12)!important;
+}
+#sh-profile-edit .ml-modal-form input:-webkit-autofill,
+#sh-profile-edit .ml-modal-form input:-webkit-autofill:hover,
+#sh-profile-edit .ml-modal-form input:-webkit-autofill:focus{
+  -webkit-text-fill-color:var(--tx,#172b36)!important;
+  box-shadow:0 0 0 1000px var(--sfl,#f4f8fa) inset!important;
+  caret-color:var(--tx,#172b36);
+}
+#app.lm #sh-profile-edit .ml-modal-form input:-webkit-autofill,
+#app.lm #sh-profile-edit .ml-modal-form input:-webkit-autofill:hover,
+#app.lm #sh-profile-edit .ml-modal-form input:-webkit-autofill:focus{
+  -webkit-text-fill-color:#172f3b!important;
+  box-shadow:0 0 0 1000px #fff inset!important;caret-color:#172f3b;
+}
+#sh-profile-edit .ml-profile-bio-count{
+  display:block;margin-top:-3px;color:var(--ml-theme-dark-muted,#a9bac5);
+  font-size:11px;line-height:1.45;text-align:right;opacity:1;
+}
+#app.lm #sh-profile-edit .ml-profile-bio-count{color:#526b78!important;}
+#sh-profile-edit .ml-modal-form input[type="date"]{min-height:46px;font-size:14px;}
+@media(max-width:480px){
+  #sh-profile-edit .ml-modal-form textarea{font-size:16px;min-height:104px;}
+  #sh-profile-edit .ml-modal-form :is(input,select){min-height:48px;font-size:16px;}
+}
