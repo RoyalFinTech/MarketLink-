@@ -4807,3 +4807,44 @@ body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium .stab[style*
   .ml-affiliate-link-field input{font-size:16px!important;min-height:48px!important;padding:11px 12px!important}
   .ml-affiliate-footnote{font-size:11px!important;line-height:1.6!important}
 }
+
+/* Registration consent control: make the custom Terms/Privacy checkbox and links
+   visibly interactive and readable in both saved themes. */
+#scr-auth #agree-box{
+  flex:0 0 24px!important;
+  border:2px solid #718995!important;
+  background:#fff!important;
+  color:#102b3a!important;
+  display:grid!important;
+  place-items:center!important;
+  cursor:pointer!important;
+  box-shadow:0 0 0 2px rgba(13,115,119,.08)!important;
+}
+#scr-auth #agree-box[aria-checked="true"]{
+  background:#0d7377!important;
+  border-color:#0d7377!important;
+  color:#fff!important;
+}
+#scr-auth #agree-box:focus-visible{
+  outline:3px solid #f5b83d!important;
+  outline-offset:3px!important;
+}
+#scr-auth #agree-box+div{
+  color:#405b68!important;
+  -webkit-text-fill-color:#405b68!important;
+  opacity:1!important;
+}
+#scr-auth #agree-box+div span{
+  color:#086b70!important;
+  -webkit-text-fill-color:#086b70!important;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+body:not(.lm) #scr-auth #agree-box+div{
+  color:#d1dde3!important;
+  -webkit-text-fill-color:#d1dde3!important;
+}
+body:not(.lm) #scr-auth #agree-box+div span{
+  color:#79d8d0!important;
+  -webkit-text-fill-color:#79d8d0!important;
+}
