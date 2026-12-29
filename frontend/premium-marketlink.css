@@ -4719,3 +4719,67 @@ body:not(.lm) #app :is(.ml-premium-home,.ml-profile-shell) .ml-home-search input
   #sh-profile-edit .ml-modal-form textarea{font-size:16px;min-height:104px;}
   #sh-profile-edit .ml-modal-form :is(input,select){min-height:48px;font-size:16px;}
 }
+
+
+
+/* Vendor and rider dashboard daylight pass: keep the branded navy hero, but
+   make working panels, supporting copy, fields and navigation readable in light mode. */
+body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium{
+  color:#172f3b!important;
+}
+body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div{
+  background:#fff!important;
+  color:#172f3b!important;
+  border-color:#d5e0e5!important;
+  box-shadow:0 8px 22px rgba(24,54,68,.07)!important;
+}
+body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div :is(h1,h2,h3,h4,h5,strong,b,legend){
+  color:#172f3b!important;
+  -webkit-text-fill-color:#172f3b!important;
+}
+body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div :is(p,small,label,.hint,.muted,.sub,.description,.form-text,.help-text){
+  color:#526b78!important;
+  -webkit-text-fill-color:#526b78!important;
+  opacity:1!important;
+}
+body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div :is(input,textarea,select){
+  background:#fff!important;
+  color:#172f3b!important;
+  -webkit-text-fill-color:#172f3b!important;
+  border-color:#aebfc8!important;
+  caret-color:#0d7377!important;
+  color-scheme:light;
+}
+body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div :is(input,textarea)::placeholder{
+  color:#607783!important;
+  -webkit-text-fill-color:#607783!important;
+  opacity:1!important;
+}
+body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div :is(input,textarea,select):focus-visible{
+  outline:2px solid #0d7377!important;
+  outline-offset:2px!important;
+  border-color:#0d7377!important;
+}
+body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium .snav{
+  background:#fff!important;
+  border-color:#d5e0e5!important;
+}
+body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium .stab{
+  color:#405b68!important;
+}
+body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium .stab[style*="#0D7377"],
+body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium .stab[style*="#7C3AED"]{
+  color:#704c0c!important;
+  background:#fff5df!important;
+  border-color:#e6c77f!important;
+}
+@media(max-width:600px){
+  body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div{
+    padding:13px!important;
+  }
+  body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div :is(input,textarea,select){
+    width:100%!important;
+    min-width:0!important;
+    font-size:16px!important;
+  }
+}
