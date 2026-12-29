@@ -4652,3 +4652,26 @@ body:not(.lm) #app :is(.ml-premium-home,.ml-profile-shell) .ml-home-search input
   #app :is(.ml-profile-card,.adm-card,.adm-widget){min-width:0}
   #app :is(.ml-profile-card,.adm-card,.adm-widget) :is(input,textarea,select){width:100%;min-width:0}
 }
+
+
+/* Profile editor sheet: single scroll region, safe-area spacing, and compact mobile actions. */
+#sh-profile-edit .ml-profile-edit-sheet{display:flex;flex-direction:column;min-width:0;max-width:100%;max-height:calc(100dvh - 12px);overflow:hidden;box-sizing:border-box}
+#sh-profile-edit .sheet-hdr{flex:0 0 auto;min-width:0}
+#sh-profile-edit .sheet-in{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box}
+#sh-profile-edit .ml-modal-form{min-width:0}
+#sh-profile-edit .ml-modal-form :is(input,textarea,select){min-width:0;max-width:100%;box-sizing:border-box}
+#sh-profile-edit .ml-profile-editor-note{display:flex;align-items:flex-start;gap:9px;min-width:0;overflow-wrap:anywhere;line-height:1.55}
+#sh-profile-edit .ml-profile-editor-note>span:last-child{min-width:0}
+#sh-profile-edit .ml-modal-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#sh-profile-edit .ml-modal-actions button{width:100%;min-width:0}
+@media(max-width:420px){
+  #sh-profile-edit.ml-profile-edit-overlay{padding-left:6px;padding-right:6px}
+  #sh-profile-edit .ml-profile-edit-sheet{border-radius:18px 18px 0 0;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  #sh-profile-edit .sheet-in{padding:12px 14px 8px}
+  #sh-profile-edit .sheet-hdr{padding:14px 16px;font-size:14px}
+  #sh-profile-edit .ml-modal-actions{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:640px){
+  #sh-profile-edit .ml-profile-edit-sheet{max-height:88dvh;border-radius:22px}
+}
+@media(prefers-reduced-motion:reduce){#sh-profile-edit .ml-profile-edit-sheet{scroll-behavior:auto}}
