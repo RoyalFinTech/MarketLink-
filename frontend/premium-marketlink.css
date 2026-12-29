@@ -4848,3 +4848,27 @@ body:not(.lm) #scr-auth #agree-box+div span{
   color:#79d8d0!important;
   -webkit-text-fill-color:#79d8d0!important;
 }
+
+/* Floating AI and support shortcuts: clear keyboard focus, pressed feedback,
+   and consistent touch sizing without changing their actions or placement. */
+#fab .fab-ai,#fab .fab-sup{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  isolation:isolate;
+}
+#fab .fab-ai:focus-visible,#fab .fab-sup:focus-visible{
+  outline:3px solid #f5b83d!important;
+  outline-offset:4px!important;
+  box-shadow:0 0 0 2px #102b3a,0 8px 22px rgba(0,0,0,.28)!important;
+  z-index:2;
+}
+#fab .fab-ai:active,#fab .fab-sup:active{
+  filter:brightness(.94);
+}
+#fab .fab-ai[aria-expanded="true"],#fab .fab-sup[aria-expanded="true"]{
+  outline:2px solid #f5b83d;
+  outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+  #fab .fab-ai,#fab .fab-sup{transition:none!important;animation:none!important}
+}
