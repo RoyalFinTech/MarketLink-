@@ -429,6 +429,47 @@ body.lm .adm-subnav-item{background:#f1f5f7!important;color:#526b78!important;bo
 body.lm .adm-subnav-item:hover{background:#e7eff2!important}
 body.lm .adm-subnav-item.active{background:rgba(13,115,119,.12)!important;color:#075f63!important;border-color:rgba(13,115,119,.28)!important}
 body.lm .adm-bar-track{background:#e8eef1!important}
+/* Admin workspace daylight contrast: readable cards, tables, forms and modal content. */
+body.lm .adm-card,body.lm .adm-widget{
+  background:#fff!important;border-color:#dce5e9!important;color:#263f4c!important;
+  box-shadow:0 5px 18px rgba(24,54,69,.045)!important;
+}
+body.lm .adm-card:hover,body.lm .adm-widget:hover{border-color:#b9cbd3!important}
+body.lm .adm-breadcrumb{color:#637b87!important}
+body.lm .adm-page-title{color:#173746!important}
+body.lm .adm-card [style*="color:#fff"],body.lm .adm-card [style*="color: #fff"],
+body.lm .adm-widget [style*="color:#fff"],body.lm .adm-widget [style*="color: #fff"]{color:#183746!important}
+body.lm .adm-card [style*="rgba(255,255,255,0.35)"],
+body.lm .adm-card [style*="rgba(255,255,255,0.4)"],
+body.lm .adm-card [style*="rgba(255,255,255,0.45)"],
+body.lm .adm-card [style*="rgba(255,255,255,0.5)"],
+body.lm .adm-card [style*="rgba(255,255,255,0.55)"],
+body.lm .adm-card [style*="rgba(255,255,255,0.6)"],
+body.lm .adm-card [style*="rgba(255,255,255,0.7)"],
+body.lm .adm-widget [style*="rgba(255,255,255,0.35)"],
+body.lm .adm-widget [style*="rgba(255,255,255,0.4)"],
+body.lm .adm-widget [style*="rgba(255,255,255,0.45)"],
+body.lm .adm-widget [style*="rgba(255,255,255,0.5)"],
+body.lm .adm-widget [style*="rgba(255,255,255,0.55)"],
+body.lm .adm-widget [style*="rgba(255,255,255,0.6)"],
+body.lm .adm-widget [style*="rgba(255,255,255,0.7)"]{color:#607783!important}
+body.lm .adm-card .inp,body.lm .adm-modal-box .inp,body.lm .adm-confirm-box .inp{
+  background:#f7fafb!important;color:#173746!important;border-color:#cbd9df!important;
+}
+body.lm .adm-card .inp::placeholder,body.lm .adm-modal-box .inp::placeholder{color:#718590!important;opacity:1!important}
+body.lm .adm-card select,body.lm .adm-modal-box select,
+body.lm .adm-card textarea,body.lm .adm-modal-box textarea{
+  background:#f7fafb!important;color:#173746!important;border-color:#cbd9df!important;
+}
+body.lm .adm-modal-scroll,body.lm .adm-confirm-box{color:#263f4c!important}
+body.lm .adm-modal-box h1,body.lm .adm-modal-box h2,body.lm .adm-modal-box h3,
+body.lm .adm-modal-box h4,body.lm .adm-confirm-box h1,body.lm .adm-confirm-box h2,
+body.lm .adm-confirm-box h3,body.lm .adm-confirm-box h4{color:#173746!important}
+body.lm .adm-modal-box p,body.lm .adm-modal-box small,body.lm .adm-confirm-box p{color:#607783!important}
+body.lm .adm-modal-box label{color:#405967!important}
+body.lm .adm-card table th,body.lm .adm-card table td{border-color:#e2e9ed!important}
+body.lm .adm-card table th{color:#526b78!important}
+body.lm .adm-card table td{color:#263f4c!important}
 
 /* ── Quick actions / notifications panels (now non-overlapping: fixed dropdown under their icon, with backdrop) ── */
 .adm-quick-menu{position:fixed;top:64px;right:16px;background:#161E2B;border:1px solid rgba(255,255,255,0.1);border-radius:13px;padding:8px;min-width:210px;box-shadow:0 16px 40px rgba(0,0,0,0.55);z-index:750;display:none;max-height:70vh;overflow-y:auto;}
