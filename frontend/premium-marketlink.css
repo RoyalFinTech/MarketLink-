@@ -4783,3 +4783,27 @@ body.lm #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium .stab[style*
     font-size:16px!important;
   }
 }
+
+
+/* Affiliate dashboard link tools: improve readability, keyboard focus and mobile entry. */
+.ml-affiliate-link-card{min-width:0;max-width:100%;box-sizing:border-box}
+.ml-affiliate-link-head{min-width:0;gap:8px}
+.ml-affiliate-link-head b,.ml-affiliate-link-head span,.ml-affiliate-footnote{opacity:1!important}
+.ml-affiliate-link-field{min-width:0;max-width:100%}
+.ml-affiliate-link-field input{
+  width:100%;min-width:0;max-width:100%;min-height:46px;box-sizing:border-box;
+  font-size:14px;line-height:1.4;opacity:1!important;
+}
+.ml-affiliate-link-field input:focus-visible{
+  outline:3px solid rgba(194,138,24,.28)!important;outline-offset:2px!important;
+}
+.lm .ml-affiliate-link-field input{
+  -webkit-text-fill-color:#172f3b!important;caret-color:#0d7377!important;
+}
+.lm .ml-affiliate-link-field input::placeholder{
+  -webkit-text-fill-color:#607783!important;opacity:1!important;
+}
+@media(max-width:560px){
+  .ml-affiliate-link-field input{font-size:16px!important;min-height:48px!important;padding:11px 12px!important}
+  .ml-affiliate-footnote{font-size:11px!important;line-height:1.6!important}
+}
