@@ -4639,3 +4639,16 @@ body:not(.lm) #app :is(.ml-premium-home,.ml-profile-shell) .ml-home-search input
 @media(prefers-reduced-motion:reduce){
   #fab .fab-ai,#fab .fab-sup{animation:none!important;transition:none!important}
 }
+
+
+/* Mobile layout audit: prevent long account fields and dashboard panels from widening the viewport. */
+#app{min-width:0;max-width:100%;overflow-x:clip}
+#app :is(.ml-profile-shell,.ml-premium-home,.ml-profile-card,.ml-dashboard,.adm-card,.adm-widget,.ml-modal-form){min-width:0;max-width:100%;box-sizing:border-box}
+#app :is(.ml-profile-shell,.ml-premium-home,.ml-profile-card,.ml-dashboard,.adm-card,.adm-widget) :is(h1,h2,h3,h4,p,small,label,span,a,button){overflow-wrap:anywhere}
+#app :is(input,textarea,select,button){max-width:100%;box-sizing:border-box}
+#app :is(.table-wrap,.table-responsive,.ml-table-wrap){max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+@media(max-width:600px){
+  #app :is(.ml-profile-shell,.ml-premium-home,.ml-dashboard){width:100%;min-width:0}
+  #app :is(.ml-profile-card,.adm-card,.adm-widget){min-width:0}
+  #app :is(.ml-profile-card,.adm-card,.adm-widget) :is(input,textarea,select){width:100%;min-width:0}
+}
