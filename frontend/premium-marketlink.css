@@ -4872,3 +4872,50 @@ body:not(.lm) #scr-auth #agree-box+div span{
 @media(prefers-reduced-motion:reduce){
   #fab .fab-ai,#fab .fab-sup{transition:none!important;animation:none!important}
 }
+
+
+/* Vendor and rider dashboard dark-theme pass: prevent inline legacy colors and
+   low-opacity helper copy from fading against the dark workspace panels. */
+body:not(.lm) #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium{
+  color:#eef5f8!important;
+  color-scheme:dark;
+}
+body:not(.lm) #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div{
+  background:#102332!important;
+  color:#eef5f8!important;
+  border-color:#294454!important;
+}
+body:not(.lm) #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div :is(h1,h2,h3,h4,h5,strong,b,legend){
+  color:#f3f8fa!important;
+  -webkit-text-fill-color:#f3f8fa!important;
+}
+body:not(.lm) #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div :is(p,small,label,.hint,.muted,.sub,.description,.form-text,.help-text){
+  color:#b9c9d2!important;
+  -webkit-text-fill-color:#b9c9d2!important;
+  opacity:1!important;
+}
+body:not(.lm) #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div :is(input,textarea,select){
+  background:#091925!important;
+  color:#f3f8fa!important;
+  -webkit-text-fill-color:#f3f8fa!important;
+  border-color:#49616e!important;
+  caret-color:#f5b83d!important;
+  color-scheme:dark;
+}
+body:not(.lm) #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div :is(input,textarea)::placeholder{
+  color:#a9bbc5!important;
+  -webkit-text-fill-color:#a9bbc5!important;
+  opacity:1!important;
+}
+body:not(.lm) #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium>div:last-child>div :is(input,textarea,select):focus-visible{
+  outline:2px solid #f5b83d!important;
+  outline-offset:2px!important;
+  border-color:#f5b83d!important;
+}
+body:not(.lm) #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium .snav{
+  background:#0b1c29!important;
+  border-color:#294454!important;
+}
+body:not(.lm) #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium .stab{
+  color:#c4d1d8!important;
+}
