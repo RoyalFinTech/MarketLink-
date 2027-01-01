@@ -6,6 +6,7 @@ const { validateWithdrawalFeePct } = require('../../utils/walletWithdrawalFees')
 const { validatePayoutFeeRecoveryPct } = require('../../utils/payoutFeeRecovery');
 const { DEFAULT_DELIVERY_PRICING_POLICY, normaliseDeliveryPricingPolicy, validateDeliveryPricingPolicy, validateRiderDeliveryOverride } = require('../../utils/deliveryPricingPolicy');
 const modemPay = require('../../integrations/modempay');
+const notificationService = require('../notifications/service');
 const { normaliseSmartRiderDispatchPolicy, validateSmartRiderDispatchPolicy } = require('../delivery/dispatchPolicy');
 
 async function getDashboard() {
@@ -937,7 +938,7 @@ async function updateSupportTicket(ticketId,patch,actor){
  return ticket;
 }
 async function replySupportTicket(ticketId,body,actor){
- return withTransaction(async client=>{
+ const reply = await withTransaction(async client=>{
   const {rows:[ticket]}=await client.query('SELECT id,raised_by,status FROM support_tickets WHERE id=$1 FOR UPDATE',[ticketId]);
   if(!ticket){const e=new Error('Support ticket not found.');e.status=404;e.code='TICKET_NOT_FOUND';throw e;}
   const {rows:[reply]}=await client.query('INSERT INTO support_ticket_replies(ticket_id,sender_id,body) VALUES($1,$2,$3) RETURNING id,ticket_id,sender_id,body,created_at',[ticketId,actor.id,body]);
@@ -946,6 +947,9 @@ async function replySupportTicket(ticketId,body,actor){
   await client.query("INSERT INTO admin_action_logs(actor_id,actor_role,action,entity_type,entity_id,after_data) VALUES($1,$2,'support.ticket_replied','support_ticket',$3,$4)",[actor.id,actor.role||'admin',ticketId,JSON.stringify({replyId:reply.id})]);
   return reply;
  });
+ const ticketOwner = await query('SELECT raised_by FROM support_tickets WHERE id=$1',[ticketId]);
+ if(ticketOwner.rows[0]) await notificationService.pushToUser(ticketOwner.rows[0].raised_by,{title:'MarketLink Support replied',body:'An administrator replied to your support request.',data:{url:'/profile?section=help',referenceType:'support_ticket',referenceId:String(ticketId)}}).catch(()=>null);
+ return reply;
 }
 async function getCrmProfile(userId){
  const {rows:[user]}=await query("SELECT u.id,u.full_name,u.phone,u.email,u.status,u.created_at,u.last_login_at,COALESCE(c.profile_photo_url,rp.profile_photo_url,v.logo_url) AS profile_photo_url,array_agg(DISTINCT role.name) FILTER(WHERE role.name IS NOT NULL) AS roles,(SELECT count(*)::int FROM support_tickets st WHERE st.raised_by=u.id) AS support_tickets,(SELECT count(*)::int FROM orders o WHERE o.customer_id=u.id) AS orders_count FROM users u LEFT JOIN customers c ON c.user_id=u.id LEFT JOIN vendors v ON v.user_id=u.id LEFT JOIN riders rp ON rp.user_id=u.id LEFT JOIN user_roles ur ON ur.user_id=u.id LEFT JOIN roles role ON role.id=ur.role_id WHERE u.id=$1 GROUP BY u.id,c.profile_photo_url,rp.profile_photo_url,v.logo_url",[userId]);
@@ -1090,7 +1094,7 @@ async function getAdminConversationMessages(conversationId,{limit=100}={}) {
 async function sendAdminConversationMessage(conversationId,body,actor) {
   const text=String(body||'').trim();
   if(!text||text.length>4000)throw new (require('../../middleware/errorHandler').AppError)('Message must contain 1–4000 characters.',400,'INVALID_MESSAGE');
-  return withTransaction(async client=>{
+  const message = await withTransaction(async client=>{
     const {rows:[conversation]}=await client.query(
       'SELECT id,participant_a,participant_b FROM conversations WHERE id=$1 FOR UPDATE',[conversationId]
     );
@@ -1116,8 +1120,10 @@ async function sendAdminConversationMessage(conversationId,body,actor) {
        VALUES($1,$2,'chat.admin_reply_sent','conversation',$3,$4)`,
       [actor.id,actor.role||'admin',conversationId,JSON.stringify({messageId:message.id,recipientIds})]
     );
-    return message;
+    return {message,recipientIds};
   });
+  await Promise.all(message.recipientIds.map(userId=>notificationService.pushToUser(userId,{title:'MarketLink Support replied',body:'You have a new message from MarketLink Support.',data:{url:'/profile?section=messages',referenceType:'conversation',referenceId:String(conversationId)}}).catch(()=>null)));
+  return message.message;
 }
 
 module.exports = { getDashboard, getUsers, grantAdminRole, suspendUser, reinstateUser, getAnalytics, getMarketplaceCommissionSettings, updateMarketplaceCommissionSettings, getDeliveryPricingSettings, updateDeliveryPricingSettings, listAdminRiderPricing, updateAdminRiderPricingOverride, listVendorProductPricing, updateVendorProductPriceOverride, getPaymentReadiness, getWithdrawalFeeReport, getSmartRiderDispatchOverview, updateSmartRiderDispatchSettings, searchSmartRiderDispatch, reassignSmartRiderDispatch, getSystemSettings, updateSystemSetting, getApprovalControls, updateApprovalControls, listCredentialVerificationQueue, completeCredentialVerification, getAuditLogs, getReports, getAffiliateDirectory, getAdminTransactions, getFailedPayments, retryFinancialSettlement, listSupportTickets, getSupportTicket, updateSupportTicket, replySupportTicket, getCrmProfile, addCrmNote, listAdminConversations, startAdminConversation, getAdminConversationMessages, sendAdminConversationMessage };
