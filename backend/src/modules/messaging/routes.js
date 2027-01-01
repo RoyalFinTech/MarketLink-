@@ -14,6 +14,29 @@ async function assertMember(id, uid) {
 }
 router.use(authenticate);
 
+// Customer-initiated private conversation with the MarketLink Support team.
+// Reuses the existing conversations/messages tables and Admin conversation inbox.
+router.post('/support/conversation',wrap(async(req,res)=>{
+  const uid=uidOf(req);
+  const {rows:admins}=await query(
+    `SELECT u.id FROM users u
+     JOIN user_roles ur ON ur.user_id=u.id
+     JOIN roles r ON r.id=ur.role_id
+     WHERE r.name IN ('admin','super_admin') AND u.status='active'
+     ORDER BY CASE WHEN r.name='super_admin' THEN 1 ELSE 0 END,u.created_at ASC
+     LIMIT 1`
+  );
+  if(!admins.length)throw new AppError('MarketLink Support is temporarily unavailable. Please use phone or WhatsApp support.',503,'SUPPORT_UNAVAILABLE');
+  const supportId=String(admins[0].id);
+  if(supportId===uid)throw new AppError('This account cannot open a support conversation.',409,'SUPPORT_ACCOUNT');
+  const a=uid<supportId?uid:supportId,b=uid<supportId?supportId:uid;
+  const {rows:[conversation]}=await query(
+    'INSERT INTO conversations (participant_a,participant_b) VALUES ($1,$2) ON CONFLICT (participant_a,participant_b) WHERE order_id IS NULL DO UPDATE SET participant_a=EXCLUDED.participant_a RETURNING *',
+    [a,b]
+  );
+  res.status(201).json({success:true,data:{conversationId:conversation.id,supportName:'MarketLink Support'}});
+}));
+
 router.post('/conversations',wrap(async(req,res)=>{
   const uid=uidOf(req), vendorId=String(req.body.vendorId||'').trim(), orderId=req.body.orderId||null;
   if(!vendorId)throw new AppError('A vendor is required to start a conversation.',400,'VENDOR_REQUIRED');
