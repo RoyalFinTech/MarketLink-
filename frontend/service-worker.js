@@ -1,11 +1,11 @@
 /* MarketLink Gambia PWA service worker. Keep app shell available offline without caching API responses. */
 // v55: load product categories from the public category tree with list fallback.
 'use strict';
-const CACHE_NAME = 'marketlink-shell-v93';
+const CACHE_NAME = 'marketlink-shell-v94';
 const APP_SHELL = [
   './',
   './index.html',
-  './premium-marketlink.css?v=marketlink-premium-canonical-r55',
+  './premium-marketlink.css?v=marketlink-premium-canonical-r56',
   './premium-marketlink.js?v=marketlink-premium-canonical-r75',
   './marketlink-i18n.js?v=marketlink-locale-r2',
   './manifest.webmanifest',
@@ -31,7 +31,7 @@ self.addEventListener('install', event => {
     // A single optional icon or stale asset must never block the entire PWA
     // update. Cache the document and each critical bundle independently.
     const critical = ['./', './index.html',
-      './premium-marketlink.css?v=marketlink-premium-canonical-r55',
+      './premium-marketlink.css?v=marketlink-premium-canonical-r56',
       './premium-marketlink.js?v=marketlink-premium-canonical-r75'];
     for (const url of critical) {
       try { await cache.add(url); }
