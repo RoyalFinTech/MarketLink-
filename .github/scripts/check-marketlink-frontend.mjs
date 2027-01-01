@@ -343,7 +343,7 @@ assert.match(premiumJs, /var imageDisplayVerified=true[\s\S]*?verifyProfilePhoto
 assert.match(premiumJs, /Your profile photo is saved to your account, but MarketLink could not confirm that the image is displaying/, 'Customer profile upload must show an honest warning when image display verification fails');
 assert.doesNotMatch(premiumJs, /ML_API\.customers\.updateProfile\(\{profilePhotoUrl:uploadedUrl\}\)/, 'Profile photo must not depend on a second frontend profile-update request');
 assert.match(fs.readFileSync(path.join(root, '..', 'frontend/admin-entry.js'), 'utf8'), /ml-crm-profile-photo[\s\S]*?ml-crm-profile-placeholder/, 'CRM profile photo must show a visible fallback when an image cannot load');
-assert.ok(adminEntry.includes('encodeURIComponent(String(u.profile_photo_url))'), 'CRM profile photo cache keys must change with the saved image URL, not the last login time');
+assert.ok(adminEntry.includes('encodeURIComponent(String(crmPhotoUrl))'), 'CRM profile photo cache keys must change with the saved image URL, not the last login time');
 
 assert.match(premiumJs, /id="ml-daha-withdraw-number"/, 'Withdrawal must retain a manually entered payout destination independent of account sign-in phone');
 assert.match(premiumJs, /Cancel order/, 'Customers must see the cancellation action for eligible pending or accepted orders');
