@@ -872,7 +872,7 @@
   async function adminChatSend(id){
     var field=document.getElementById('ml-admin-chat-reply'),body=String(field&&field.value||'').trim();
     if(!body){if(window.toast)window.toast('Write a reply before sending.','error');return;}
-    try{await adminRequest('/admin/conversations/'+encodeURIComponent(id)+'/messages','POST',{body:body});if(window.toast)window.toast('Admin reply sent to both participants.','success');await adminChatOpen(id);}
+    try{var result=await adminRequest('/admin/conversations/'+encodeURIComponent(id)+'/messages','POST',{body:body});var delivery=result&&result.pushDelivery;if(window.toast)window.toast(delivery&&delivery.sent?'Reply saved. Push notification accepted by Firebase.':'Reply saved in the conversation. Phone push not confirmed'+(delivery&&delivery.reasons&&delivery.reasons.length?' ('+delivery.reasons.join(', ')+')':delivery&&delivery.reason?' ('+delivery.reason+')':'. Check device registration and notification settings.'),delivery&&delivery.sent?'success':'warning');await adminChatOpen(id);}
     catch(e){if(window.toast)window.toast(e.message,'error');}
   }
   window.__ML_ADMIN_CHAT=adminChatView;
