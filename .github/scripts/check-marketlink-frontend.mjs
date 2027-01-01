@@ -135,7 +135,7 @@ assert.ok(html.includes("host==='royalfintech.github.io'") && html.includes("pat
 assert.ok(html.includes("location.replace('https://marketlink-gambia-frontend.onrender.com/"), 'Legacy Pages must redirect to canonical premium app');
 assert.doesNotMatch(html, /Modem Pay|Royal Wallet/i, 'Customer-facing HTML must use private payment branding and DAHA Wallet');
 assert.match(html, /premium-canonical-r16/, 'Production shell version marker must be current');
-assert.match(html, /marketlink-premium-canonical-r82/, 'Premium JS URL must be revised');
+assert.match(html, /marketlink-premium-canonical-r83/, 'Premium JS URL must be revised');
 assert.match(html, /marketlink-premium-canonical-r57/, 'Premium CSS URL must be revised');
 assert.match(serviceWorker, /marketlink-shell-v101/, 'PWA cache must be bumped');
 assert.ok(serviceWorker.includes('MarketLink%20Affiliate%20Partner%20Programme.png'), 'PWA shell must precache the exact affiliate programme artwork');
