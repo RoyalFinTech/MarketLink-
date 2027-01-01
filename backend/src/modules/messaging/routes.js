@@ -3,6 +3,7 @@ const router = require('express').Router();
 const { authenticate } = require('../../middleware/auth');
 const { query, withTransaction } = require('../../config/db');
 const { AppError } = require('../../middleware/errorHandler');
+const notificationService = require('../notifications/service');
 
 const wrap = fn => async (req,res,next) => { try { await fn(req,res); } catch (e) { next(e); } };
 const uidOf = req => String(req.user && req.user.id || '');
@@ -76,6 +77,7 @@ router.post('/conversations/:id/messages',wrap(async(req,res)=>{
     await client.query("INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id) VALUES ($1,'chat_message','New MarketLink message',$2,'conversation',$3)",[recipient,'You received a new message in MarketLink.',c.id]);
     return saved;
   });
+  await notificationService.pushToUser(recipient,{title:'New MarketLink message',body:'You received a new message in MarketLink.',data:{url:'/profile?section=messages',referenceType:'conversation',referenceId:String(c.id)}}).catch(()=>null);
   res.status(201).json({success:true,data:message});
 }));
 
