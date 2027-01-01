@@ -5285,3 +5285,32 @@ body:not(.lm) .adm-modal-box select{
 @media(prefers-reduced-motion:reduce){
   #scr-admin-login #admin-lbtn{transition:none!important}
 }
+
+
+/* Admin login dark-theme variant: preserve the same layout with explicit readable surfaces. */
+body.lm #scr-admin-login>section:nth-child(2){
+  background:rgba(10,27,40,.97)!important;color:#f1f7fa!important;
+  border-color:#355064!important;border-top-color:#e6ad36!important;
+}
+body.lm #scr-admin-login>section:nth-child(2)>p:first-child{color:#7ee0d7!important}
+body.lm #scr-admin-login label{color:#e1edf3!important}
+body.lm #scr-admin-login #ml-admin-phone-slot,
+body.lm #scr-admin-login #ml-admin-phone-slot>div{background:#0b1d2b!important;border-color:#466071!important}
+body.lm #scr-admin-login #ml-admin-phone-slot>div>span{
+  background:#153247!important;color:#f4f8fa!important;border-color:#466071!important;
+}
+body.lm #scr-admin-login #admin-operator,
+body.lm #scr-admin-login #admin-national,
+body.lm #scr-admin-login #admin-password{
+  background:#0b1d2b!important;color:#f4f8fa!important;
+  -webkit-text-fill-color:#f4f8fa!important;border-color:#466071!important;color-scheme:dark!important;
+}
+body.lm #scr-admin-login #admin-national::placeholder,
+body.lm #scr-admin-login #admin-password::placeholder{
+  color:#a9bbc6!important;-webkit-text-fill-color:#a9bbc6!important;opacity:1!important;
+}
+body.lm #scr-admin-login>section:nth-child(2)>div[style*="Restricted administrator area"]{
+  background:#2a261b!important;border-color:#6e592c!important;color:#f0e2bd!important;
+}
+body.lm #scr-admin-login>section:nth-child(2)>div[style*="Restricted administrator area"] strong{color:#ffda83!important}
+body.lm #scr-admin-login>section:nth-child(2)>p:last-child{color:#b8c9d3!important}
