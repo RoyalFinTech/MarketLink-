@@ -8567,24 +8567,3 @@ window.addEventListener('unhandledrejection',function(e){
 </script>
 </body>
 </html>
-
-
-/* Floating AI and support controls: keyboard visibility and compact-device ergonomics. */
-#fab .fab-ai:focus-visible,#fab .fab-sup:focus-visible{
-  outline:3px solid #f5c35b!important;
-  outline-offset:4px!important;
-}
-#fab .fab-sup{min-width:48px;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#fab .fab-ai{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-@media(max-width:380px){
-  #fab{right:10px;gap:8px}
-  #fab .fab-sup{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important}
-}
-@media(max-height:560px) and (max-width:760px){
-  #fab{gap:7px}
-  #fab .fab-ai{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important}
-  #fab .fab-sup{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}
-}
-@media(prefers-reduced-motion:reduce){
-  #fab .fab-ai,#fab .fab-sup{animation:none!important;transition:none!important}
-}
