@@ -77,8 +77,8 @@ router.post('/conversations/:id/messages',wrap(async(req,res)=>{
     await client.query("INSERT INTO notifications (user_id,type,title,body,reference_type,reference_id) VALUES ($1,'chat_message','New MarketLink message',$2,'conversation',$3)",[recipient,'You received a new message in MarketLink.',c.id]);
     return saved;
   });
-  await notificationService.pushToUser(recipient,{title:'New MarketLink message',body:'You received a new message in MarketLink.',data:{url:'/profile?section=messages',referenceType:'conversation',referenceId:String(c.id)}}).catch(()=>null);
-  res.status(201).json({success:true,data:message});
+  const pushDelivery=await notificationService.pushToUser(recipient,{title:'New MarketLink message',body:'You received a new message in MarketLink.',data:{url:'/profile?section=messages',referenceType:'conversation',referenceId:String(c.id)}}).catch(error=>({sent:false,reason:'PUSH_REQUEST_FAILED'}));
+  res.status(201).json({success:true,data:message,pushDelivery:{sent:!!pushDelivery.sent,sentCount:Number(pushDelivery.sentCount||0),failedCount:Number(pushDelivery.failedCount||0),reason:pushDelivery.reason||null}});
 }));
 
 router.post('/conversations/:id/read',wrap(async(req,res)=>{
