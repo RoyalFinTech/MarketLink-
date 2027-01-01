@@ -5,7 +5,7 @@ const CACHE_NAME = 'marketlink-shell-v92';
 const APP_SHELL = [
   './',
   './index.html',
-  './premium-marketlink.css?v=marketlink-premium-canonical-r53',
+  './premium-marketlink.css?v=marketlink-premium-canonical-r54',
   './premium-marketlink.js?v=marketlink-premium-canonical-r74',
   './marketlink-i18n.js?v=marketlink-locale-r2',
   './manifest.webmanifest',
