@@ -4,7 +4,11 @@ jest.mock('../../config/db', () => ({
   query: jest.fn(),
   withTransaction: jest.fn(),
 }));
+jest.mock('../notifications/service', () => ({
+  pushToUser: jest.fn().mockResolvedValue({ sent: true, sentCount: 1, failedCount: 0 }),
+}));
 const db = require('../../config/db');
+const notificationService = require('../notifications/service');
 const { listAdminConversations, getAdminConversationMessages, sendAdminConversationMessage, startAdminConversation, getAffiliateDirectory } = require('./service');
 
 describe('Admin customer chat', () => {
@@ -119,7 +123,8 @@ describe('Admin customer chat', () => {
 
     const result = await sendAdminConversationMessage('conversation-1', '  We are checking this for you.  ', { id: 'admin-1', role: 'admin' });
 
-    expect(result).toMatchObject({ id: 'message-1' });
+    expect(result).toMatchObject({ message: { id: 'message-1' }, pushDelivery: { sent: true, sentCount: 2 } });
+    expect(notificationService.pushToUser).toHaveBeenCalledTimes(2);
     expect(client.query).toHaveBeenCalledTimes(4);
     expect(client.query.mock.calls[2][0]).toMatch(/INSERT INTO notifications/i);
     expect(client.query.mock.calls[2][1]).toEqual([['user-a', 'user-b'], 'conversation-1']);
