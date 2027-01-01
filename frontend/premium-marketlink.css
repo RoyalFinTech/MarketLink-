@@ -5490,3 +5490,20 @@ body.lm #app .ml-promo-panel.ml-promo-sell{min-height:340px!important}
  body.lm #app .ml-promo-panel.ml-promo-shop,
  body.lm #app .ml-promo-panel.ml-promo-sell{min-height:350px!important}
 }
+
+
+/* Final Admin +220 fix: target the exact high-specificity country-code span. */
+#scr-admin-login #ml-admin-phone-slot>div>span.ml-admin-country,
+body.lm #scr-admin-login #ml-admin-phone-slot>div>span.ml-admin-country,
+#app.lm #scr-admin-login #ml-admin-phone-slot>div>span.ml-admin-country{
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+  color:#111827!important;-webkit-text-fill-color:#111827!important;
+  border-right:1px solid #d7e1e8!important;border-color:#d7e1e8!important;
+  opacity:1!important;filter:none!important;box-shadow:none!important;color-scheme:light!important;
+}
+#scr-admin-login #ml-admin-phone-slot>div>span.ml-admin-country *,
+body.lm #scr-admin-login #ml-admin-phone-slot>div>span.ml-admin-country *,
+#app.lm #scr-admin-login #ml-admin-phone-slot>div>span.ml-admin-country *{
+  background:transparent!important;color:#111827!important;
+  -webkit-text-fill-color:#111827!important;opacity:1!important;
+}
