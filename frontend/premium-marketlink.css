@@ -5147,3 +5147,141 @@ body:not(.lm) .adm-modal-box select{
     flex:1 1 140px;
   }
 }
+
+
+/* MarketLink Admin Portal — premium responsive login treatment.
+   The uploaded office artwork is decorative only; all credentials remain native controls. */
+#scr-admin-login{
+  position:relative!important;
+  isolation:isolate!important;
+  min-height:100svh!important;
+  padding:clamp(24px,5vh,58px) 16px 34px!important;
+  overflow:hidden!important;
+  background:
+    linear-gradient(115deg,rgba(5,18,30,.86),rgba(7,31,47,.74) 48%,rgba(7,20,31,.84)),
+    url("./assets/MarketLink%20Gambia%20Admin%20Portal.png") center 42%/cover fixed!important;
+  color:#f7fbff!important;
+}
+#scr-admin-login:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 18%,rgba(14,119,128,.18),transparent 48%),
+             linear-gradient(180deg,rgba(3,13,23,.16),rgba(3,13,23,.58));
+}
+#scr-admin-login>section:first-child{
+  width:min(100%,650px)!important;margin:0 auto!important;padding:0 12px 24px!important;
+  background:transparent!important;border:0!important;text-align:center!important;
+}
+#scr-admin-login>section:first-child img{
+  width:clamp(112px,14vw,154px)!important;height:clamp(88px,11vw,122px)!important;
+  filter:drop-shadow(0 10px 22px rgba(0,0,0,.38));object-fit:contain!important;
+}
+#scr-admin-login>section:first-child h1{
+  color:#fff!important;font-size:clamp(25px,3.2vw,34px)!important;
+  text-shadow:0 2px 16px rgba(0,0,0,.48);letter-spacing:-.025em!important;
+}
+#scr-admin-login>section:first-child p{
+  color:#e1edf4!important;font-size:14px!important;font-weight:600!important;
+  text-shadow:0 1px 8px rgba(0,0,0,.5);
+}
+#scr-admin-login>section:nth-child(2){
+  position:relative!important;width:min(100% - 8px,520px)!important;
+  margin:0 auto!important;padding:clamp(22px,3vw,30px)!important;
+  background:rgba(250,253,255,.97)!important;color:#142b3d!important;
+  border:1px solid rgba(255,255,255,.78)!important;border-top:4px solid #e6ad36!important;
+  border-radius:22px!important;box-shadow:0 28px 85px rgba(0,0,0,.38),0 4px 18px rgba(0,0,0,.12)!important;
+  backdrop-filter:blur(18px);
+}
+#scr-admin-login>section:nth-child(2)>p:first-child{
+  color:#0b5862!important;font-size:12px!important;letter-spacing:.15em!important;
+  margin-bottom:20px!important;
+}
+#scr-admin-login label{
+  color:#233e52!important;font-size:13px!important;font-weight:800!important;
+  letter-spacing:.005em;
+}
+#scr-admin-login #ml-admin-phone-slot{
+  border:1px solid #aebfce!important;border-radius:15px!important;
+  background:#fff!important;box-shadow:0 3px 12px rgba(16,45,65,.06);
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+#scr-admin-login #ml-admin-phone-slot:focus-within{
+  border-color:#087b82!important;box-shadow:0 0 0 4px rgba(8,123,130,.13)!important;
+}
+#scr-admin-login #ml-admin-phone-slot>div{
+  display:grid!important;grid-template-columns:104px minmax(130px,.88fr) minmax(0,1.12fr)!important;
+  align-items:stretch!important;min-height:62px!important;background:#fff!important;
+}
+#scr-admin-login #ml-admin-phone-slot>div>span{
+  justify-content:center!important;padding:0 9px!important;
+  background:#edf4f8!important;color:#15364b!important;
+  border-right:1px solid #d7e1e8;font-size:14px!important;
+}
+#scr-admin-login #admin-operator{
+  height:60px!important;min-height:60px!important;width:100%!important;
+  padding:0 11px!important;border:0!important;border-right:1px solid #d7e1e8!important;
+  border-bottom:0!important;border-radius:0!important;background:#fff!important;
+  color:#17364a!important;-webkit-text-fill-color:#17364a!important;
+  font-size:13px!important;font-weight:800!important;opacity:1!important;
+}
+#scr-admin-login #admin-national{
+  grid-column:auto!important;min-width:0!important;width:100%!important;height:60px!important;
+  padding:0 12px!important;border:0!important;border-radius:0 14px 14px 0!important;
+  background:#fff!important;color:#142b3d!important;-webkit-text-fill-color:#142b3d!important;
+  font-size:15px!important;font-weight:750!important;letter-spacing:.045em!important;
+}
+#scr-admin-login #admin-national::placeholder{
+  color:#718596!important;-webkit-text-fill-color:#718596!important;opacity:1!important;
+  font-size:12px!important;letter-spacing:0!important;
+}
+#scr-admin-login #admin-password{
+  min-height:62px!important;margin-bottom:19px!important;padding:14px 17px!important;
+  border:1px solid #aebfce!important;border-radius:14px!important;
+  background:#fff!important;color:#142b3d!important;-webkit-text-fill-color:#142b3d!important;
+  font-size:22px!important;letter-spacing:.28em!important;box-shadow:0 3px 12px rgba(16,45,65,.05);
+}
+#scr-admin-login #admin-password::placeholder{
+  color:#7b8e9d!important;-webkit-text-fill-color:#7b8e9d!important;
+  opacity:1!important;font-size:16px!important;letter-spacing:.12em!important;
+}
+#scr-admin-login #admin-password:focus{
+  border-color:#087b82!important;outline:0!important;box-shadow:0 0 0 4px rgba(8,123,130,.13)!important;
+}
+#scr-admin-login #admin-lbtn{
+  min-height:58px!important;border-radius:14px!important;
+  background:linear-gradient(110deg,#0b777b,#07505d)!important;
+  box-shadow:0 10px 22px rgba(5,91,99,.22)!important;
+  font-size:15px!important;letter-spacing:.01em!important;
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+#scr-admin-login #admin-lbtn:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 13px 26px rgba(5,91,99,.28)!important}
+#scr-admin-login #admin-lbtn:focus-visible,
+#scr-admin-login #admin-operator:focus-visible,
+#scr-admin-login #admin-national:focus-visible{
+  outline:3px solid #d79d2e!important;outline-offset:3px!important;
+}
+#scr-admin-login #admin-auth-err{font-weight:700!important;border:1px solid #f0b9b9!important}
+#scr-admin-login>section:nth-child(2)>div[style*="Restricted administrator area"]{
+  background:#fff8e8!important;border-color:#e8d5a7!important;color:#55451f!important;
+  border-radius:13px!important;
+}
+#scr-admin-login>section:nth-child(2)>div[style*="Restricted administrator area"] strong{color:#674a0c!important}
+#scr-admin-login>section:nth-child(2)>p:last-child{color:#536a7b!important;font-weight:700!important}
+@media(max-width:560px){
+  #scr-admin-login{padding:24px 10px 26px!important;background-position:58% center!important;background-attachment:scroll!important}
+  #scr-admin-login>section:first-child{padding-bottom:18px!important}
+  #scr-admin-login>section:first-child img{width:112px!important;height:86px!important}
+  #scr-admin-login>section:nth-child(2){width:calc(100% - 8px)!important;padding:21px 15px 18px!important;border-radius:19px!important}
+  #scr-admin-login #ml-admin-phone-slot>div{grid-template-columns:84px minmax(108px,.9fr) minmax(0,1.1fr)!important}
+  #scr-admin-login #ml-admin-phone-slot>div>span{font-size:12px!important;gap:4px!important}
+  #scr-admin-login #admin-operator{font-size:11px!important;padding:0 5px!important}
+  #scr-admin-login #admin-national{font-size:13px!important;padding:0 8px!important}
+  #scr-admin-login #admin-national::placeholder{font-size:10px!important}
+}
+@media(max-width:380px){
+  #scr-admin-login #ml-admin-phone-slot>div{grid-template-columns:76px minmax(96px,.92fr) minmax(0,1.08fr)!important}
+  #scr-admin-login #ml-admin-phone-slot>div>span{font-size:11px!important}
+  #scr-admin-login #admin-operator{font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #scr-admin-login #admin-lbtn{transition:none!important}
+}
