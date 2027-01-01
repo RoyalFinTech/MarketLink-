@@ -1850,6 +1850,7 @@ var ML_API = (function(){
 
   // ── CUSTOMER/VENDOR MESSAGING ─────────────────────────────────
   var messaging = {
+    startSupport: function(){ return post('/messaging/support/conversation',{}); },
     start: function(d){ return post('/messaging/conversations',d); },
     list: function(qs){ return get('/messaging/conversations',qs); },
     messages: function(id,qs){ return get('/messaging/conversations/'+encodeURIComponent(id)+'/messages',qs); },
