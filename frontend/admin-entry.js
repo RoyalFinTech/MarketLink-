@@ -987,7 +987,7 @@
   async function adminTicketReply(id){
     var field=document.getElementById('ml-admin-ticket-reply'),body=String(field&&field.value||'').trim();
     if(!body){if(window.toast)window.toast('Write a reply before sending.','error');return;}
-    try{await adminRequest('/admin/support-tickets/'+encodeURIComponent(id)+'/replies','POST',{body:body});if(window.toast)window.toast('Reply sent to the requester.','success');await adminTicketDetail(id);}
+    try{var result=await adminRequest('/admin/support-tickets/'+encodeURIComponent(id)+'/replies','POST',{body:body});var delivery=result&&result.pushDelivery;if(window.toast)window.toast(delivery&&delivery.sent?'Reply saved. Push notification accepted by Firebase.':'Reply saved in the support conversation. Phone push not confirmed'+(delivery&&delivery.reason?' ('+delivery.reason+')':'. Check device registration and notification settings.'),delivery&&delivery.sent?'success':'warning');await adminTicketDetail(id);}
     catch(e){if(window.toast)window.toast(e.message,'error');}
   }
   function adminCrmFieldLabel(key){
