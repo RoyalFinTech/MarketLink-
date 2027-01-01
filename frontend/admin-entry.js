@@ -189,10 +189,17 @@
     '@media(max-width:560px){#scr-admin-login{background-position:58% center!important;background-attachment:scroll!important}#scr-admin-login .ml-admin-hero{padding:24px 14px 20px}#scr-admin-login .ml-admin-phone{grid-template-columns:82px minmax(104px,.92fr) minmax(0,1.08fr)}#scr-admin-login .ml-admin-country{font-size:11px;gap:4px;padding:0 4px}#scr-admin-login #admin-operator{font-size:11px;padding:0 5px}#scr-admin-login #admin-national{font-size:13px;padding:0 7px}#scr-admin-login #admin-national::placeholder{font-size:10px}}',
     '@media(max-width:380px){#scr-admin-login .ml-admin-phone{grid-template-columns:74px minmax(94px,.94fr) minmax(0,1.06fr)}#scr-admin-login .ml-admin-country{font-size:10px}}',
     /* Admin-only dashboard viewport: the shared shell's inline overflow:hidden was clipping the live control center. */
-    '#scr-app{height:auto!important;min-height:100dvh!important;overflow:visible!important}',
-    '#tab-admindash{height:auto!important;min-height:100dvh!important;overflow:visible!important;overscroll-behavior-y:contain!important}',
-    '#tab-admindash #adash-body{height:auto!important;min-height:100dvh!important;overflow:visible!important}',
-    '#tab-admindash .ml-premium-home{min-height:100dvh!important;overflow:visible!important}'
+    /* Keep one viewport-sized Admin workspace; only its content pane scrolls. */
+    '#scr-app.active{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}',
+    '#tab-admindash.active{display:block!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}',
+    '#tab-admindash #adash-body{height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}',
+    '#tab-admindash .adm-shell{height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}',
+    '#tab-admindash .adm-body{min-height:0!important;overflow:hidden!important}',
+    '#tab-admindash .adm-content{height:100%!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important}',
+    '#tab-admindash .ml-premium-home{min-height:0!important;overflow:visible!important}',
+    /* Country-code segment stays white with the same dark text as the phone input. */
+    '#scr-admin-login #ml-admin-phone-slot .ml-gm-phone>span,#scr-admin-login .ml-admin-country{background:#fff!important;color:#142b3d!important;-webkit-text-fill-color:#142b3d!important;border-right:1px solid #d7e1e8!important}',
+    'body.lm #scr-admin-login #ml-admin-phone-slot .ml-gm-phone>span,body.dark #scr-admin-login #ml-admin-phone-slot .ml-gm-phone>span,body.lm #scr-admin-login .ml-admin-country,body.dark #scr-admin-login .ml-admin-country{background:#fff!important;color:#142b3d!important;-webkit-text-fill-color:#142b3d!important}'
   ].join('');
   (document.head || document.documentElement).appendChild(style);
 
