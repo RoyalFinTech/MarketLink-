@@ -715,7 +715,7 @@
     try{
       var r=await ML_API.admin.settings(),rows=Array.isArray(r.data)?r.data:[];
       function settingLabel(key){
-        return String(key||'Platform setting').replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/\\b\\w/g,function(c){return c.toUpperCase();});
+        return String(key||'Platform setting').replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
       }
       function settingValue(value){
         if(value===null||value===undefined||value==='')return 'Not configured';
