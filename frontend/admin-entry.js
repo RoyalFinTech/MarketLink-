@@ -127,13 +127,13 @@
 
     '#scr-admin-login.active~#ml-live-promo-ticker,#ml-live-promo-ticker,#ml-install-prompt{display:none!important}',
     /* Admin portal: light by default, and follows the device appearance in dark mode. */
-    '#scr-admin-login{position:relative!important;isolation:isolate!important;background:linear-gradient(118deg,rgba(4,17,29,.91),rgba(5,29,44,.76) 52%,rgba(4,17,29,.88)),url("./assets/MarketLink%20Gambia%20Admin%20Portal.png") center 42%/cover fixed!important;color:#f7fbff!important;overflow-y:auto!important;height:auto!important;min-height:100dvh!important;padding:20px 0 34px!important;color-scheme:light}',
+    '#scr-admin-login{position:relative!important;isolation:isolate!important;background:linear-gradient(118deg,rgba(255,255,255,.34),rgba(244,250,255,.16) 52%,rgba(255,248,226,.25)),url("./assets/MarketLink%20Gambia%20Admin%20Portal.png") center 42%/cover fixed!important;background-blend-mode:screen!important;color:#173247!important;overflow-y:auto!important;height:auto!important;min-height:100dvh!important;padding:20px 0 34px!important;color-scheme:light}',
     '#scr-admin-login .ml-admin-hero{position:relative;overflow:hidden;padding:34px 22px 28px;text-align:center;background:transparent!important;border-bottom:1px solid rgba(255,255,255,.16)}',
     '#scr-admin-login .ml-admin-brandmark{position:relative;width:112px;height:90px;margin:0 auto 13px;display:flex;align-items:center;justify-content:center}',
     '#scr-admin-login .ml-admin-brandmark img{display:block;width:126px;height:102px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}',
     '#scr-admin-login .ml-admin-shield{position:absolute;right:-3px;bottom:0;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:#fff;border:1px solid rgba(18,111,116,.28);box-shadow:0 3px 12px rgba(16,48,68,.13);font-size:18px}',
-    '#scr-admin-login .ml-admin-title{margin:0;color:#fff!important;font-size:clamp(25px,3.2vw,34px);line-height:1.2;font-weight:900;letter-spacing:-.035em;text-shadow:0 2px 14px rgba(0,0,0,.6)}',
-    '#scr-admin-login .ml-admin-subtitle{margin:8px auto 0;max-width:390px;color:#edf5fa!important;font-size:14px;font-weight:650;line-height:1.6;text-shadow:0 2px 10px rgba(0,0,0,.55)}',
+    '#scr-admin-login .ml-admin-title{margin:0;color:#123047!important;font-size:clamp(25px,3.2vw,34px);line-height:1.2;font-weight:900;letter-spacing:-.035em;text-shadow:0 1px 8px rgba(255,255,255,.9)}',
+    '#scr-admin-login .ml-admin-subtitle{margin:8px auto 0;max-width:390px;color:#29465a!important;font-size:14px;font-weight:750;line-height:1.6;text-shadow:0 1px 5px rgba(255,255,255,.9)}',
     '#scr-admin-login .ml-admin-card{position:relative;width:min(100% - 32px,520px);margin:24px auto 0;padding:clamp(22px,3vw,30px);background:rgba(250,253,255,.98)!important;color:#142b3d!important;border:1px solid rgba(255,255,255,.85);border-top:4px solid #e6ad36;border-radius:22px;box-shadow:0 26px 78px rgba(0,0,0,.38);backdrop-filter:blur(16px)}',
     '#scr-admin-login .ml-admin-kicker{margin:0 0 17px;color:#176b70;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}',
     '#scr-admin-login .ml-admin-label{display:block;margin:0 0 7px;color:#344b5d;font-size:12px;font-weight:750}',
@@ -144,12 +144,22 @@
     '#scr-admin-login #admin-national{grid-column:3;grid-row:1;width:100%;min-width:0;height:60px;box-sizing:border-box;border:0!important;border-radius:0 13px 13px 0;background:#fff!important;color:#142b3d!important;-webkit-text-fill-color:#142b3d!important;padding:12px 13px;font-size:15px;font-weight:750;letter-spacing:.045em}',
     '#scr-admin-login #admin-national::placeholder{color:#718596!important;-webkit-text-fill-color:#718596!important;opacity:1!important;font-size:12px;letter-spacing:0}',
 
-    '#scr-admin-login #ml-admin-phone-slot .ml-gm-phone{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}',
-    '#scr-admin-login #ml-admin-phone-slot .ml-gm-phone>span{background:#eef4f8!important;color:#18384d!important}',
-    '#scr-admin-login #ml-admin-phone-slot .ml-gm-phone select,#scr-admin-login #ml-admin-phone-slot .ml-gm-phone input{background:#fff!important;color:#18384d!important;-webkit-text-fill-color:#18384d!important;color-scheme:light!important}',
+    '#scr-admin-login #ml-admin-phone-slot .ml-gm-phone{display:grid!important;grid-template-columns:104px minmax(126px,.9fr) minmax(0,1.1fr)!important;grid-template-rows:60px!important;align-items:stretch!important;width:100%!important;min-height:60px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;overflow:hidden!important}',
+    '#scr-admin-login #ml-admin-phone-slot .ml-gm-phone>span{grid-column:1!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#eef4f8!important;color:#18384d!important;border-right:1px solid #d7e1e8!important;white-space:nowrap!important}',
+    '#scr-admin-login #ml-admin-phone-slot .ml-gm-phone select{grid-column:2!important;grid-row:1!important;width:100%!important;min-width:0!important;height:60px!important;border:0!important;border-right:1px solid #d7e1e8!important;background:#fff!important;color:#18384d!important;-webkit-text-fill-color:#18384d!important;color-scheme:light!important}#scr-admin-login #ml-admin-phone-slot .ml-gm-phone input{grid-column:3!important;grid-row:1!important;width:100%!important;min-width:0!important;height:60px!important;border:0!important;background:#fff!important;color:#18384d!important;-webkit-text-fill-color:#18384d!important;color-scheme:light!important;padding:0 13px!important;font-size:15px!important;font-weight:750!important}',
     '#scr-admin-login #ml-admin-phone-slot .ml-phone-guidance{display:none!important}',
     '#scr-admin-login #admin-password{display:block;width:100%;box-sizing:border-box;min-height:54px;margin:0 0 18px;padding:13px 15px;border:1px solid #cbd8e2;border-radius:13px;background:#fff;color:#142b3d;-webkit-text-fill-color:#142b3d;font-size:20px;font-weight:750;letter-spacing:.32em;text-align:left;outline:none;color-scheme:light}',
     '#scr-admin-login #admin-password:focus,#scr-admin-login #ml-admin-phone-slot:focus-within{border-color:#d39b2b;box-shadow:0 0 0 3px rgba(211,155,43,.15)}',
+
+    '#scr-admin-login .ml-admin-pin-wrap{position:relative;display:flex;align-items:center;width:100%;margin:0 0 18px}',
+    '#scr-admin-login .ml-admin-pin-wrap #admin-password{flex:1;width:100%;margin:0!important;padding-right:58px!important}',
+    '#scr-admin-login .ml-admin-pin-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:#31536a;font-size:20px;cursor:pointer}',
+    '#scr-admin-login .ml-admin-pin-toggle:focus-visible{outline:3px solid #d39b2b;outline-offset:2px}',
+    'body.lm #scr-admin-login .ml-admin-pin-toggle,body.dark #scr-admin-login .ml-admin-pin-toggle{color:#e3edf4}',
+    'body.lm #scr-admin-login #ml-admin-phone-slot .ml-gm-phone,body.dark #scr-admin-login #ml-admin-phone-slot .ml-gm-phone{background:#0b1d2b!important}',
+    'body.lm #scr-admin-login #ml-admin-phone-slot .ml-gm-phone>span,body.dark #scr-admin-login #ml-admin-phone-slot .ml-gm-phone>span{background:#153247!important;color:#f4f8fa!important}',
+    'body.lm #scr-admin-login #ml-admin-phone-slot .ml-gm-phone select,body.lm #scr-admin-login #ml-admin-phone-slot .ml-gm-phone input,body.dark #scr-admin-login #ml-admin-phone-slot .ml-gm-phone select,body.dark #scr-admin-login #ml-admin-phone-slot .ml-gm-phone input{background:#0b1d2b!important;color:#f4f8fa!important;-webkit-text-fill-color:#f4f8fa!important;border-color:#466071!important;color-scheme:dark!important}',
+    '@media(max-width:560px){#scr-admin-login #ml-admin-phone-slot .ml-gm-phone{grid-template-columns:82px minmax(104px,.92fr) minmax(0,1.08fr)!important}#scr-admin-login #ml-admin-phone-slot .ml-gm-phone>span{font-size:11px!important}#scr-admin-login #ml-admin-phone-slot .ml-gm-phone select{font-size:11px!important;padding:0 5px!important}#scr-admin-login #ml-admin-phone-slot .ml-gm-phone input{font-size:13px!important;padding:0 7px!important}}',
     '#scr-admin-login #admin-lbtn{width:100%;min-height:52px;border:0!important;border-radius:13px!important;background:linear-gradient(100deg,#126f74,#0b505a)!important;color:#fff!important;font-size:15px!important;font-weight:800!important;box-shadow:0 8px 18px rgba(18,111,116,.2)}',
     '#scr-admin-login #admin-lbtn:disabled{opacity:.65}',
     '#scr-admin-login .ml-admin-security{display:flex;gap:10px;align-items:flex-start;margin:17px 2px 0;padding:12px 13px;border:1px solid #e7dfc9;border-radius:12px;background:#fffaf0;color:#5b5545;font-size:11px;line-height:1.55}',
@@ -238,11 +248,24 @@
         '<label class="ml-admin-label" for="admin-national">Gambian mobile number</label>' +
         '<div id="ml-admin-phone-slot"><div class="ml-admin-phone"><span class="ml-admin-country"><b>🇬🇲</b> +220</span><select id="admin-operator" aria-label="Mobile network"><option value="AFRICELL">Africell (87)</option><option value="QCELL">QCell (83)</option><option value="COMIUM">Comium (86)</option><option value="GAMCEL">Gamcel (legacy)</option></select><input class="inp" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="7" id="admin-national" placeholder="7 digits" aria-label="Seven digits after prefix for migrated networks; Gamcel remains seven digits in Phase 1"></div><input type="hidden" id="admin-staffid" value=""></div>' +
         '<label class="ml-admin-label" for="admin-password">4-digit security PIN</label>' +
-        '<input class="inp" type="password" id="admin-password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Enter your PIN" aria-label="Four digit administrator PIN" onkeydown="if(event.key===\'Enter\')doAdminLogin()">' +
+        '<div class="ml-admin-pin-wrap"><input class="inp" type="password" id="admin-password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Enter your PIN" aria-label="Four digit administrator PIN" onkeydown="if(event.key===\'Enter\')doAdminLogin()"><button class="ml-admin-pin-toggle" type="button" aria-label="Show PIN" aria-pressed="false" title="Show PIN">👁</button></div>' +
         '<button class="btn" type="button" id="admin-lbtn" onclick="doAdminLogin()">Sign in securely</button>' +
         '<div class="ml-admin-security"><span aria-hidden="true">🔒</span><div><strong>Restricted administrator area</strong>Only approved MarketLink admin accounts can enter. Access is verified securely by the MarketLink server.</div></div>' +
         '<p class="ml-admin-footer">MarketLink Gambia · Royal FinTech Company</p>' +
       '</section>';
+    var pinInput = screen.querySelector('#admin-password');
+    var pinToggle = screen.querySelector('.ml-admin-pin-toggle');
+    if (pinInput && pinToggle) {
+      pinToggle.addEventListener('click', function () {
+        var reveal = pinInput.type === 'password';
+        pinInput.type = reveal ? 'text' : 'password';
+        pinToggle.textContent = reveal ? '🙈' : '👁';
+        pinToggle.setAttribute('aria-label', reveal ? 'Hide PIN' : 'Show PIN');
+        pinToggle.setAttribute('title', reveal ? 'Hide PIN' : 'Show PIN');
+        pinToggle.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+        pinInput.focus();
+      });
+    }
     screen.setAttribute('data-ml-admin-redesigned', '1');
   }
 
