@@ -5391,3 +5391,88 @@ body.lm #scr-admin-login>section:nth-child(2)>p:last-child{color:#b8c9d3!importa
   #adash-body .ml-profile-row strong,#adash-body .ml-profile-row>span{max-width:34%;font-size:10px!important}
   #adash-body table{min-width:620px}
 }
+
+
+/* 2027 daylight readability pass: preserve dark-mode colours, make light-mode copy
+   consistently dark on the light surfaces used across customer and role dashboards. */
+body.lm #app :is(.ml-hero-title,.ml-section-head h3,.ml-product-name,.ml-cat-name,.ml-profile-name,.ml-profile-row b,.ml-promo strong,.ml-live-dot,.ml-promo-carousel-head h3){
+  color:#172f3b!important;-webkit-text-fill-color:#172f3b!important;
+}
+body.lm #app :is(.ml-hero-sub,.ml-dashboard-brand>span,.ml-profile-phone,.ml-profile-row .copy span,.ml-profile-row .copy small,.ml-stat-label,.ml-stock,.ml-empty,.ml-empty span,.ml-promo span){
+  color:#526b78!important;-webkit-text-fill-color:#526b78!important;opacity:1!important;
+}
+body.lm #app .ml-hero-kicker{background:rgba(245,184,61,.16)!important;color:#67480b!important}
+body.lm #app .ml-btn-secondary{background:#fff!important;border:1px solid #c8d5dc!important;color:#173b4b!important}
+body.lm #app .ml-promo-carousel{background:#fff!important;border:1px solid #dce6eb!important;box-shadow:0 14px 38px rgba(22,48,65,.09)!important}
+body.lm #app .ml-promo-carousel-head{background:#fff!important}
+body.lm #app .ml-promo-carousel-head .ml-eyebrow{color:#087477!important}
+body.lm #app .ml-promo-carousel-head h3{color:#172f3b!important}
+body.lm #app .ml-promo-autoplay{color:#526b78!important}
+body.lm #app .ml-promo-carousel-foot{background:#fff!important}
+body.lm #app .ml-promo-arrows span{color:#526b78!important}
+body.lm #app .ml-promo-arrows button{background:#f2f6f8!important;border-color:#ccd9e0!important;color:#173b4b!important}
+body.lm #app .ml-promo-panel.ml-promo-shop,
+body.lm #app .ml-promo-panel.ml-promo-sell{background:#f6fafb!important;border-color:#dce6eb!important}
+body.lm #app .ml-promo-panel.ml-promo-shop:after,
+body.lm #app .ml-promo-panel.ml-promo-sell:after{display:none!important}
+body.lm #app .ml-promo-panel.ml-promo-shop .ml-promo-image,
+body.lm #app .ml-promo-panel.ml-promo-sell .ml-promo-image{
+  left:0!important;right:0!important;width:100%!important;opacity:1!important;
+  background-size:cover!important;background-position:center!important;
+  filter:brightness(1.12) saturate(1.08)!important;
+}
+body.lm #app .ml-promo-panel.ml-promo-shop .ml-promo-copy,
+body.lm #app .ml-promo-panel.ml-promo-sell .ml-promo-copy{
+  width:min(62%,650px)!important;max-width:650px!important;margin:18px!important;
+  padding:24px!important;border:1px solid rgba(215,226,232,.9)!important;border-radius:18px!important;
+  background:rgba(255,255,255,.94)!important;box-shadow:0 12px 34px rgba(17,43,59,.12)!important;
+}
+body.lm #app .ml-promo-panel.ml-promo-shop .ml-promo-eyebrow,
+body.lm #app .ml-promo-panel.ml-promo-sell .ml-promo-eyebrow{color:#087477!important}
+body.lm #app .ml-promo-panel.ml-promo-shop .ml-promo-kicker,
+body.lm #app .ml-promo-panel.ml-promo-sell .ml-promo-kicker{background:#fff8e8!important;color:#76520b!important;border-color:#e8d49d!important}
+body.lm #app .ml-promo-panel.ml-promo-shop .ml-promo-copy h3,
+body.lm #app .ml-promo-panel.ml-promo-sell .ml-promo-copy h3{color:#142b3d!important}
+body.lm #app .ml-promo-panel.ml-promo-shop .ml-promo-copy h3 em,
+body.lm #app .ml-promo-panel.ml-promo-sell .ml-promo-copy h3 em{color:#0b7776!important}
+body.lm #app .ml-promo-panel.ml-promo-shop .ml-promo-copy p,
+body.lm #app .ml-promo-panel.ml-promo-sell .ml-promo-copy p{color:#425c69!important}
+body.lm #app .ml-promo-panel.ml-promo-shop .ml-promo-bottom-note,
+body.lm #app .ml-promo-panel.ml-promo-sell .ml-promo-bottom-note{color:#294653!important;background:rgba(255,255,255,.92)!important;border-radius:9px;padding:7px 9px}
+body.lm #app .ml-promo-panel.ml-promo-shop .ml-promo-art-stamp,
+body.lm #app .ml-promo-panel.ml-promo-sell .ml-promo-art-stamp{background:rgba(255,255,255,.94)!important;border-color:#d6e1e6!important}
+body.lm #app .ml-promo-panel.ml-promo-shop .ml-promo-art-stamp small,
+body.lm #app .ml-promo-panel.ml-promo-sell .ml-promo-art-stamp small{color:#425c69!important}
+body.lm #app .ml-promo-panel.ml-promo-affiliate-artwork{background:#fff!important;border-color:#dce6eb!important}
+body.lm #app .ml-promo-panel.ml-promo-affiliate-artwork .ml-promo-affiliate-brand,
+body.lm #app .ml-promo-panel.ml-promo-affiliate-artwork .ml-promo-affiliate-brand>span{background:#f5f8fa!important;border-color:#d5e0e6!important}
+body.lm #app .ml-promo-affiliate-art{background:#fff!important;filter:brightness(1.12) saturate(1.08)!important}
+body.lm #app .ml-promo-affiliate-copy{background:#fff!important;color:#172f3b!important;border-top:1px solid #e0e8ed!important}
+body.lm #app .ml-promo-affiliate-eyebrow{color:#087477!important}
+body.lm #app .ml-promo-affiliate-copy h4{color:#172f3b!important}
+body.lm #app .ml-promo-affiliate-copy h4 em{color:#0b7776!important}
+body.lm #app .ml-promo-affiliate-copy>p{color:#425c69!important}
+body.lm #app .ml-promo-commission{background:#fff8e8!important;border-color:#e7cd8e!important;box-shadow:none!important}
+body.lm #app .ml-promo-commission>strong{color:#9b6500!important;text-shadow:none!important}
+body.lm #app .ml-promo-commission>span>b{color:#173b4b!important}
+body.lm #app .ml-promo-commission>span>small{color:#526b78!important}
+body.lm #app .ml-promo-affiliate-action{background:#f5f8fa!important;border-top:1px solid #dce6eb!important}
+body.lm #app .ml-promo-affiliate-action>span{color:#425c69!important}
+body.lm #app .ml-promo-panel.ml-promo-shop .ml-promo-copy,
+body.lm #app .ml-promo-panel.ml-promo-sell .ml-promo-copy{box-sizing:border-box}
+@media(max-width:700px){
+ body.lm #app .ml-promo-panel.ml-promo-shop .ml-promo-copy,
+ body.lm #app .ml-promo-panel.ml-promo-sell .ml-promo-copy{width:calc(100% - 24px)!important;margin:12px!important;padding:18px!important}
+ body.lm #app .ml-promo-panel.ml-promo-shop .ml-promo-image,
+ body.lm #app .ml-promo-panel.ml-promo-sell .ml-promo-image{opacity:.42!important}
+}
+
+/* Brighten the onboarding "Groceries delivered with care" photograph in daylight
+   and place its copy on a clean translucent surface rather than a dark veil. */
+body.lm #scr-onboard .ml-ob-photo{filter:brightness(1.16) saturate(1.1)!important}
+body.lm #scr-onboard .ml-ob-photo-overlay{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.08))!important}
+body.lm #scr-onboard .ml-ob-visual-bottom{padding:18px!important;border:1px solid rgba(255,255,255,.8)!important;border-radius:18px!important;background:rgba(255,255,255,.92)!important;box-shadow:0 12px 30px rgba(20,45,60,.14)!important;backdrop-filter:blur(10px)}
+body.lm #scr-onboard .ml-ob-visual-bottom h2{color:#172f3b!important}
+body.lm #scr-onboard .ml-ob-visual-bottom p{color:#425c69!important}
+body.lm #scr-onboard .ml-ob-visual-top>span{background:rgba(255,255,255,.92)!important;color:#173b4b!important;border-color:#d4e0e6!important}
+body.lm #scr-onboard .ml-ob-visual-pills span{background:rgba(255,255,255,.94)!important;color:#76520b!important;border-color:#e0c985!important}
