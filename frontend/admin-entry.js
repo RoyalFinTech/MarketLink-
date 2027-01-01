@@ -253,7 +253,7 @@
         '<p class="ml-admin-kicker">Administrator sign in</p>' +
         '<div id="admin-auth-err" role="alert" aria-live="polite" style="display:none"></div>' +
         '<label class="ml-admin-label" for="admin-national">Gambian mobile number</label>' +
-        '<div id="ml-admin-phone-slot"><div class="ml-admin-phone"><span class="ml-admin-country"><b>🇬🇲</b> +220</span><select id="admin-operator" aria-label="Mobile network"><option value="AFRICELL">Africell (87)</option><option value="QCELL">QCell (83)</option><option value="COMIUM">Comium (86)</option><option value="GAMCEL">Gamcel (legacy)</option></select><input class="inp" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="7" id="admin-national" placeholder="7 digits" aria-label="Seven digits after prefix for migrated networks; Gamcel remains seven digits in Phase 1"></div><input type="hidden" id="admin-staffid" value=""></div>' +
+        '<div id="ml-admin-phone-slot"><div class="ml-admin-phone"><span class="ml-admin-country" style="background:#ffffff!important;color:#142b3d!important;-webkit-text-fill-color:#142b3d!important;color-scheme:light!important"><b>🇬🇲</b> +220</span><select id="admin-operator" aria-label="Mobile network"><option value="AFRICELL">Africell (87)</option><option value="QCELL">QCell (83)</option><option value="COMIUM">Comium (86)</option><option value="GAMCEL">Gamcel (legacy)</option></select><input class="inp" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="7" id="admin-national" placeholder="7 digits" aria-label="Seven digits after prefix for migrated networks; Gamcel remains seven digits in Phase 1"></div><input type="hidden" id="admin-staffid" value=""></div>' +
         '<label class="ml-admin-label" for="admin-password">4-digit security PIN</label>' +
         '<div class="ml-admin-pin-wrap"><input class="inp" type="password" id="admin-password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Enter your PIN" aria-label="Four digit administrator PIN" onkeydown="if(event.key===\'Enter\')doAdminLogin()"><button class="ml-admin-pin-toggle" type="button" aria-label="Show PIN" aria-pressed="false" title="Show PIN">👁</button></div>' +
         '<button class="btn" type="button" id="admin-lbtn" onclick="doAdminLogin()">Sign in securely</button>' +
@@ -2018,6 +2018,10 @@
         '@media(max-width:380px){#scr-admin-login .ml-admin-phone{grid-template-columns:90px minmax(0,1fr)!important}#scr-admin-login .ml-admin-country{font-size:11px!important}}'
       ].join('');
       document.head.appendChild(viewportFix);
+      const adminCountryFix = document.createElement('style');
+      adminCountryFix.id = 'ml-admin-country-code-contrast-fix';
+      adminCountryFix.textContent = '#scr-admin-login .ml-admin-country,#scr-admin-login #ml-admin-phone-slot .ml-gm-phone>span,#scr-admin-login .ml-admin-phone .ml-admin-country,body.lm #scr-admin-login .ml-admin-country,body.dark #scr-admin-login .ml-admin-country{background-color:#fff!important;background-image:none!important;color:#142b3d!important;-webkit-text-fill-color:#142b3d!important;border-color:#d7e1e8!important;opacity:1!important;filter:none!important;color-scheme:light!important}#scr-admin-login .ml-admin-country b{color:#142b3d!important;-webkit-text-fill-color:#142b3d!important}';
+      document.head.appendChild(adminCountryFix);
     }
   }
 
