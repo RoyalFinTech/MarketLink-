@@ -948,8 +948,8 @@ async function replySupportTicket(ticketId,body,actor){
   return reply;
  });
  const ticketOwner = await query('SELECT raised_by FROM support_tickets WHERE id=$1',[ticketId]);
- if(ticketOwner.rows[0]) await notificationService.pushToUser(ticketOwner.rows[0].raised_by,{title:'MarketLink Support replied',body:'An administrator replied to your support request.',data:{url:'/profile?section=help',referenceType:'support_ticket',referenceId:String(ticketId)}}).catch(()=>null);
- return reply;
+ const pushDelivery=ticketOwner.rows[0]?await notificationService.pushToUser(ticketOwner.rows[0].raised_by,{title:'MarketLink Support replied',body:'An administrator replied to your support request.',data:{url:'/profile?section=help',referenceType:'support_ticket',referenceId:String(ticketId)}}).catch(()=>({sent:false,reason:'PUSH_REQUEST_FAILED'})):{sent:false,reason:'TICKET_OWNER_NOT_FOUND'};
+ return {reply,pushDelivery:{sent:!!pushDelivery.sent,sentCount:Number(pushDelivery.sentCount||0),failedCount:Number(pushDelivery.failedCount||0),reason:pushDelivery.reason||null}};
 }
 async function getCrmProfile(userId){
  const {rows:[user]}=await query("SELECT u.id,u.full_name,u.phone,u.email,u.status,u.created_at,u.last_login_at,COALESCE(c.profile_photo_url,rp.profile_photo_url,v.logo_url) AS profile_photo_url,array_agg(DISTINCT role.name) FILTER(WHERE role.name IS NOT NULL) AS roles,(SELECT count(*)::int FROM support_tickets st WHERE st.raised_by=u.id) AS support_tickets,(SELECT count(*)::int FROM orders o WHERE o.customer_id=u.id) AS orders_count FROM users u LEFT JOIN customers c ON c.user_id=u.id LEFT JOIN vendors v ON v.user_id=u.id LEFT JOIN riders rp ON rp.user_id=u.id LEFT JOIN user_roles ur ON ur.user_id=u.id LEFT JOIN roles role ON role.id=ur.role_id WHERE u.id=$1 GROUP BY u.id,c.profile_photo_url,rp.profile_photo_url,v.logo_url",[userId]);
