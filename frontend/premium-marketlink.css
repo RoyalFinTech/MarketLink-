@@ -5076,3 +5076,74 @@ body:not(.lm) .adm-modal-box select{
   .adm-drawer-item{white-space:normal!important;line-height:1.35}
   .adm-modal-scroll{padding:12px!important}
 }
+
+
+/* Admin live applicant and CRM detail surfaces: these views are rendered into
+   #adash-body and use shared profile-card markup rather than .adm-widget. */
+#app.lm #adash-body :is(.ml-profile-card,.ml-profile-shell .ml-profile-card){
+  background:#fff!important;
+  color:#173746!important;
+  border:1px solid #d6e1e6!important;
+}
+#app.lm #adash-body .ml-profile-card :is(b,strong,h1,h2,h3,h4){
+  color:#173746!important;
+  -webkit-text-fill-color:#173746!important;
+}
+#app.lm #adash-body .ml-profile-card :is(p,small,span,.muted,.hint){
+  color:#526b78!important;
+  -webkit-text-fill-color:#526b78!important;
+  opacity:1!important;
+}
+#app:not(.lm) #adash-body .ml-profile-card{
+  background:#102332!important;
+  color:#eef5f8!important;
+  border-color:#294454!important;
+}
+#app:not(.lm) #adash-body .ml-profile-card :is(b,strong,h1,h2,h3,h4){
+  color:#f3f8fa!important;
+  -webkit-text-fill-color:#f3f8fa!important;
+}
+#app:not(.lm) #adash-body .ml-profile-card :is(p,small,span,.muted,.hint){
+  color:#b9c9d2!important;
+  -webkit-text-fill-color:#b9c9d2!important;
+  opacity:1!important;
+}
+#app #adash-body :is(.ml-profile-card,.ml-profile-shell) :is(input,textarea,select){
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+#app #adash-body .ml-profile-card :is(button,.ml-btn){
+  min-height:40px;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  touch-action:manipulation;
+}
+#app #adash-body :is(.ml-profile-card,.ml-profile-shell) table{
+  display:block;
+  width:100%;
+  max-width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+#app #adash-body :is(.ml-profile-card,.ml-profile-shell) :is(img,video,iframe){
+  max-width:100%;
+}
+@media(max-width:600px){
+  #app #adash-body .ml-profile-card{
+    min-width:0!important;
+    overflow-wrap:anywhere;
+  }
+  #app #adash-body .ml-profile-card>div[style*="display:flex"]{
+    min-width:0;
+    flex-wrap:wrap!important;
+  }
+  #app #adash-body .ml-profile-card>div[style*="display:flex"]>div{
+    min-width:0;
+    max-width:100%;
+  }
+  #app #adash-body .ml-profile-card :is(button,.ml-btn){
+    flex:1 1 140px;
+  }
+}
