@@ -5296,8 +5296,17 @@ body.lm #scr-admin-login>section:nth-child(2)>p:first-child{color:#7ee0d7!import
 body.lm #scr-admin-login label{color:#e1edf3!important}
 body.lm #scr-admin-login #ml-admin-phone-slot,
 body.lm #scr-admin-login #ml-admin-phone-slot>div{background:#0b1d2b!important;border-color:#466071!important}
-body.lm #scr-admin-login #ml-admin-phone-slot>div>span{
+body.lm #scr-admin-login #ml-admin-phone-slot>div>span:not(.ml-admin-country){
   background:#153247!important;color:#f4f8fa!important;border-color:#466071!important;
+}
+/* The Gambian +220 prefix remains a white, dark-text segment in both themes. */
+#scr-admin-login #ml-admin-phone-slot .ml-admin-country,
+#scr-admin-login #ml-admin-phone-slot .ml-gm-phone>span.ml-admin-country,
+body.lm #scr-admin-login #ml-admin-phone-slot .ml-admin-country,
+body.lm #scr-admin-login #ml-admin-phone-slot .ml-gm-phone>span.ml-admin-country{
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+  color:#142b3d!important;-webkit-text-fill-color:#142b3d!important;
+  border-color:#d7e1e8!important;opacity:1!important;filter:none!important;
 }
 body.lm #scr-admin-login #admin-operator,
 body.lm #scr-admin-login #admin-national,
