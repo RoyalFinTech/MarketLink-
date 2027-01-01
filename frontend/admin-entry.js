@@ -714,10 +714,39 @@
     root.innerHTML='<div class="ml-premium-home"><h3>System settings</h3><p>Loading protected settings…</p></div>';
     try{
       var r=await ML_API.admin.settings(),rows=Array.isArray(r.data)?r.data:[];
-      root.innerHTML='<div class="ml-premium-home"><div class="ml-section-head"><h3>System settings</h3><span>Read-only inspection</span></div>'+
-      (rows.length?'<div class="ml-profile-card">'+rows.map(function(x){var k=String(x.key||''),secret=/secret|token|password|api.?key|private/i.test(k),v=secret?'•••••••• (protected)':(typeof x.value==='string'?x.value:JSON.stringify(x.value));return '<div class="ml-profile-row"><div class="copy"><b>'+adminSafe(k)+'</b><span>'+adminSafe(x.category||'general')+' · '+adminSafe(v||'Not set')+'</span></div></div>';}).join('')+'</div>':'<div class="ml-empty"><b>No settings returned</b><span>The production settings table returned no rows.</span></div>')+
-      '<div class="ml-wallet-note" style="margin-top:12px;padding:12px;border-radius:12px">Sensitive values are masked. Provider secrets must remain in backend environment variables.</div></div>';
-    }catch(e){root.innerHTML='<div class="ml-empty"><b>Settings unavailable</b><span>'+adminSafe(e.error||e.message||'Your account may require super-admin permission.')+'</span></div>';}
+      function settingLabel(key){
+        return String(key||'Platform setting').replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/\\b\\w/g,function(c){return c.toUpperCase();});
+      }
+      function settingValue(value){
+        if(value===null||value===undefined||value==='')return 'Not configured';
+        if(typeof value==='object')return JSON.stringify(value,null,2);
+        if(typeof value==='string'){
+          var trimmed=value.trim();
+          if((trimmed.charAt(0)==='{'&&trimmed.charAt(trimmed.length-1)==='}')||(trimmed.charAt(0)==='['&&trimmed.charAt(trimmed.length-1)===']')){
+            try{return JSON.stringify(JSON.parse(trimmed),null,2);}catch(_){}
+          }
+          return value;
+        }
+        return String(value);
+      }
+      function settingDescription(key,category){
+        var k=String(key||'').toLowerCase();
+        if(k==='delivery')return 'Delivery fees, rider allowances and distance-based pricing policy.';
+        if(k.indexOf('finance')>=0||k.indexOf('commission')>=0)return 'Marketplace financial policy. Changes must be reviewed against the dedicated finance controls.';
+        if(k.indexOf('approval')>=0)return 'Marketplace application and listing approval policy.';
+        if(k.indexOf('dispatch')>=0)return 'Rider assignment and delivery dispatch policy.';
+        return 'Protected '+String(category||'general')+' platform configuration.';
+      }
+      var style=document.getElementById('ml-admin-settings-readable-style');
+      if(!style){
+        style=document.createElement('style');style.id='ml-admin-settings-readable-style';
+        style.textContent='#adash-body .ml-admin-settings-panel{margin-top:14px;padding:8px 18px;border-radius:18px;border:1px solid #d7e2e8;background:#fff!important;color:#142f40!important;box-shadow:0 12px 34px rgba(18,48,65,.07)}#adash-body .ml-admin-setting-item{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:17px 4px;border-bottom:1px solid #e1e8ec}#adash-body .ml-admin-setting-item:last-child{border-bottom:0}#adash-body .ml-admin-setting-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}#adash-body .ml-admin-setting-heading b{color:#142f40!important;-webkit-text-fill-color:#142f40!important;font-size:14px;font-weight:850;overflow-wrap:anywhere}#adash-body .ml-admin-setting-category{display:inline-flex;padding:4px 9px;border-radius:999px;background:#e8f2f3;color:#17666a!important;font-size:10px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}#adash-body .ml-admin-setting-description{margin:0;color:#526a77!important;-webkit-text-fill-color:#526a77!important;font-size:12px;font-weight:600;line-height:1.55}#adash-body .ml-admin-setting-value{margin:3px 0 0;padding:11px 13px;border:1px solid #e0e8ec;border-radius:11px;background:#f5f8fa;color:#203b4a!important;-webkit-text-fill-color:#203b4a!important;font:600 12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-height:240px;overflow:auto}#adash-body .ml-admin-settings-note{margin-top:14px;padding:13px 15px;border:1px solid #dce7eb;border-radius:12px;background:#f5f9fa;color:#435e6d!important;-webkit-text-fill-color:#435e6d!important;font-size:12px;font-weight:650;line-height:1.55}#app:not(.lm) #adash-body .ml-admin-settings-panel{background:#102332!important;color:#eef5f8!important;border-color:#294454!important}#app:not(.lm) #adash-body .ml-admin-setting-item{border-color:#294454!important}#app:not(.lm) #adash-body .ml-admin-setting-heading b{color:#f3f8fa!important;-webkit-text-fill-color:#f3f8fa!important}#app:not(.lm) #adash-body .ml-admin-setting-category{background:#173d48;color:#9ce3d8!important}#app:not(.lm) #adash-body .ml-admin-setting-description{color:#c1d0d7!important;-webkit-text-fill-color:#c1d0d7!important}#app:not(.lm) #adash-body .ml-admin-setting-value{background:#091925;border-color:#35505e;color:#e4edf1!important;-webkit-text-fill-color:#e4edf1!important}#app:not(.lm) #adash-body .ml-admin-settings-note{background:#142d3c;border-color:#35505e;color:#c7d7de!important;-webkit-text-fill-color:#c7d7de!important}@media(max-width:600px){#adash-body .ml-admin-settings-panel{padding:6px 12px}#adash-body .ml-admin-setting-value{font-size:11px}}';
+        document.head.appendChild(style);
+      }
+      root.innerHTML='<div class="ml-premium-home"><div class="ml-section-head"><div><div class="ml-eyebrow">PLATFORM CONFIGURATION</div><h3>System settings</h3><p style="margin:5px 0 0;color:var(--mu)">Review saved marketplace policies and configuration safely.</p></div><button type="button" class="ml-btn ml-btn-secondary" onclick="window.__ML_ADMIN_SETTINGS()">↻ Refresh</button></div>'+
+      (rows.length?'<div class="ml-admin-settings-panel">'+rows.map(function(x){var k=String(x.key||''),category=String(x.category||'general'),secret=!!x.is_secret||/(secret|token|password|api.?key|private|credential)/i.test(k),value=secret?'Protected value — managed securely in the backend environment.':settingValue(x.value);return '<section class="ml-admin-setting-item"><div class="ml-admin-setting-heading"><b>'+adminSafe(settingLabel(k))+'</b><span class="ml-admin-setting-category">'+adminSafe(category)+'</span></div><p class="ml-admin-setting-description">'+adminSafe(settingDescription(k,category))+'</p><pre class="ml-admin-setting-value">'+adminSafe(value)+'</pre></section>';}).join('')+'</div>':'<div class="ml-empty"><b>No saved system policies yet</b><span>There are no records in the production system settings table. Dedicated controls such as commissions, delivery pricing, approvals and dispatch remain available in their own Admin sections.</span></div>')+
+      '<div class="ml-admin-settings-note"><b>Security notice:</b> Provider API keys, passwords and private credentials are never displayed or edited here. Keep secrets in backend environment variables. Financial, approval and delivery changes should use their dedicated audited controls.</div></div>';
+    }catch(e){root.innerHTML='<div class="ml-empty"><b>Settings unavailable</b><span>'+adminSafe(e.error||e.message||'Your account may require super-admin permission.')+'</span><button type="button" class="ml-btn ml-btn-primary" style="margin-top:12px" onclick="window.__ML_ADMIN_SETTINGS()">Retry</button></div>';}
   }
   window.__ML_ADMIN_AUDIT=adminAuditView;
   window.__ML_ADMIN_SETTINGS=adminSettingsView;
