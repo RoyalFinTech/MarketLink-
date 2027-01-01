@@ -5476,3 +5476,17 @@ body.lm #scr-onboard .ml-ob-visual-bottom h2{color:#172f3b!important}
 body.lm #scr-onboard .ml-ob-visual-bottom p{color:#425c69!important}
 body.lm #scr-onboard .ml-ob-visual-top>span{background:rgba(255,255,255,.92)!important;color:#173b4b!important;border-color:#d4e0e6!important}
 body.lm #scr-onboard .ml-ob-visual-pills span{background:rgba(255,255,255,.94)!important;color:#76520b!important;border-color:#e0c985!important}
+
+/* Additional light-theme dashboard copy safeguards for shared role cards and page headers. */
+body.lm #app :is(.ml-role-cta-heading h3,.ml-role-cta-copy b,.ml-role-cta-copy small,.ml-role-cta-heading p,.ml-dashboard-section-title,.ml-dashboard-card-title,.ml-card-heading,.ml-list-title,.ml-table-title){
+  color:#172f3b!important;-webkit-text-fill-color:#172f3b!important;opacity:1!important;
+}
+body.lm #app :is(.ml-role-cta-heading p,.ml-role-cta-copy small,.ml-dashboard-section-copy,.ml-card-description,.ml-list-description,.ml-table-description){
+  color:#526b78!important;-webkit-text-fill-color:#526b78!important;opacity:1!important;
+}
+body.lm #app .ml-promo-panel.ml-promo-shop,
+body.lm #app .ml-promo-panel.ml-promo-sell{min-height:340px!important}
+@media(max-width:700px){
+ body.lm #app .ml-promo-panel.ml-promo-shop,
+ body.lm #app .ml-promo-panel.ml-promo-sell{min-height:350px!important}
+}
