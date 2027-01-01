@@ -70,6 +70,17 @@
   var CONFIG = {
     // ↓↓↓ EDIT THIS for any non-local deployment ↓↓↓
     API_URL: 'https://marketlink-gambia.onrender.com',
+    // Firebase browser configuration (public web-app values; never put service-account secrets here).
+    FIREBASE_WEB_CONFIG: {
+      apiKey: 'AIzaSyDsBLtw609l426BVkX6j39py1PlwoIUn-E',
+      authDomain: 'marketlink-gambia.firebaseapp.com',
+      projectId: 'marketlink-gambia',
+      storageBucket: 'marketlink-gambia.firebasestorage.app',
+      messagingSenderId: '706934643943',
+      appId: '1:706934643943:web:242a0d7a65ef90d6649642',
+      measurementId: 'G-L7PD29J76K',
+      vapidKey: ''
+    },
     // ↑↑↑ EDIT THIS for any non-local deployment ↑↑↑
   };
 
@@ -87,6 +98,7 @@
   var resolvedIsLocal = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(resolved);
 
   window.MARKETLINK_CONFIG = CONFIG;
+  window.MARKETLINK_FIREBASE_CONFIG = CONFIG.FIREBASE_WEB_CONFIG;
   window.MARKETLINK_PRICING = { PLATFORM_COMMISSION_PCT: 5 };
   window.ML_API_URL = resolved;
   // True when we're clearly on a public deployment but still pointed at a
