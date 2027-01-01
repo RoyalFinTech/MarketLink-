@@ -4957,3 +4957,122 @@ body:not(.lm) #app :is(#vdash-body,#rdash-body).ml-role-dashboard-premium .stab{
   color:#d7e2e8;
   border-color:#294454!important;
 }
+
+
+/* Admin modal and CRM profile finishing pass: strengthen low-opacity inline copy,
+   make detail rows wrap on narrow screens, and preserve clear focus/close targets. */
+body:not(.lm) .adm-drawer-group-hdr{
+  color:#9fb2bd!important;
+}
+body:not(.lm) .adm-drawer-item{
+  color:#c5d1d8!important;
+}
+body:not(.lm) .adm-drawer-close{
+  color:#e2ebef!important;
+  border:1px solid #3b5260!important;
+}
+.adm-drawer-close{
+  width:40px!important;
+  height:40px!important;
+  min-width:40px!important;
+  min-height:40px!important;
+}
+.adm-drawer-item:focus-visible,.adm-drawer-close:focus-visible,
+.adm-quick-menu-item:focus-visible,.adm-subnav-item:focus-visible{
+  outline:3px solid #f5b83d!important;
+  outline-offset:3px!important;
+}
+.adm-modal-box{
+  width:min(100%,560px)!important;
+  overflow:hidden;
+}
+.adm-modal-scroll{
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.adm-modal-box :is(input,textarea,select){
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+.adm-modal-box textarea{
+  line-height:1.5;
+  resize:vertical!important;
+}
+.adm-modal-box :is(button,.btn){
+  min-height:40px;
+  touch-action:manipulation;
+}
+body:not(.lm) .adm-modal-box :is(small,p,span,div)[style*="color:rgba(255,255,255"],
+body:not(.lm) .adm-modal-box :is(small,p,span,div)[style*="color: rgba(255,255,255"]{
+  color:#b8c8d1!important;
+  -webkit-text-fill-color:#b8c8d1!important;
+  opacity:1!important;
+}
+body.lm .adm-modal-box :is(small,p,span,div)[style*="color:rgba(255,255,255"],
+body.lm .adm-modal-box :is(small,p,span,div)[style*="color: rgba(255,255,255"]{
+  color:#526b78!important;
+  -webkit-text-fill-color:#526b78!important;
+  opacity:1!important;
+}
+body.lm .adm-modal-box :is(label,small,p,span,div)[style*="color:#fff"],
+body.lm .adm-modal-box :is(label,small,p,span,div)[style*="color: #fff"]{
+  color:#263f4c!important;
+  -webkit-text-fill-color:#263f4c!important;
+}
+body.lm .adm-modal-box textarea,
+body.lm .adm-modal-box input,
+body.lm .adm-modal-box select{
+  background:#f7fafb!important;
+  color:#173746!important;
+  -webkit-text-fill-color:#173746!important;
+  border-color:#bdcdd5!important;
+  caret-color:#0d7377!important;
+}
+body:not(.lm) .adm-modal-box textarea,
+body:not(.lm) .adm-modal-box input,
+body:not(.lm) .adm-modal-box select{
+  background:#091925!important;
+  color:#f3f8fa!important;
+  -webkit-text-fill-color:#f3f8fa!important;
+  border-color:#49616e!important;
+  caret-color:#f5b83d!important;
+}
+.adm-modal-box :is(input,textarea,select,button):focus-visible{
+  outline:2px solid #d6ad58!important;
+  outline-offset:2px!important;
+}
+#adm-applicant-note,#adm-note-input{
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:600px){
+  .adm-modal-box{width:100%!important;max-width:100%!important}
+  .adm-modal-box .adm-card>div[style*="justify-content:space-between"]{
+    align-items:flex-start!important;
+    flex-wrap:wrap!important;
+    gap:5px 10px!important;
+  }
+  .adm-modal-box .adm-card>div[style*="justify-content:space-between"]>span:last-child{
+    max-width:100%!important;
+    overflow-wrap:anywhere!important;
+    text-align:left!important;
+  }
+  .adm-modal-box .adm-card>div[style*="display:flex"][style*="gap:6px"]{
+    flex-wrap:wrap!important;
+  }
+  .adm-modal-box .adm-card button{
+    min-height:42px!important;
+  }
+  #ml-admin-workspace .adm-card>div[style*="justify-content:space-between"]{
+    gap:6px 10px!important;
+  }
+}
+@media(max-width:380px){
+  .adm-drawer{width:min(320px,90vw)!important}
+  .adm-drawer-item{white-space:normal!important;line-height:1.35}
+  .adm-modal-scroll{padding:12px!important}
+}
