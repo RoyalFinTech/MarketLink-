@@ -1125,7 +1125,7 @@
   }
   async function adminCampaignSend(id){
     if(!window.confirm('Send this campaign to the selected audience now? This action will contact real users.'))return;
-    try{var r=await adminRequest('/notifications/admin/campaigns/'+encodeURIComponent(id)+'/send','POST',{});if(window.toast)window.toast('Campaign processed. '+(r.sent_count||0)+' sent; '+(r.failed_count||0)+' failed or partial.','success');await adminCampaignView();}
+    try{var r=await adminRequest('/notifications/admin/campaigns/'+encodeURIComponent(id)+'/send','POST',{});var failed=Number(r.failed_count||0),sent=Number(r.sent_count||0),status=String(r.status||'').toLowerCase();if(window.toast)window.toast('Campaign '+(status==='failed'?'failed':status==='partial'?'partially delivered':'completed')+'. '+sent+' delivered; '+failed+' failed or partially delivered. Open campaign history for the recorded result.',status==='failed'?'error':failed?'warning':'success');await adminCampaignView();}
     catch(e){if(window.toast)window.toast(e.message,'error');}
   }
   window.__ML_ADMIN_CAMPAIGNS=adminCampaignView;
