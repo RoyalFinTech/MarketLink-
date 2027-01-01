@@ -213,7 +213,7 @@ async function sendPush({ token, title, body, data = {} }) {
       token,
       notification: { title: String(title || 'MarketLink update'), body: String(body || '') },
       data: safeData,
-      webpush: { notification: { title: String(title || 'MarketLink update'), body: String(body || '') } }
+      webpush: { notification: { title: String(title || 'MarketLink update'), body: String(body || ''), icon: '/assets/marketlink-logo.png', badge: '/assets/marketlink-logo.png', vibrate: [160,80,160], renotify: true, silent: false } }
     };
     const url = String((data || {}).url || '');
     if (url.startsWith('https://') || url.startsWith('http://')) message.webpush.fcmOptions = { link: url };
