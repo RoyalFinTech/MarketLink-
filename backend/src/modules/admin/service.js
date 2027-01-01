@@ -1122,8 +1122,8 @@ async function sendAdminConversationMessage(conversationId,body,actor) {
     );
     return {message,recipientIds};
   });
-  await Promise.all(message.recipientIds.map(userId=>notificationService.pushToUser(userId,{title:'MarketLink Support replied',body:'You have a new message from MarketLink Support.',data:{url:'/profile?section=messages',referenceType:'conversation',referenceId:String(conversationId)}}).catch(()=>null)));
-  return message.message;
+  const pushResults=await Promise.all(message.recipientIds.map(userId=>notificationService.pushToUser(userId,{title:'MarketLink Support replied',body:'You have a new message from MarketLink Support.',data:{url:'/profile?section=messages',referenceType:'conversation',referenceId:String(conversationId)}}).catch(()=>({sent:false,reason:'PUSH_REQUEST_FAILED'}))));
+  return {message:message.message,pushDelivery:{sent:pushResults.some(result=>result.sent),sentCount:pushResults.reduce((sum,result)=>sum+Number(result.sentCount||0),0),failedCount:pushResults.reduce((sum,result)=>sum+Number(result.failedCount||0),0),reasons:pushResults.filter(result=>!result.sent).map(result=>result.reason||'PUSH_FAILED')}};
 }
 
 module.exports = { getDashboard, getUsers, grantAdminRole, suspendUser, reinstateUser, getAnalytics, getMarketplaceCommissionSettings, updateMarketplaceCommissionSettings, getDeliveryPricingSettings, updateDeliveryPricingSettings, listAdminRiderPricing, updateAdminRiderPricingOverride, listVendorProductPricing, updateVendorProductPriceOverride, getPaymentReadiness, getWithdrawalFeeReport, getSmartRiderDispatchOverview, updateSmartRiderDispatchSettings, searchSmartRiderDispatch, reassignSmartRiderDispatch, getSystemSettings, updateSystemSetting, getApprovalControls, updateApprovalControls, listCredentialVerificationQueue, completeCredentialVerification, getAuditLogs, getReports, getAffiliateDirectory, getAdminTransactions, getFailedPayments, retryFinancialSettlement, listSupportTickets, getSupportTicket, updateSupportTicket, replySupportTicket, getCrmProfile, addCrmNote, listAdminConversations, startAdminConversation, getAdminConversationMessages, sendAdminConversationMessage };
